@@ -3,9 +3,9 @@ id: T005
 title: Add eval.py with neural-free scoring, the β=α scale fit, and core metrics per subset and full/partial input
 wave: 2
 deps: [T001, T003, T004]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T005
+base: acad11dfea44556501897508c266065ea610d6fd
 worktree: null
 task_branch: null
 files:
@@ -151,3 +151,27 @@ Heavy: yes
 ## Log
 
 - 2026-12-13 — created by planner
+- 2026-12-13 — build_T005: added `lattice_scorer/eval.py` (thin wrapper) and `lattice_scorer.evaluation` (`__init__`: eval.yaml strict config naming keys, `predict` (lattice + scores only, N2) separate from `score_prediction` (only place gold/output/best_gold_path are used), rankings with `neural_free_scores(..., 1.0, 1.0)` (scale invariance stated in the docstring), distinct-surface top-N by doubling the N-best request, manifest/meta/text consistency checks, forked worker pool (`workers: 0` = all CPUs; results order-stable, tested equal to 1 worker), TABLE_HEADER/METADATA_KEYS output exactly per Interface contract, exit 2 for unknown `--mode`/missing Mozc file incl. segmenter.def/missing text/bad key, exit 1 naming subset/row_index for a record without gold path; `__main__`; `metrics.py` E5–E8 definitions; `fit_scale.py` training-partition-only seeded dev split (200 COVERED rows per subset), grid argmax of Σ(gold_log_partition − log_partition), fit.json/fit.md, `--check`), `configs/eval.yaml` (scale.beta = scale.alpha = 0.0009 from the fit, top_n 10, grid 0.0005–0.003), `tests/test_eval_metrics.py` (4 held-out E5–E8 tests), `tests/test_eval_cli.py` (fixture Mozc + synthetic eval set, error states, fit, real-output test). Fit LL (400 dev rows): 0.0008 −3152.25, 0.0009 −3092.57 (argmax), 0.001 −3133.86. Baseline (top1/topN/CER/区切りF1/coverage): wiki full 1272 52.67/76.81/9.29/97.18/56.12%; wiki partial 1228 72.39/88.44/8.51/97.19/56.12%; llm full 1289 58.26/80.14/7.04/98.24/69.27%; llm partial 1211 74.15/92.49/7.22/98.04/69.27%; all 5000 64.16/84.32/8.07/97.67/62.00%; runtime ~92 s (16 workers). Full suite 219 passed, 4 skipped. Verify (dispatch_driver verify, not evidence): pass, exit 0.
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t005-verify): pass, exit 0; output tail:
+  ```
+  regenerating 5000 rows at revision 7d9c9ea36347b638a627c1d264da48ebc7eb38aa ...
+  wrote 5000 rows to /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t005-verify/lattice_scorer/data/evalset/m002/eval.jsonl
+  loading Mozc dictionary from mozc/ ...
+  train_wikipedia.jsonl: selecting 200 covered training-partition dev rows ...
+  train_llm-jp-corpus-v3.jsonl: selecting 200 covered training-partition dev rows ...
+  fitting over 12 grid points on 400 dev rows ...
+  loading Mozc dictionary from mozc/ ...
+  train_wikipedia.jsonl: scoring 2500 records with 16 worker(s) ...
+  train_wikipedia.jsonl: 500/2500 records scored
+  train_wikipedia.jsonl: 1000/2500 records scored
+  train_wikipedia.jsonl: 1500/2500 records scored
+  train_wikipedia.jsonl: 2000/2500 records scored
+  train_wikipedia.jsonl: 2500/2500 records scored
+  train_llm-jp-corpus-v3.jsonl: scoring 2500 records with 16 worker(s) ...
+  train_llm-jp-corpus-v3.jsonl: 500/2500 records scored
+  train_llm-jp-corpus-v3.jsonl: 1000/2500 records scored
+  train_llm-jp-corpus-v3.jsonl: 1500/2500 records scored
+  train_llm-jp-corpus-v3.jsonl: 2000/2500 records scored
+  train_llm-jp-corpus-v3.jsonl: 2500/2500 records scored
+  wrote eval.json and eval.md to data/eval in 91.31 s
+  ```

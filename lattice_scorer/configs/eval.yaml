@@ -1,0 +1,30 @@
+# Evaluation settings (spec §9, INTENT SC2). Every knob of `uv run python
+# eval.py` and `uv run python -m lattice_scorer.evaluation.fit_scale` lives
+# here; relative paths are resolved against the lattice_scorer/ directory.
+
+# Eval-set config: manifest, meta, regenerated text, normalization table,
+# filters, and lattice settings are all read from it.
+evalset_config: configs/evalset.yaml
+
+# Neural-free scale: node_score = -beta * mozc_cost, edge_score = -alpha *
+# conn_cost, beta = alpha one shared value. Chosen by
+#   uv run python -m lattice_scorer.evaluation.fit_scale --config configs/eval.yaml --out-dir data/fit
+# (grid argmax of dev gold-path log-likelihood over 400 training-partition
+# dev rows: 0.0009; `--check` verifies it).
+scale:
+  beta: 0.0009
+  alpha: 0.0009
+
+# Distinct surfaces counted for sentence accuracy top-N (E5).
+top_n: 10
+
+# Evaluation worker processes (0 = all CPUs). Results do not depend on it.
+workers: 0
+
+# Scale fit: dev rows from the training partition only (is_train_row), both
+# subsets, seeded buffered shuffle, then a 1-D grid over beta = alpha.
+fit:
+  dev_rows_per_subset: 200
+  seed: 20261213
+  buffer_size: 1000
+  grid: [0.0005, 0.0006, 0.0007, 0.0008, 0.0009, 0.001, 0.0011, 0.0012, 0.0013, 0.0015, 0.002, 0.003]
