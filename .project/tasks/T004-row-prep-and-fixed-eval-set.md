@@ -3,9 +3,9 @@ id: T004
 title: Refactor classify_row into a reusable row-preparation step and build, commit, regenerate, and check the fixed hash-partitioned eval set
 wave: 2
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T004
+base: 4d0070fbee4ec41758ea132463d0afcfda628560
 worktree: null
 task_branch: null
 files:
@@ -141,3 +141,26 @@ Heavy: yes
 - 2026-12-13 — created by planner
 - 2026-12-13 — build_T004 (coder): Implemented prepare_row/PreparedRow in coverage/classify.py (classify_row delegates), and added the evalset package (partition, config, build, CLI) plus configs/evalset.yaml, the committed evalsets/m002/manifest.tsv and meta.json from a real build, and the tests test_prepare_row.py and test_evalset.py. Real build: train_wikipedia.jsonl extracted 4455, covered 2500, full 1272, partial 1228; train_llm-jp-corpus-v3.jsonl extracted 3609, covered 2500, full 1289, partial 1211. Coder Verify (dispatch_driver, not evidence) exit 1. Every step passed up to the last one: 62 passed and 1 skipped, the coverage rows matched M001 under cmp (3000/1703 and 3000/2022), the rebuild was identical to evalsets/m002 under diff -r, regen-a and regen-b were identical under cmp, check printed `overlap: 0`, and `git ls-files lattice_scorer/data` was empty. The final clause `! git ls-files | grep -E "\.jsonl$"` fails because HEAD tracks the pipeline-owned `.project/build/verify-ledger.jsonl` (committed in b990a6c) and `.project/archive/001-dict-lattice-coverage/build/verify-ledger.jsonl`. These are outside the task files and cannot be changed by the coder. BLOCKED: plan defect. The Verify clause is meant to find eval-set text, but it also matches the GSD Path ledgers, so it can never pass. Suggested fix: scope it, e.g. `! git ls-files lattice_scorer | grep -E "\.jsonl$"`.
 - 2026-12-13 — orchestrator plan-defect repair: Verify clause `! git ls-files | grep -E "\.jsonl$"` also matched the pipeline-owned `.project/build/verify-ledger.jsonl` ledgers and could never pass; scoped to `! git ls-files lattice_scorer | grep -E "\.jsonl$"`, which still covers every committed eval-set path (SC3/N3 search space is the package). Attempt-1 product files preserved and re-applied unchanged for landing.
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t004-verify): pass, exit 0; output tail:
+  ```
+  loading Mozc dictionary from mozc/ ...
+  train_wikipedia.jsonl: streaming and selecting up to 2500 covered eval rows ...
+  train_wikipedia.jsonl: 500 covered of 875 extracted
+  train_wikipedia.jsonl: 1000 covered of 1750 extracted
+  train_wikipedia.jsonl: 1500 covered of 2623 extracted
+  train_wikipedia.jsonl: 2000 covered of 3533 extracted
+  train_wikipedia.jsonl: 2500 covered of 4455 extracted
+  train_wikipedia.jsonl: covered 2500/4455 extracted; 1228 partial, 1272 full
+  train_llm-jp-corpus-v3.jsonl: streaming and selecting up to 2500 covered eval rows ...
+  train_llm-jp-corpus-v3.jsonl: 500 covered of 742 extracted
+  train_llm-jp-corpus-v3.jsonl: 1000 covered of 1442 extracted
+  train_llm-jp-corpus-v3.jsonl: 1500 covered of 2179 extracted
+  train_llm-jp-corpus-v3.jsonl: 2000 covered of 2893 extracted
+  train_llm-jp-corpus-v3.jsonl: 2500 covered of 3609 extracted
+  train_llm-jp-corpus-v3.jsonl: covered 2500/3609 extracted; 1211 partial, 1289 full
+  wrote 5000 manifest rows to data/evalset-rebuild
+  regenerating 5000 rows at revision 7d9c9ea36347b638a627c1d264da48ebc7eb38aa ...
+  wrote 5000 rows to data/evalset/regen-a
+  regenerating 5000 rows at revision 7d9c9ea36347b638a627c1d264da48ebc7eb38aa ...
+  wrote 5000 rows to data/evalset/regen-b
+  ```

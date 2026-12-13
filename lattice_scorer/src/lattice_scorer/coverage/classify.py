@@ -20,6 +20,10 @@ in this fixed order, first match wins:
    be evaluated on such a row, so it is counted here directly.
 
 A row matching none of them is covered.
+
+``prepare_row`` runs these checks and also returns the reading, lattice, and
+gold DAG it built, so later steps (the eval-set builder) reuse them;
+``classify_row`` returns only its reason.
 """
 
 from __future__ import annotations
@@ -32,7 +36,8 @@ from lattice_scorer.data.reading import DatasetReading, ReadingAnnotator
 from lattice_scorer.data.stream import Row
 from lattice_scorer.dict.loader import DictEntry
 from lattice_scorer.lattice.build import LatticeConfig, build_lattice
-from lattice_scorer.lattice.gold import gold_paths
+from lattice_scorer.lattice.gold import GoldDag, gold_paths
+from lattice_scorer.lattice.node import Lattice
 from lattice_scorer.normalize import NormalizedReading
 
 REASONS: tuple[str, ...] = (
@@ -103,6 +108,55 @@ def _valid_reading(reading: object, original: str) -> bool:
     return all(a <= b for a, b in zip(offsets, offsets[1:]))
 
 
+@dataclass(frozen=True)
+class PreparedRow:
+    """The result of ``prepare_row``: the reason plus every artifact built on the way.
+
+    ``reading`` is None only for ``normalization_problem``; ``lattice`` is set
+    exactly when the lattice was built (``COVERED`` or
+    ``oov_or_reading_error``); ``gold`` is set exactly when ``reason == COVERED``.
+    """
+
+    reason: str
+    original: str
+    reading: NormalizedReading | None
+    lattice: Lattice | None
+    gold: GoldDag | None
+
+
+def prepare_row(
+    row: Row,
+    normalizer: _Normalizer,
+    entries: Mapping[str, Sequence[DictEntry]],
+    lattice_config: LatticeConfig,
+    filters: Filters = Filters(),
+    annotator: ReadingAnnotator | None = None,
+) -> PreparedRow:
+    """Run the M001 row pipeline; return the first drop reason (or ``COVERED``) and its artifacts."""
+    original = (annotator or DatasetReading()).annotate(row)
+    try:
+        reading = normalizer.normalize(original)
+    except Exception:
+        return PreparedRow("normalization_problem", original, None, None, None)
+    if not _valid_reading(reading, original):
+        return PreparedRow("normalization_problem", original, None, None, None)
+
+    text = reading.text
+    if not filters.min_len <= len(text) <= filters.max_len:
+        return PreparedRow("length_filter", original, reading, None, None)
+    if any(is_ideograph(c) for c in text):
+        return PreparedRow("reading_has_kanji", original, reading, None, None)
+    if count_digits(row.output) > count_digits(original):
+        return PreparedRow("number_read_as_kana", original, reading, None, None)
+    if count_latin(row.output) > count_latin(original):
+        return PreparedRow("latin_read_as_kana", original, reading, None, None)
+    lattice = build_lattice(reading, original, entries, lattice_config)
+    gold = gold_paths(lattice, row.output)
+    if gold is None:
+        return PreparedRow("oov_or_reading_error", original, reading, lattice, None)
+    return PreparedRow(COVERED, original, reading, lattice, gold)
+
+
 def classify_row(
     row: Row,
     normalizer: _Normalizer,
@@ -112,24 +166,4 @@ def classify_row(
     annotator: ReadingAnnotator | None = None,
 ) -> str:
     """Return ``COVERED`` or the first matching drop reason for ``row``."""
-    original = (annotator or DatasetReading()).annotate(row)
-    try:
-        reading = normalizer.normalize(original)
-    except Exception:
-        return "normalization_problem"
-    if not _valid_reading(reading, original):
-        return "normalization_problem"
-
-    text = reading.text
-    if not filters.min_len <= len(text) <= filters.max_len:
-        return "length_filter"
-    if any(is_ideograph(c) for c in text):
-        return "reading_has_kanji"
-    if count_digits(row.output) > count_digits(original):
-        return "number_read_as_kana"
-    if count_latin(row.output) > count_latin(original):
-        return "latin_read_as_kana"
-    lattice = build_lattice(reading, original, entries, lattice_config)
-    if gold_paths(lattice, row.output) is None:
-        return "oov_or_reading_error"
-    return COVERED
+    return prepare_row(row, normalizer, entries, lattice_config, filters, annotator).reason
