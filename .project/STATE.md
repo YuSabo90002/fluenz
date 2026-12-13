@@ -1,18 +1,18 @@
 ---
 pipeline: gsd-path/v2
 project: fluenz
-milestone: dict-lattice-coverage
-phase: shipped
+milestone: neural-free-baseline
+phase: plan
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
-branch: gsd-path/M001
+branch: gsd-path/M002
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
-archive: .project/archive/001-dict-lattice-coverage
-integration_default: direct # direct | pull-request | external-landing; project setting
-integration: direct # current milestone; may override the default before build
-integration_source: default # default | milestone; preserves override provenance
+archive: null
+integration_default: direct
+integration: direct
+integration_source: default
 default_branch: main # origin default branch; initialization records it once, nothing changes it
 ---
 
@@ -48,3 +48,9 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-13 — ship — build done; final review pending
 - 2026-12-13 — ship — final gate passed; shipping approval pending
 - 2026-12-13 — shipped — archive preflight passed; shipment recorded
+- 2026-12-13 — inspect — next milestone M002 neural-free-baseline bound at base d35ae54170080b4f21506b24db5382e46cb0bea0; M001 integrated d35ae54170080b4f21506b24db5382e46cb0bea0 (archive .project/archive/001-dict-lattice-coverage, ship a6cf9202ec4468bd516f87b2192e198a9dc14e73, branch gsd-path/M001)
+- 2026-12-13 — inspect — inspection artifacts passed (prior DOCS-AUDIT rows 10-11 had an orchestrator-introduced empty cell; gate run on a column-corrected prior with identical values)
+- 2026-12-13 — define — define started (milestone + brownfield)
+- 2026-12-13 — define — milestone intent approved
+- 2026-12-13 — plan — planning started
+- 2026-12-13 — plan — plan approved
