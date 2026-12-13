@@ -3,9 +3,9 @@ id: T008
 title: Build the 100k training set, train causal and bidirectional, pass the gate against the neural-free baseline, and write the M003 report
 wave: 3
 deps: [T003, T004, T005, T006, T007]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T008
+base: 1ff70b9067503dd97135bfee82fdb48b080ce9cc
 worktree: null
 task_branch: null
 files:
@@ -182,3 +182,75 @@ Heavy: no
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T008 (coder): full runs done, gate pass on attempt 1 (no model/config revision).
+  - Trainset (cpu env): `dict.fetch` verified; `evalset regenerate` wrote 5000 rows (15 s); `trainset build --config configs/trainset.yaml` → 100,000 samples in 100 shards, 463.1 s (216.0 samples/s, single process); wikipedia selected 50000 of 89647 prepared (102871 streamed, 99647 train-partition; partial 14592, head_to_context 8939, empty_context 5116, no_inner_boundary 1449); llm-jp selected 50000 of 74001 prepared (86694 streamed, 84001 train-partition; partial 14511, head_to_context 8939, empty_context 5095, no_inner_boundary 1527); cut_rejected 0. `trainset check` stdout `overlap: 0`, exit 0 (stderr: checked 100000 rows against 4829 eval-set hashes). meta.json copied with only the `charset` key removed (diff = that one line).
+  - Training (rocm env, `uv sync --extra rocm`, `ROCR_VISIBLE_DEVICES=0`, device cuda:0 RX 9070, configs unchanged): causal 10000 steps, loss step50 9.4712 → step10000 1.8324, alpha 0.001224, loop 1024.4 s, wall 17:07.91; bidirectional 10000 steps, 9.5084 → 1.7334, alpha 0.001203, loop 1012.4 s, wall 16:55.01. No crash, no resume (resumed_from_step null, last record done 10000). log.jsonl/config.yaml copied byte for byte (cmp equal to configs/train-*.yaml).
+  - Compare (rocm env, `eval.py --mode compare --config configs/eval-compare.yaml --out-dir data/eval-compare`, device cuda:0, 306.7 s): all top1 neural-free 64.16%, causal 67.94%, bidirectional 67.92% → `gate: pass`. Cells top1 (wiki full/partial, llm full/partial): causal 57.55/75.00/64.08/75.81, bidirectional 57.70/75.41/63.15/76.14 (neural-free 52.67/72.39/58.26/74.15). Below neural-free only in boundary columns (precision and F1 in 3 cells, recall in llm-jp full); explained in 比較評価. Neural-free rows equal M002. compare.md/json copied byte for byte.
+  - Spec #13: §7.5 and §12 M2 reworded to 「Mozc のコストモデルによる最小コスト経路ベースライン」; no other change. Report written (7 sections, attempt table with 1 row); test_m003_report.py added (10 tests).
+  - Primary env restored with `uv sync --extra cpu` (torch 2.15.0+cpu). Coder Verify (dispatch_driver verify, not evidence): pass, exit 0, 42 passed.
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t008-verify): pass, exit 0; output tail:
+  ```
+   + networkx==3.7
+   + numpy==2.5.5
+   + onnxruntime==1.32.0
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  ```
+- 2026-12-13 — orchestrator regression Verify of T004 (sidecar gsd-path-verify/task-t008-verify): pass, exit 0; output tail:
+  ```
+  ============================= test session starts ==============================
+  platform linux -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+  rootdir: /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t008-verify/lattice_scorer
+  configfile: pyproject.toml
+  plugins: anyio-4.16.0
+  collected 56 items
+  
+  test_model.py ...................                                        [ 33%]
+  test_crf_packed.py ........s                                             [ 50%]
+  test_device.py ............................                              [100%]
+  
+  =========================== short test summary info ============================
+  SKIPPED [1] test_crf_packed.py:256: no GPU: torch.cuda.is_available() is False
+  ======================== 55 passed, 1 skipped in 3.35s =========================
+  warning: Git tree '/home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t008-verify' is dirty
+  Resolved 50 packages in 1ms
+  Checked 39 packages in 0.24ms
+  ```
+- 2026-12-13 — orchestrator regression Verify of T005 (sidecar gsd-path-verify/task-t008-verify): pass, exit 0; output tail:
+  ```
+  loading Mozc dictionary from mozc/ ...
+  train_wikipedia.jsonl: streaming and selecting up to 100 covered training rows ...
+  train_wikipedia.jsonl: selected 100 of 193 prepared (1230 streamed, 1193 train-partition); partial 25, head_to_context 12, empty_context 10, no_inner_boundary 2, cut_rejected 0
+  train_llm-jp-corpus-v3.jsonl: streaming and selecting up to 100 covered training rows ...
+  train_llm-jp-corpus-v3.jsonl: selected 100 of 150 prepared (1189 streamed, 1150 train-partition); partial 23, head_to_context 22, empty_context 5, no_inner_boundary 0, cut_rejected 0
+  wrote 200 samples in 4 shards to /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t008-verify/lattice_scorer/data/trainset/smoke in 7.3 s (27.5 samples/s)
+  starting step 0 of 8 on cpu (200 samples, batch 8, threads 8)
+  step 2/8 loss 22.2554 alpha 0.000915 (0.7 s)
+  stopped at step 2; rerun the same command to resume
+  resuming at step 2 of 8 on cpu (200 samples, batch 8, threads 8)
+  step 4/8 loss 17.2433 alpha 0.000934 (0.7 s)
+  step 6/8 loss 13.7292 alpha 0.000948 (0.7 s)
+  step 8/8 loss 15.7636 alpha 0.000952 (0.8 s)
+  done at step 8
+  starting step 0 of 8 on cpu (200 samples, batch 8, threads 8)
+  step 2/8 loss 22.2523 alpha 0.000915 (0.7 s)
+  step 4/8 loss 17.2618 alpha 0.000934 (0.8 s)
+  step 6/8 loss 13.7511 alpha 0.000948 (0.8 s)
+  step 8/8 loss 15.7634 alpha 0.000952 (0.9 s)
+  done at step 8
+  ```
