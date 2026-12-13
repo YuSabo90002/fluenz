@@ -41,3 +41,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-13 — plan — planning started
 - 2026-12-13 — plan — plan approved
 - 2026-12-13 — build — build started
+- 2026-12-13 — build — T001 NEEDS-ORCHESTRATOR answered by user ruling '1': rocm extra deferred to M003; T001 AC4/Approach repaired as plan defect; attempt-1 files preserved in scratch; T001 back to pending for redispatch
