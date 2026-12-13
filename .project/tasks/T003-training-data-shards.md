@@ -3,9 +3,9 @@ id: T003
 title: Build the augmented training set from the training partition into deterministic shards, with the overlap check
 wave: 2
 deps: [T002]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T003
+base: 356ee025b441c559cb09f6d45ba6037f9ac46bd7
 worktree: null
 task_branch: null
 files:
@@ -154,3 +154,37 @@ Heavy: yes
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T003 (coder): implemented.
+  - `trainset/config.py`: strict `load_trainset_config` (missing, wrong-type, out-of-range, and unknown keys raise `ConfigError` naming the key). The filters, lattice settings, normalization table, and M002 manifest come from the frozen `configs/evalset.yaml` through `evalset_config`. That file is read and never changed.
+  - `trainset/build.py`: each subset streams in file order. `is_train_row` runs on the original full row, then the M002 `_buffered_shuffle` with `derived_rng(seed, "select", subset)` selects, then `prepare_row`. COVERED rows are kept until `rows_per_subset`; other rows are counted per drop reason under `per_subset.<subset>.dropped`. Samples are written in selection order, subset by subset, without holding lattices in memory. The meta keys are all the contract keys plus `prepared`, `cut_rejected`, `dropped`, `shard_format`, `partition`, `cut_rule`, `evalset_manifest(_sha256)`, `normalization_table(_sha256)`, `reading_length`, and `lattice`. `check_trainset` recomputes each row's hash from the stored original. A row fails when the hash differs from the stored hash, is not `train`, fails `is_train_row`, or is in the manifest.
+  - `trainset/augment.py`: independent draws from `derived_rng(seed, kind, subset, row_index)` in the order partial, head_to_context, empty_context. Cuts use `choose_cut`. A cut transform re-normalizes and checks the slice, then rebuilds the lattice and `gold_paths` without the length filter. A failure leaves the sample unchanged and counts it (`no_inner_boundary` / `cut_rejected`). partial+head_to_context takes the second cut on the partial sample's lattice. The context is then truncated to its last `ctx_max_len` characters.
+  - `trainset/shards.py`: a standard `.npz` per shard. Members are in sorted order, with a fixed ZipInfo date of 1980-01-01, a fixed mode, and deflate. Each PackedLattice field is stored concatenated with `len__<field>`, plus `reading_length`, `has_gold`, and `rows_json`. The writer is `ShardWriter`, and `write_trainset` wraps it. `open_trainset`/`Trainset.read_shard` loads one shard, and `read_sources` reads text rows only, for the check.
+  - Interface note: `TrainSample` has the 7 contract fields in contract order, plus two trailing defaulted fields `source_input`/`source_output` (default `""`). The Approach requires the original text in the shard row for the check, and `write_trainset` receives only `TrainSample`s. Constructing a TrainSample from the 7 contract fields still works.
+  - Configs: `trainset.yaml` has 50000/subset, ctx 32, fractions 0.3/0.2/0.1, seed 20261214, buffer 10000, shard 1000, out_dir data/trainset/m003. `trainset-smoke.yaml` has the same rules with 100/subset, buffer 1000, shard 64, out_dir data/trainset/smoke.
+  - Tests: `test_trainset.py` has 10 offline tests: E1, E2, E3, N1, selection, meta/charset (full-width identity digit), configs, check with planted manifest hash and planted eval-partition row, and CLI exit 2 cases.
+  - Verify (dispatch_driver verify, not evidence): pass, exit 0. 50 passed (trainset 10, evalset 17, prepare_row 23). The two smoke builds are byte-identical (`diff -r` clean), and the check printed `overlap: 0` over 200 rows against 4829 eval-set hashes. Full suite in this worktree: 280 passed, 7 skipped.
+  - Smoke build (real data): wikipedia streamed 1230, train_partition 1193, prepared 193, selected 100; partial 25, head_to_context 12, empty_context 10, no_inner_boundary 2, cut_rejected 0. llm-jp streamed 1189, train_partition 1150, prepared 150, selected 100; partial 23, head_to_context 22, empty_context 5, no_inner_boundary 0, cut_rejected 0. Output 2.5 MB over 4 shards, about 12.6 KB/sample compressed.
+  - Throughput: 30–44 samples/s after the Mozc load (single process: streaming, prepare_row, augmentation, pack, compression). The projected 100k build is about 40–55 min plus about 10 s of Mozc load, and about 1.3 GB on disk at the smoke bytes/sample.
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t003-verify): pass, exit 0; output tail:
+  ```
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  loading Mozc dictionary from mozc/ ...
+  train_wikipedia.jsonl: streaming and selecting up to 100 covered training rows ...
+  train_wikipedia.jsonl: selected 100 of 193 prepared (1230 streamed, 1193 train-partition); partial 25, head_to_context 12, empty_context 10, no_inner_boundary 2, cut_rejected 0
+  train_llm-jp-corpus-v3.jsonl: streaming and selecting up to 100 covered training rows ...
+  train_llm-jp-corpus-v3.jsonl: selected 100 of 150 prepared (1189 streamed, 1150 train-partition); partial 23, head_to_context 22, empty_context 5, no_inner_boundary 0, cut_rejected 0
+  wrote 200 samples in 4 shards to data/trainset/smoke-a in 5.4 s (37.2 samples/s)
+  loading Mozc dictionary from mozc/ ...
+  train_wikipedia.jsonl: streaming and selecting up to 100 covered training rows ...
+  train_wikipedia.jsonl: selected 100 of 193 prepared (1230 streamed, 1193 train-partition); partial 25, head_to_context 12, empty_context 10, no_inner_boundary 2, cut_rejected 0
+  train_llm-jp-corpus-v3.jsonl: streaming and selecting up to 100 covered training rows ...
+  train_llm-jp-corpus-v3.jsonl: selected 100 of 150 prepared (1189 streamed, 1150 train-partition); partial 23, head_to_context 22, empty_context 5, no_inner_boundary 0, cut_rejected 0
+  wrote 200 samples in 4 shards to data/trainset/smoke-b in 4.5 s (44.1 samples/s)
+  checked 200 rows against 4829 eval-set hashes
+  ```
