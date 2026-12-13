@@ -56,3 +56,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-13 — plan — plan approved
 - 2026-12-13 — build — build started
 - 2026-12-13 — build — wave 1/3 done, 1 review cycle(s): pass
+- 2026-12-13 — build — T004 plan defect repaired: Verify jsonl absence check scoped to lattice_scorer (pipeline ledgers matched); attempt-1 files preserved in scratch
