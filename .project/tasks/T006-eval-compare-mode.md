@@ -3,9 +3,9 @@ id: T006
 title: Add eval.py compare mode — neural-free, causal, and bidirectional in one table on the frozen M002 eval set — and prove the CPU smoke chain end to end
 wave: 2
 deps: [T001, T002, T003, T004, T005]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T006
+base: 602d2aaefe5337c646b354cec9d4b290e04a7ef3
 worktree: null
 task_branch: null
 files:
@@ -147,3 +147,28 @@ Heavy: yes
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T006 (coder): implemented. `evaluation/__init__.py`: `MODES` = (neural-free, compare); `--mode compare` dispatches to `evaluation.compare.main_compare` (default config `configs/eval-compare.yaml`); `score_prediction` gains keyword-only `gold_scores` (default = `scores`, so neural-free output unchanged); `evaluate_record` split into `record_lattice` (input only, N2) / `record_gold` / `score_neural_free` (the M002 path, reused by compare); Mozc/segmenter setup moved into `load_resources`. `METADATA_KEYS`, `TABLE_HEADER`, `ROW_KEYS`, `configs/eval.yaml` untouched. New `evaluation/compare.py`: config loader (exact keys), `pack_record` (lattice packed without gold), `model_item` (row left_context[-ctx_max_len:] + whole normalized reading, no augmentation, rejects gold-packed input), parent-side batched fp32 inference under `torch.no_grad()` after `configure_rocm_env()`/`resolve_device`, `scores_from_arrays` (edge lookup in `pack_lattices` order), `score_modes` (model predictions scored with `gold_scores` = neural-free scores, E6), `spawn` pool (`START_METHOD`) for packing and N-best scoring with lazily loaded per-worker resources, 15-row `compare.md`/`compare.json`, strict gate; exit 2 for missing checkpoint/eval text/Mozc/bad key. Configs `eval-compare.yaml` (m003 runs, device auto) and `eval-compare-smoke.yaml` (smoke runs, device cpu). Tests `tests/test_eval_compare.py` (11, incl. E6/E8 held-out names, real-output test via LATTICE_COMPARE_JSON). Inference runs in fp32 also on GPU (no bf16 autocast at eval).
+- 2026-12-14 — build_T006 Verify (dispatch_driver verify, not evidence): pass, exit 0, 13m37s wall. pytest 322 passed / 10 skipped; trainset check `overlap: 0`; both smoke trainings done at step 8; compare exit 0 in 722 s (gate fail, expected at smoke scale); LATTICE_COMPARE_JSON test passed. Local rerun in primary worktree: neural-free rows equal the M002 report cell for cell (all/all 5000, top1 64.16%); causal all top1 10.16%, bidirectional 10.16%; manifest sha 6105b451…, top_n 10. Note: compare N-best over untrained-model scores dominates runtime (~12 min on 16 CPUs vs 94 s for M002 neural-free).
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t006-verify): pass, exit 0; output tail:
+  ```
+  packed: 3500/5000 records
+  packed: 4000/5000 records
+  packed: 4500/5000 records
+  packed: 5000/5000 records
+  causal: inference on cpu (batch 32) ...
+  causal: inference done in 1.4 s
+  bidirectional: inference on cpu (batch 32) ...
+  bidirectional: inference done in 1.4 s
+  scoring 5000 records x 3 modes with 16 worker(s) ...
+  scored: 500/5000 records
+  scored: 1000/5000 records
+  scored: 1500/5000 records
+  scored: 2000/5000 records
+  scored: 2500/5000 records
+  scored: 3000/5000 records
+  scored: 3500/5000 records
+  scored: 4000/5000 records
+  scored: 4500/5000 records
+  scored: 5000/5000 records
+  wrote compare.json and compare.md to data/eval-compare-smoke in 725.11 s (gate fail)
+  ```

@@ -3,7 +3,13 @@
 Usage (from the ``lattice_scorer`` directory)::
 
     uv run python eval.py [--config configs/eval.yaml] [--mode neural-free] --out-dir DIR [--mozc-dir data/mozc]
+    uv run python eval.py --mode compare [--config configs/eval-compare.yaml] --out-dir DIR [--mozc-dir data/mozc]
     uv run python -m lattice_scorer.evaluation ...   (same arguments)
+
+``--mode compare`` (M003) is ``lattice_scorer.evaluation.compare``: the
+neural-free, causal, and bidirectional rows in one table (``compare.json``,
+``compare.md``); everything below describes the neural-free mode, whose
+outputs are unchanged from M002.
 
 Reads the regenerated eval-set text named by ``configs/evalset.yaml`` (via
 ``evalset_config`` in ``configs/eval.yaml``), checks it against the committed
@@ -74,9 +80,10 @@ from lattice_scorer.normalize import load_normalizer
 from lattice_scorer.segmenter import load_segmenter
 
 DEFAULT_CONFIG = PROJECT_DIR / "configs" / "eval.yaml"
+DEFAULT_COMPARE_CONFIG = PROJECT_DIR / "configs" / "eval-compare.yaml"
 DEFAULT_MOZC_DIR = PROJECT_DIR / "data" / "mozc"
 SEGMENTER_FILE = "segmenter.def"
-MODES: tuple[str, ...] = ("neural-free",)
+MODES: tuple[str, ...] = ("neural-free", "compare")
 ALL = "all"
 INPUT_KINDS: tuple[str, str] = (FULL, PARTIAL)
 
@@ -277,9 +284,16 @@ def score_prediction(
     gold: GoldDag,
     output: str,
     is_boundary: Callable[[int, int], bool],
+    *,
+    gold_scores: LatticeScores | None = None,
 ) -> RecordScore:
-    """Score a prediction against ``output``; the gold 区切り side is the best gold path's boundaries (E7)."""
-    gold_nodes = tuple(node for node, _ in best_gold_path(lattice, gold, scores))
+    """Score a prediction against ``output``; the gold 区切り side is the best gold path's boundaries (E7).
+
+    ``gold_scores`` ranks the gold paths (default ``scores``). Compare mode
+    passes the neural-free scores there for every mode (M003 E6), so model
+    scores reach only the prediction side.
+    """
+    gold_nodes = tuple(node for node, _ in best_gold_path(lattice, gold, scores if gold_scores is None else gold_scores))
     pred_boundaries = path_boundaries(lattice, prediction.top1_path, is_boundary)
     gold_boundaries = path_boundaries(lattice, gold_nodes, is_boundary)
     return score_strings(prediction.top1_surface, prediction.top_n_surfaces, output, pred_boundaries, gold_boundaries)
@@ -298,22 +312,42 @@ class Resources:
     top_n: int
 
 
-def evaluate_record(record: Mapping[str, Any], res: Resources) -> RecordScore:
-    """Build the record's lattice and gold paths, predict, then score."""
-    where = f"{record['subset']} row_index {record['row_index']}"
+def _where(record: Mapping[str, Any]) -> str:
+    return f"{record['subset']} row_index {record['row_index']}"
+
+
+def record_lattice(record: Mapping[str, Any], res: Resources) -> Lattice:
+    """The record's full lattice from its ``input`` alone (no gold data; N2)."""
+    where = _where(record)
     try:
         reading = res.normalizer.normalize(record["input"])
     except Exception as exc:
         raise EvalError(f"{where}: normalizing the input failed: {exc}") from exc
     if len(reading.text) != record["cut_reading"]:
         raise EvalError(f"{where}: normalized input length {len(reading.text)} != cut_reading {record['cut_reading']}")
-    lattice = build_lattice(reading, record["input"], res.entries, res.lattice_config)
+    return build_lattice(reading, record["input"], res.entries, res.lattice_config)
+
+
+def record_gold(record: Mapping[str, Any], lattice: Lattice) -> GoldDag:
+    """The gold paths of ``output`` in ``lattice``; used for scoring only."""
     gold = gold_paths(lattice, record["output"])
     if gold is None:
-        raise EvalError(f"{where}: no gold path in the lattice")
+        raise EvalError(f"{_where(record)}: no gold path in the lattice")
+    return gold
+
+
+def score_neural_free(record: Mapping[str, Any], lattice: Lattice, gold: GoldDag, res: Resources) -> RecordScore:
+    """The M002 neural-free prediction and its score."""
     scores = rank_scores(lattice, res.connection)
     prediction = predict(lattice, scores, res.top_n)
     return score_prediction(lattice, scores, prediction, gold, record["output"], res.is_boundary)
+
+
+def evaluate_record(record: Mapping[str, Any], res: Resources) -> RecordScore:
+    """Build the record's lattice and gold paths, predict, then score."""
+    lattice = record_lattice(record, res)
+    gold = record_gold(record, lattice)
+    return score_neural_free(record, lattice, gold, res)
 
 
 _WORKER: dict[str, Any] = {}
@@ -448,17 +482,11 @@ def _resolve_workers(workers: int) -> int:
     return workers or os.cpu_count() or 1
 
 
-def run(
-    cfg: EvalConfig,
-    out_dir: Path,
-    mozc_dir: Path,
-    mode: str = "neural-free",
-    log: Callable[[str], None] = lambda msg: print(msg, file=sys.stderr, flush=True),
-) -> dict[str, Any]:
-    """Evaluate the fixed eval set and write eval.json and eval.md into ``out_dir``."""
-    started = time.perf_counter()
+def load_resources(
+    cfg: EvalConfig, mozc_dir: Path, log: Callable[[str], None] = lambda msg: None
+) -> Resources:
+    """Normalizer, Mozc dictionary and connection matrix, lattice settings, and segmenter for ``cfg``."""
     es = cfg.evalset
-    records, meta, manifest_sha = load_inputs(es)
     normalizer = load_normalizer(es.normalization_table)
     log(f"loading Mozc dictionary from {Path(mozc_dir).name}/ ...")
     mozc = load_mozc(mozc_dir, key_normalizer=normalizer.normalize_key)
@@ -469,7 +497,20 @@ def run(
             f"{UNKNOWN_POS_LABEL!r} to {loaded_unk}"
         )
     segmenter = load_segmenter(Path(mozc_dir) / SEGMENTER_FILE, mozc.pos)
-    res = Resources(normalizer, mozc.entries, mozc.connection, es.lattice, segmenter.is_boundary, cfg.top_n)
+    return Resources(normalizer, mozc.entries, mozc.connection, es.lattice, segmenter.is_boundary, cfg.top_n)
+
+
+def run(
+    cfg: EvalConfig,
+    out_dir: Path,
+    mozc_dir: Path,
+    mode: str = "neural-free",
+    log: Callable[[str], None] = lambda msg: print(msg, file=sys.stderr, flush=True),
+) -> dict[str, Any]:
+    """Evaluate the fixed eval set and write eval.json and eval.md into ``out_dir``."""
+    started = time.perf_counter()
+    records, meta, manifest_sha = load_inputs(cfg.evalset)
+    res = load_resources(cfg, mozc_dir, log)
     workers = _resolve_workers(cfg.workers)
 
     scores: list[RecordScore] = []
@@ -538,14 +579,22 @@ def main(argv: list[str] | None = None) -> int:
         prog="eval.py",
         description="Evaluate the fixed eval set: top-1/top-N, CER, 区切り F1, coverage per subset and input kind.",
     )
-    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG, help="default: configs/eval.yaml")
-    parser.add_argument("--mode", default="neural-free", help="scoring mode; M002 accepts only neural-free")
-    parser.add_argument("--out-dir", type=Path, required=True, help="directory for eval.json and eval.md")
+    parser.add_argument(
+        "--config", type=Path, default=None, help="default: configs/eval.yaml (configs/eval-compare.yaml with --mode compare)"
+    )
+    parser.add_argument("--mode", default="neural-free", help=f"scoring mode: {' or '.join(MODES)}")
+    parser.add_argument("--out-dir", type=Path, required=True, help="directory for eval.json/eval.md (compare.json/compare.md)")
     parser.add_argument("--mozc-dir", type=Path, default=DEFAULT_MOZC_DIR, help="default: data/mozc")
     args = parser.parse_args(argv)
 
     if args.mode not in MODES:
-        return _error(f"unknown --mode {args.mode!r}; M002 accepts only {', '.join(MODES)}")
+        return _error(f"unknown --mode {args.mode!r}; accepted: {', '.join(MODES)}")
+    if args.mode == "compare":
+        from lattice_scorer.evaluation import compare
+
+        return compare.main_compare(args.config or DEFAULT_COMPARE_CONFIG, args.out_dir, args.mozc_dir)
+    if args.config is None:
+        args.config = DEFAULT_CONFIG
     cfg = load_config_or_error(args.config)
     if isinstance(cfg, int):
         return cfg
