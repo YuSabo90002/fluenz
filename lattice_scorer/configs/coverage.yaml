@@ -1,0 +1,42 @@
+# Coverage report settings (spec §12 M1, §13). Every knob of
+# `uv run python -m lattice_scorer.coverage` lives here; relative paths are
+# resolved against the lattice_scorer/ directory.
+
+# Rows sampled from each subset file.
+rows_per_subset: 3000
+
+# Sampling (lattice_scorer.data.sample.sample_rows). method is
+# "buffered_shuffle" (uses buffer_size) or "stride" (uses stride); both values
+# are recorded in the report either way.
+sampling:
+  method: buffered_shuffle
+  seed: 20261213
+  buffer_size: 20000
+  stride: 50
+
+# Subset files of Miwa-Keita/zenz-v2.5-dataset, reported in this order.
+subsets:
+  - train_wikipedia.jsonl
+  - train_llm-jp-corpus-v3.jsonl
+
+# Reading normalization rule table, applied to Mozc keys and dataset readings.
+normalization_table: configs/normalization.yaml
+
+# Inclusive bounds on the normalized reading length in code points.
+reading_length:
+  min: 2
+  max: 60
+
+# Lattice settings (lattice_scorer.lattice.build.LatticeConfig).
+# unk_pos_id is the id.def id of 名詞,一般,*,*,*,*,* (UNKNOWN_POS_LABEL) at Mozc
+# commit 40437a0731f6b358a5478b74f346e8c121c37342; the CLI fails when the
+# loaded id.def disagrees. Costs default to Mozc kMaxCost = 32767 and
+# kMaxCost / 2 = 16383.
+lattice:
+  max_word_len: 16
+  topk_per_span: 32
+  unk_max_len: 8
+  unk_pos_id: 1851
+  unk_char_cost: 32767
+  identity_cost: 32767
+  unk_span_cost: 16383

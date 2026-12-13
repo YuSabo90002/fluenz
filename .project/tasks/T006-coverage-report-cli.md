@@ -3,9 +3,9 @@ id: T006
 title: Add the coverage report CLI with ordered drop-reason classification and per-subset reports
 wave: 2
 deps: [T002, T003, T004, T005]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T006
+base: b75d335a2891b676fcf5f1947993c725d30c1363
 worktree: null
 task_branch: null
 files:
@@ -111,3 +111,27 @@ Heavy: yes
 ## Log
 
 - 2026-12-13 — created by planner
+- 2026-12-13 — build_T006 coder: added `lattice_scorer.coverage` (classify.py ordered first-match drop reasons; normalization failure/invariant break counted as normalization_problem before other checks; number/latin checks compare output vs annotated reading, ASCII + full-width; kanji = CJK ideograph ranges plus 々〻), report.py (integer counts, coverage from counts, exact md header + 15 metadata keys, JSON adds dataset_id/subsets/normalization_table/length bounds; aggregate only, no row text, no per-row examples file), __main__.py (config validation naming keys, missing Mozc files named, unk_pos_id checked against `pos_id(UNKNOWN_POS_LABEL)`), configs/coverage.yaml (buffered_shuffle seed 20261213 buffer 20000, unk_pos_id 1851), tests/test_coverage.py (E4–E8 held-out tests, fixture Mozc, LATTICE_COVERAGE_JSON real-report test). Coder Verify via dispatch_driver: pass (23 passed incl. real report; diff -r a/b identical). Observed: train_wikipedia.jsonl 3000 extracted, 1703 covered (56.77%), length 651, kanji 16, number 376, latin 91, oov 163, norm 0; train_llm-jp-corpus-v3.jsonl 3000 extracted, 2022 covered (67.40%), length 337, kanji 10, number 293, latin 196, oov 142, norm 0; skipped_spelling_correction 60.
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t006-verify): pass, exit 0; output tail:
+  ```
+  train_llm-jp-corpus-v3.jsonl: covered 2022/3000
+  loading Mozc dictionary from mozc/ ...
+  train_wikipedia.jsonl: streaming and sampling up to 3000 rows ...
+  train_wikipedia.jsonl: sampled 3000 rows; building lattices ...
+  train_wikipedia.jsonl: 500/3000 rows classified
+  train_wikipedia.jsonl: 1000/3000 rows classified
+  train_wikipedia.jsonl: 1500/3000 rows classified
+  train_wikipedia.jsonl: 2000/3000 rows classified
+  train_wikipedia.jsonl: 2500/3000 rows classified
+  train_wikipedia.jsonl: 3000/3000 rows classified
+  train_wikipedia.jsonl: covered 1703/3000
+  train_llm-jp-corpus-v3.jsonl: streaming and sampling up to 3000 rows ...
+  train_llm-jp-corpus-v3.jsonl: sampled 3000 rows; building lattices ...
+  train_llm-jp-corpus-v3.jsonl: 500/3000 rows classified
+  train_llm-jp-corpus-v3.jsonl: 1000/3000 rows classified
+  train_llm-jp-corpus-v3.jsonl: 1500/3000 rows classified
+  train_llm-jp-corpus-v3.jsonl: 2000/3000 rows classified
+  train_llm-jp-corpus-v3.jsonl: 2500/3000 rows classified
+  train_llm-jp-corpus-v3.jsonl: 3000/3000 rows classified
+  train_llm-jp-corpus-v3.jsonl: covered 2022/3000
+  ```
