@@ -3,9 +3,9 @@ id: T005
 title: Build reading lattices with unknown and identity nodes and top-k pruning, and find the gold-path DAG, checked against brute force
 wave: 2
 deps: [T002, T004]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T005
+base: 8f264debe90964d9505f9d070724608fb0b1dd5f
 worktree: null
 task_branch: null
 files:
@@ -94,3 +94,27 @@ Heavy: no
 ## Log
 
 - 2026-12-13 — created by planner
+- 2026-12-13 — build_T005 (coder): implemented `lattice_scorer.lattice` (node.py Node/Lattice, build.py LatticeConfig/build_lattice, gold.py GoldDag/gold_paths) and tests/test_lattice_build.py, tests/test_gold_path.py (brute-force enumerators in each file, seeded random dictionaries, E10/E11 held-out tests, `（` identity, half-width ｶﾞ offset, top-k cuts). kMaxCost = 32767 cited from Mozc 40437a07 src/converter/immutable_converter.cc:87 (1-char nodes kMaxCost, whole-span kMaxCost/2 = 16383). Choices inside the contract: whole-span katakana nodes cover all-kana spans of length 2..unk_max_len (length 1 is the 1-char katakana node, as Mozc only adds the run node when num_char > 1); ー emits one 1-char unknown node since its katakana form is identical; `starting_at` excludes BOS, `ending_at` excludes EOS. Note for M002: a node can lie on gold paths at two output offsets, so the node-level `edges` projection may admit non-gold paths in that pathological case; `GoldDag` carries an extra optional `state_edges` field (default None, compare=False) so `paths()` yields exactly the gold paths (test_node_at_two_output_positions_paths_exact). Verify (dispatch_driver verify): pass — 35 passed task tests; full suite 109 passed, 3 skipped (network/Mozc data).
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t005-verify): pass, exit 0; output tail:
+  ```
+   + networkx==3.7
+   + numpy==2.5.5
+   + onnxruntime==1.32.0
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  ```
