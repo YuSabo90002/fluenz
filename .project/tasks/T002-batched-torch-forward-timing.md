@@ -3,9 +3,9 @@ id: T002
 title: Add the batched fp32 torch lattice forward with the exact state_edges numerator and a real-size timing command
 wave: 1
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T002
+base: 2d2ad08effb248f0a250b07793ef899f8d828d12
 worktree: null
 task_branch: null
 files:
@@ -101,3 +101,27 @@ Heavy: yes
 ## Log
 
 - 2026-12-13 — created by planner
+- 2026-12-13 — build_T002: added `crf/batched.py` (pack_lattices → global node/edge numbering with edges `ending_at(p) × starting_at(p)`; pack_gold over `GoldDag.state_edges` only, reusing lattice edge scores; one DP step per end position across the batch with grouped fp32 logsumexp via scatter amax + index_add, `torch.where` -inf masking so no NaN and finite grads; `neural_free_batch_scores` = one gather from `connection.matrix`; `crf_loss = log_partition − gold_log_partition`), `crf/timing.py` (`python -m` entry, fixed hiragana readings 10/20/40/60, coverage.yaml lattice section, batch 8, Interface-contract timing.md/timing.json), and `tests/test_crf_batched.py` (6 tests incl. `test_e3_fp32_matches_float64_and_masks_without_nan`, かしき→xxxx, mixed lengths 0/1/≥5, real-Mozc length 60 + timing command). Verify (dispatch_driver verify, not evidence): pass, 15 passed; timing per-lattice median ms (batched / ref forward / ref viterbi / ref nbest10): L10 0.109/3.325/4.124/15.693, L20 0.201/5.835/7.510/31.651, L40 0.409/12.646/16.119/67.947, L60 (2463 nodes, 96175 edges) 0.630/19.455/24.360/104.561; max_rel_log_z_diff ≤ 3.916e-15; torch 2.15.0+cpu, 8 threads. batched_forward_ms excludes packing/score gathering (documented in timing.py docstring).
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t002-verify): pass, exit 0; output tail:
+  ```
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  timed reading length 10
+  timed reading length 20
+  timed reading length 40
+  timed reading length 60
+  ```
