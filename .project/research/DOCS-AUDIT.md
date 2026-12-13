@@ -82,8 +82,8 @@ AGENTS.md and WORKFLOW.md are GSD Path's installed operating rules and SOP; thei
 | 7 | fix-code | "3a" (2026-12-13: #1〜#9 は fix-code でプログラム範囲に入れる) | no |
 | 8 | fix-code | "3a" (2026-12-13: #1〜#9 は fix-code でプログラム範囲に入れる) | no |
 | 9 | fix-code | "3a" (2026-12-13: #1〜#9 は fix-code でプログラム範囲に入れる) | no |
-| 10 | fix-doc | "3a" (2026-12-13: #10〜#11 は fix-doc、research で事実確認し違えば仕様書を直す) | no |
-| 11 | fix-doc | "3a" (2026-12-13: #10〜#11 は fix-doc、research で事実確認し違えば仕様書を直す) | no |
+| 10 | fix-doc | "3a" (2026-12-13: #10〜#11 は fix-doc、research で事実確認し違えば仕様書を直す) || T007 |
+| 11 | fix-doc | "3a" (2026-12-13: #10〜#11 は fix-doc、research で事実確認し違えば仕様書を直す) || T007 |
 
 ## Remediation queue
 
