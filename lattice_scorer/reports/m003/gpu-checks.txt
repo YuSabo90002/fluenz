@@ -1,0 +1,74 @@
+# M003 T007 GPU-gated checks (rocm env, RX 9070)
+# Date: 2026-12-14
+# Env: nix develop; uv sync --extra rocm (torch 2.15.0+rocm7.14, HIP 7.14.60850); ROCR_VISIBLE_DEVICES=0; AMD Radeon RX 9070 (gfx1201)
+# Command (from lattice_scorer/tests): uv run --extra rocm pytest -rs -v test_crf_packed.py test_crf_batched.py test_train.py test_model.py
+# GPU cases: test_crf_packed.py::test_packed_batch_to_device[cuda] (packed CRF tensors on the GPU),
+#            test_crf_batched.py::test_device_brute_force_parity_through_to[cuda] (T002 GPU brute-force parity),
+#            test_train.py::test_e5_gpu_bf16_loss_matches_cpu_fp32 (T005 E5 GPU half, bound relative 1e-2)
+# The E5 test does not print its difference; a separate run of the same comparison
+# (test_train helpers, same synthetic trainset and config) measured:
+#   E5 synthetic batch: cpu_fp32_loss=3.894010 gpu_bf16_loss=3.894630 rel_diff=1.591e-04 (bound 1e-2)
+
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- <repo>/lattice_scorer/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <repo>/lattice_scorer
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 51 items
+
+test_crf_packed.py::test_round_trip_exact_with_and_without_gold PASSED   [  1%]
+test_crf_packed.py::test_pack_sample_fields PASSED                       [  3%]
+test_crf_packed.py::test_edge_conn_cost_equals_connection_cost_per_global_edge PASSED [  5%]
+test_crf_packed.py::test_collate_layout_equals_pack_lattices_and_pack_gold PASSED [  7%]
+test_crf_packed.py::test_collate_loss_values_and_gradients_match_pack_mixed_lengths PASSED [  9%]
+test_crf_packed.py::test_no_gold_gives_none_and_hand_lattice PASSED      [ 11%]
+test_crf_packed.py::test_collate_has_no_python_loop_over_edges PASSED    [ 13%]
+test_crf_packed.py::test_packed_batch_to_device[cpu] PASSED              [ 15%]
+test_crf_packed.py::test_packed_batch_to_device[cuda] PASSED             [ 17%]
+test_crf_batched.py::test_hand_made_lattice_matches_reference_and_brute_force PASSED [ 19%]
+test_crf_batched.py::test_seeded_random_batches_with_mixed_lengths_match_brute_force PASSED [ 21%]
+test_crf_batched.py::test_gold_numerator_uses_state_edges_kashiki PASSED [ 23%]
+test_crf_batched.py::test_e3_fp32_matches_float64_and_masks_without_nan PASSED [ 25%]
+test_crf_batched.py::test_dp_steps_over_positions_mixed_lengths_and_crf_loss_gradients PASSED [ 27%]
+test_crf_batched.py::test_device_brute_force_parity_through_to[cpu] PASSED [ 29%]
+test_crf_batched.py::test_device_brute_force_parity_through_to[cuda] PASSED [ 31%]
+test_crf_batched.py::test_real_mozc_length_60_and_timing_command PASSED  [ 33%]
+test_train.py::test_sc1_run_writes_config_copy_and_log PASSED            [ 35%]
+test_train.py::test_configs[causal] PASSED                               [ 37%]
+test_train.py::test_configs[bidirectional] PASSED                        [ 39%]
+test_train.py::test_train_py_wraps_main PASSED                           [ 41%]
+test_train.py::test_config_errors_name_the_key PASSED                    [ 43%]
+test_train.py::test_trainer_api PASSED                                   [ 45%]
+test_train.py::test_epoch_order_is_shard_major_and_seeded PASSED         [ 47%]
+test_train.py::test_non_finite_loss_exits_1_naming_the_step PASSED       [ 49%]
+test_train.py::test_e4_vocab_from_training_chars_saved_with_checkpoint PASSED [ 50%]
+test_train.py::test_e5_bf16_autocast_loss_matches_fp32 PASSED            [ 52%]
+test_train.py::test_e5_gpu_bf16_loss_matches_cpu_fp32 PASSED             [ 54%]
+test_train.py::test_e9_resume_matches_uninterrupted PASSED               [ 56%]
+test_train.py::test_e10_checkpoint_write_is_atomic PASSED                [ 58%]
+test_train.py::test_e11_fresh_complete_and_mismatch PASSED               [ 60%]
+test_train.py::test_real_smoke_log SKIPPED (LATTICE_TRAIN_LOG not se...) [ 62%]
+test_model.py::test_vocab_specials_unknown_and_round_trip PASSED         [ 64%]
+test_model.py::test_empty_context_and_truncation PASSED                  [ 66%]
+test_model.py::test_build_batch_layout PASSED                            [ 68%]
+test_model.py::test_model_config_round_trip_and_errors PASSED            [ 70%]
+test_model.py::test_default_parameter_count PASSED                       [ 72%]
+test_model.py::test_forward_shapes_dtypes_bos_eos_edges[causal] PASSED   [ 74%]
+test_model.py::test_forward_shapes_dtypes_bos_eos_edges[bidirectional] PASSED [ 76%]
+test_model.py::test_alpha_gradient_through_crf_loss PASSED               [ 78%]
+test_model.py::test_bf16_autocast_returns_fp32 PASSED                    [ 80%]
+test_model.py::test_mozc_cost_only_through_candidate_encoder PASSED      [ 82%]
+test_model.py::test_direction_and_later_characters[causal] PASSED        [ 84%]
+test_model.py::test_direction_and_later_characters[bidirectional] PASSED [ 86%]
+test_model.py::test_padding_invariance[causal] PASSED                    [ 88%]
+test_model.py::test_padding_invariance[bidirectional] PASSED             [ 90%]
+test_model.py::test_candidate_encoder_independent_and_shared_embedding PASSED [ 92%]
+test_model.py::test_attention_goes_through_device_helper PASSED          [ 94%]
+test_model.py::test_overfit_two_lattices[causal] PASSED                  [ 96%]
+test_model.py::test_overfit_two_lattices[bidirectional] PASSED           [ 98%]
+test_model.py::test_model_batch_to_moves_everything PASSED               [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] test_train.py:532: LATTICE_TRAIN_LOG not set (names the log.jsonl of the stop-then-resume smoke run)
+======================== 50 passed, 1 skipped in 33.13s ========================

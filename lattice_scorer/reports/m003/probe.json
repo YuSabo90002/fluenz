@@ -1,0 +1,58 @@
+{
+  "torch_version": "2.15.0+rocm7.14",
+  "hip_version": "7.14.60850",
+  "rocr_visible_devices": "0",
+  "gpu_available": true,
+  "device_name": "AMD Radeon RX 9070",
+  "gcn_arch": "gfx1201",
+  "attention_math": {
+    "device": "cuda:0",
+    "ok": true,
+    "max_abs_diff_vs_cpu_fp32": 1.7881393432617188e-07
+  },
+  "attention_fused": {
+    "device": "cuda:0",
+    "ok": true,
+    "cases": {
+      "fp32": {
+        "ok": true,
+        "max_abs_diff_vs_math": 7.152557373046875e-07
+      },
+      "fp32_causal": {
+        "ok": true,
+        "max_abs_diff_vs_math": 4.76837158203125e-07
+      },
+      "fp32_key_padding_mask": {
+        "ok": true,
+        "max_abs_diff_vs_math": 7.152557373046875e-07
+      },
+      "fp32_causal_key_padding_mask": {
+        "ok": true,
+        "max_abs_diff_vs_math": 4.76837158203125e-07
+      },
+      "bf16": {
+        "ok": true,
+        "max_abs_diff_vs_math": 0.0078125
+      }
+    }
+  },
+  "bf16_autocast": {
+    "device": "cuda:0",
+    "ok": true,
+    "output_dtype": "bfloat16",
+    "max_abs_diff_vs_fp32": 0.19795989990234375,
+    "max_rel_diff_vs_fp32": 0.003250365611165762
+  },
+  "train_step": {
+    "device": "cuda:0",
+    "steps": 3,
+    "losses": [
+      1.4182301759719849,
+      1.2990429401397705,
+      1.1918163299560547
+    ],
+    "ok": true,
+    "seconds": 0.5495
+  },
+  "reason": null
+}

@@ -3,9 +3,9 @@ id: T007
 title: Measure a real training step on CPU and on the RX 9070, run the GPU checks, and commit the probe and timing artifacts
 wave: 3
 deps: [T001, T003, T005]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T007
+base: 5e0eb57d6e840d3bfbff981374267d41b9efa7c4
 worktree: null
 task_branch: null
 files:
@@ -113,3 +113,32 @@ Heavy: no
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T007: added `lattice_scorer/src/lattice_scorer/training/steptime.py` (CLI per Interface contract; calls `configure_rocm_env()` first, `--trainset` overrides the config path via `dataclasses.replace`, times `load_ms` = wait on `next(Trainer.batches())`, `step_ms` = `Trainer.train_step` + `torch.cuda.synchronize` on GPU, `total_ms`; writes steptime.json/.md with the contract keys plus supporting means/min/max, model dict, host loadavg before/after, cpu count, ROCR_VISIBLE_DEVICES; no checkpoints/logs/dataset text) and `lattice_scorer/tests/test_steptime.py` (offline CPU 2-step run on a `write_trainset` synthetic set with `--trainset` override; bad `--steps` exit 2; committed-artifact checks for steptime-cpu.json, probe.json, and the GPU branch).
+- 2026-12-14 — build_T007: smoke trainset rebuilt (`trainset build --config configs/trainset-smoke.yaml`: 200 samples, 4 shards) and `trainset check` → `overlap: 0`. Host: Ryzen 7 9800X3D (16 logical CPUs); intra-op threads 8 (config), num_workers 4 (config); host load average ~3.8 (1 min) at measurement start, no other heavy jobs.
+- 2026-12-14 — build_T007: rocm env (`uv sync --extra rocm`, torch 2.15.0+rocm7.14, HIP 7.14.60850, ROCR_VISIBLE_DEVICES=0). Probe `--require-hip` exit 0: gpu_available true, AMD Radeon RX 9070 gfx1201, MATH/fused attention ok, bf16 autocast ok, train_step ok, reason null → `reports/m003/probe.json`. GPU-gated tests `pytest -rs -v test_crf_packed.py test_crf_batched.py test_train.py test_model.py`: 50 passed, 1 skipped (LATTICE_TRAIN_LOG unset); GPU cases passed: `test_crf_packed.py::test_packed_batch_to_device[cuda]`, `test_crf_batched.py::test_device_brute_force_parity_through_to[cuda]` (T002 GPU parity), `test_train.py::test_e5_gpu_bf16_loss_matches_cpu_fp32` (E5 GPU half); separate same-comparison run: rel diff 1.591e-04 (bound 1e-2) → `reports/m003/gpu-checks.txt`.
+- 2026-12-14 — build_T007: steptime, `configs/train-causal.yaml` (d_model 256, 6 layers, batch 32, causal) on `data/trainset/smoke`, 50 timed steps after 5 warm-up. GPU (cuda:0 RX 9070): load wait median 30.22 ms, train step 91.13 ms, total 126.57 ms, 252.82 samples/s → `reports/m003/steptime-gpu.json`. CPU (torch 2.15.0+cpu, after `uv sync --extra cpu`): load wait 34.28 ms, train step 305.11 ms, total 342.74 ms, 93.36 samples/s → `reports/m003/steptime-cpu.json`. GPU train step is ~3.3x faster; on GPU the loader wait is ~24% of the step total (4 workers), on CPU ~10%.
+- 2026-12-14 — build_T007: T008 device recommendation: `cuda` (RX 9070). Projected time per epoch of 100,000 samples: GPU 100000 / 252.817 = 396 s ≈ 6.6 min; CPU 100000 / 93.364 = 1071 s ≈ 17.9 min. (train-causal.yaml's 10,000 steps × 32 = 320,000 samples ≈ 21 min GPU vs ≈ 57 min CPU, causal; excluding checkpoint writes.) GPU usable, so M003 does not need the CPU fallback; CPU path still runs.
+- 2026-12-14 — build_T007: primary `.venv` restored with `uv sync --extra cpu` (torch 2.15.0+cpu). Coder Verify (dispatch_driver.py verify): status pass, exit 0 — test_steptime.py 4 passed; test_train.py 13 passed, 2 skipped (GPU, LATTICE_TRAIN_LOG). Changed paths: lattice_scorer/src/lattice_scorer/training/steptime.py, lattice_scorer/tests/test_steptime.py, lattice_scorer/reports/m003/{probe.json,steptime-cpu.json,steptime-gpu.json,gpu-checks.txt}.
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t007-verify): pass, exit 0; output tail:
+  ```
+   + networkx==3.7
+   + numpy==2.5.5
+   + onnxruntime==1.32.0
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  ```
