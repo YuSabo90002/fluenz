@@ -3,9 +3,9 @@ id: T006
 title: Write the M002 milestone report with baseline results, timing, eval-set summary, and next decision points
 wave: 3
 deps: [T002, T004, T005]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T006
+base: 65168dba08b789c514e7962e45936e686e3ec82a
 worktree: null
 task_branch: null
 files:
@@ -93,3 +93,27 @@ Heavy: no
 ## Log
 
 - 2026-12-13 — created by planner
+- 2026-12-14 — build_T006: ran the Approach command from the repo root (fetch, evalset regenerate, eval.py --mode neural-free, crf.timing; exit 0) plus `evalset check` (`overlap: 0`) and `fit_scale --check` (chosen 0.0009, 12-point grid, 400 dev rows). Wrote `lattice_scorer/reports/M002-baseline.md` (Japanese; 結果の要約 / ベースライン評価 / 評価セット / 計時 / 次の判断点) with eval.md and timing.md tables and metadata copied verbatim (all: top1 64.16%, topN 84.32%, CER 8.07%, F1 97.67%; runtime_seconds 94.43; length 60 batched 0.749 ms vs reference 18.725 ms, DP only), the N4 sentence and basis/differences for the "Mozc 相当" judgment, and 8 numbered decision points with 推奨 (wave-1/2 warnings included). Added `lattice_scorer/tests/test_m002_report.py` (9 offline tests). Verify via dispatch_driver: pass (9 passed).
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t006-verify): pass, exit 0; output tail:
+  ```
+   + networkx==3.7
+   + numpy==2.5.5
+   + onnxruntime==1.32.0
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  ```
