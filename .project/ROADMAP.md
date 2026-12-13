@@ -110,8 +110,8 @@ Open questions
 Goal: 約 10 万文で causal と bidirectional の両モデルを学習し、固定評価セットの文正解率 top-1 でニューラルなしベースラインを上回ることを確認する。上回るまで M003 内でモデル・特徴量を見直す（仕様書 §12 M3、チャーター進行ゲート）。
 Depends on: [M002]
 Surfaces: train.py CLI と学習ログ, eval.py によるベースライン対ニューラル比較レポート
-Status: active
-Archive: null
+Status: shipped
+Archive: .project/archive/003-small-scale-training
 Integrated: null
 
 Scope: in
