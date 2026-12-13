@@ -3,9 +3,9 @@ id: T003
 title: Stream both zenz-v2.5-dataset files at the pinned revision with source labels and deterministic seeded sampling
 wave: 1
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T003
+base: 7452377a5f2f0107816db3802e4d38616728e11e
 worktree: null
 task_branch: null
 files:
@@ -84,3 +84,27 @@ Heavy: no
 ## Log
 
 - 2026-12-13 — created by planner
+- 2026-12-13 — build_T003: implemented data/stream.py (pinned constants, frozen Row, stream_subset via datasets.load_dataset("json", data_files="hf://datasets/Miwa-Keita/zenz-v2.5-dataset@7d9c9ea…/<file>", split="train", streaming=True) with explicit string features; form confirmed with datasets 5.2.0), data/sample.py (buffered_shuffle reservoir with random.Random(seed); stride every k-th row from offset seed % stride; stops at n, returns all rows when input is shorter, ValueError on unknown method), data/reading.py (ReadingAnnotator Protocol, DatasetReading returns row.input), tests test_dataset_stream.py (network-marked, HF caches in tmp_path, <100 MB check) and test_sampling.py. Verify via dispatch_driver: pass, 25 passed (network test ran with LATTICE_NETWORK_TESTS=1).
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t003-verify): pass, exit 0; output tail:
+  ```
+   + networkx==3.7
+   + numpy==2.5.5
+   + onnxruntime==1.32.0
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  ```
