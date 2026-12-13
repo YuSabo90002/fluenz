@@ -328,6 +328,52 @@ def test_dp_steps_over_positions_mixed_lengths_and_crf_loss_gradients() -> None:
     assert node.grad.abs().sum() > 0
 
 
+@pytest.mark.parametrize(
+    "device",
+    ["cpu", pytest.param("cuda", marks=pytest.mark.skipif(not torch.cuda.is_available(), reason="no GPU"))],
+)
+def test_device_brute_force_parity_through_to(device: str) -> None:
+    """The brute-force parity cases with every batch tensor and score on ``device`` (M003)."""
+    rng = random.Random(20261214)
+    matrix = ConnectionMatrix(np.asarray([[rng.randint(0, 6000) for _ in range(4)] for _ in range(4)], dtype=np.int32))
+    lattices, outputs = [], []
+    while len(lattices) < 24:
+        lat = random_lattice(rng, rng.randint(1, 6))
+        nodes = [bos()] + [
+            Node(n.start, n.end, n.surface, n.lid, n.rid, rng.randint(100, 9000), n.is_unk) for n in lat.nodes[1:-1]
+        ] + [lat.nodes[-1]]
+        lat = Lattice(lat.reading, nodes)
+        paths = all_paths(lat)
+        if not paths:
+            continue
+        lattices.append(lat)
+        outputs.append("".join(lat.nodes[i].surface for i in rng.choice(paths)))
+    golds = [gold_paths(lat, out) for lat, out in zip(lattices, outputs)]
+    cpu_batch = pack_lattices(lattices)
+    cpu_gold = pack_gold(cpu_batch, golds)
+    batch = cpu_batch.to(device)
+    gold = cpu_gold.to(device)
+    dev = torch.device(device)
+    assert batch.edge_src.device.type == dev.type and batch.graph.vertex_node.device.type == dev.type
+    assert all(t.device.type == dev.type for st in gold.steps for t in (st.src, st.edge, st.targets, st.inverse))
+    for beta in (1.0, 0.01, 0.0037):
+        node, edge = neural_free_batch_scores(cpu_batch, matrix, beta, beta)
+        node = node.to(device).requires_grad_(True)
+        edge = edge.to(device).requires_grad_(True)
+        log_z = batched_log_partition(batch, node, edge)
+        gold_z = batched_gold_log_partition(batch, gold, node, edge)
+        loss = crf_loss(batch, gold, node, edge)
+        assert log_z.device.type == gold_z.device.type == loss.device.type == dev.type
+        for lat, out, z, gz in zip(lattices, outputs, log_z.tolist(), gold_z.tolist()):
+            sc = neural_free_scores(lat, matrix, beta, beta)
+            want = bf_log_z(lat, sc)
+            want_gold = bf_gold_log_z(lat, out, sc)
+            assert abs(z - want) <= REL * abs(want), (z, want, beta)
+            assert abs(gz - want_gold) <= REL * abs(want_gold), (gz, want_gold, beta)
+        loss.sum().backward()
+        assert torch.isfinite(node.grad).all() and torch.isfinite(edge.grad).all()
+
+
 def test_real_mozc_length_60_and_timing_command(mozc_dir: Path, tmp_path: Path) -> None:
     from lattice_scorer.crf import timing
 

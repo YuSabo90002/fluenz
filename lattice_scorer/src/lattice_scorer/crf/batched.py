@@ -1,7 +1,12 @@
 """Batched fp32 torch lattice CRF forward (spec §7.4, §8.1).
 
 Log-space forward batched by (batch, end position) with ``-inf`` masking, in
-fp32 on CPU (SYNTHESIS Settled "CRF loss", "Training numerics"). The exact
+fp32 (SYNTHESIS Settled "CRF loss", "Training numerics"). Packing builds CPU
+tensors; ``LatticeBatch.to(device)`` / ``DagBatch.to(device)`` move every index
+tensor, and the forward allocates its work tensors on the device of the score
+tensors, so the DP runs on whichever device holds the batch and the scores.
+``lattice_scorer.crf.packed`` builds the same batches from stored per-sample
+arrays without ``Lattice`` objects. The exact
 float64 oracle is ``lattice_scorer.crf.reference``; this module must agree
 with it. The API is internal to M002 and is what M003 training consumes.
 
@@ -78,6 +83,15 @@ class DagStep:
     targets: torch.Tensor
     inverse: torch.Tensor
 
+    def to(self, device: torch.device | str) -> DagStep:
+        return DagStep(
+            position=self.position,
+            src=self.src.to(device),
+            edge=self.edge.to(device),
+            targets=self.targets.to(device),
+            inverse=self.inverse.to(device),
+        )
+
 
 @dataclass(frozen=True)
 class DagBatch:
@@ -96,10 +110,27 @@ class DagBatch:
     sink_sample: torch.Tensor
     steps: tuple[DagStep, ...]
 
+    def to(self, device: torch.device | str) -> DagBatch:
+        """A copy with every index tensor on ``device``."""
+        return DagBatch(
+            batch_size=self.batch_size,
+            num_vertices=self.num_vertices,
+            vertex_node=self.vertex_node.to(device),
+            sources=self.sources.to(device),
+            sinks=self.sinks.to(device),
+            sink_sample=self.sink_sample.to(device),
+            steps=tuple(step.to(device) for step in self.steps),
+        )
+
 
 @dataclass(frozen=True)
 class LatticeBatch:
-    """Flattened lattices; see the module docstring for the numbering."""
+    """Flattened lattices; see the module docstring for the numbering.
+
+    ``lattices`` holds the source ``Lattice`` objects when built by
+    ``pack_lattices``; ``lattice_scorer.crf.packed.collate`` builds batches
+    from arrays and leaves it empty (``batch_size`` comes from ``graph``).
+    """
 
     lattices: tuple[Lattice, ...]
     node_offsets: tuple[int, ...]
@@ -111,7 +142,19 @@ class LatticeBatch:
 
     @property
     def batch_size(self) -> int:
-        return len(self.lattices)
+        return self.graph.batch_size
+
+    def to(self, device: torch.device | str) -> LatticeBatch:
+        """A copy with every index tensor (edges and DP graph) on ``device``."""
+        return LatticeBatch(
+            lattices=self.lattices,
+            node_offsets=self.node_offsets,
+            num_nodes=self.num_nodes,
+            num_edges=self.num_edges,
+            edge_src=self.edge_src.to(device),
+            edge_dst=self.edge_dst.to(device),
+            graph=self.graph.to(device),
+        )
 
 
 def _build_dag(
@@ -300,11 +343,11 @@ def scores_to_tensors(batch: LatticeBatch, scores: Sequence[LatticeScores]) -> t
 
 def _grouped_logsumexp(values: torch.Tensor, inverse: torch.Tensor, size: int) -> torch.Tensor:
     """``out[g] = logsumexp(values[inverse == g])``; ``-inf`` (never NaN) for empty or all ``-inf`` groups."""
-    peak = torch.full((size,), NEG_INF, dtype=values.dtype).scatter_reduce(
+    peak = torch.full((size,), NEG_INF, dtype=values.dtype, device=values.device).scatter_reduce(
         0, inverse, values.detach(), reduce="amax", include_self=True
     )
     peak = torch.where(torch.isfinite(peak), peak, torch.zeros_like(peak))
-    total = torch.zeros(size, dtype=values.dtype).index_add(0, inverse, torch.exp(values - peak[inverse]))
+    total = torch.zeros(size, dtype=values.dtype, device=values.device).index_add(0, inverse, torch.exp(values - peak[inverse]))
     positive = total > 0
     safe = torch.where(positive, total, torch.ones_like(total))
     return torch.where(positive, torch.log(safe) + peak, torch.full_like(total, NEG_INF))
@@ -322,7 +365,7 @@ def _check_scores(batch: LatticeBatch, node_scores: torch.Tensor, edge_scores: t
 def dag_forward(graph: DagBatch, node_scores: torch.Tensor, edge_scores: torch.Tensor) -> torch.Tensor:
     """Per-sample logsumexp of source→sink walk scores over ``graph``; shape ``[batch_size]``."""
     vscore = node_scores[graph.vertex_node]
-    alpha = torch.full((graph.num_vertices,), NEG_INF, dtype=node_scores.dtype)
+    alpha = torch.full((graph.num_vertices,), NEG_INF, dtype=node_scores.dtype, device=node_scores.device)
     alpha = alpha.index_put((graph.sources,), vscore[graph.sources])
     for step in graph.steps:
         values = alpha[step.src] + edge_scores[step.edge]
