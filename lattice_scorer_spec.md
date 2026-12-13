@@ -36,7 +36,8 @@ IME 本体や sweet-ime への組み込みは範囲外。ただし後で sweet-i
 - PyTorch（学習）、onnxruntime（エクスポート検証・レイテンシ計測）
 - 学習データ：Hugging Face の `Miwa-Keita/zenz-v2.5-dataset`（§6 参照）。datasets ライブラリで読む
 - 読み推定：v0 では不要（データセットに読みが付いている）。データを追加するときのために、MeCab + UniDic / Sudachi で読みを付ける処理は差し替え可能な形にしておく
-- 辞書：Mozc の `src/data/dictionary_oss/`（`dictionary0*.txt`、`connection_single_column.txt`、`id.def`）
+- 辞書：Mozc の `src/data/dictionary_oss/`（`dictionary0*.txt`、`connection_single_column.txt`、`id.def`）。`dictionary0*.txt` には省略可能な第6列 `SPELLING_CORRECTION` を持つ行がある
+- 文節区切りルール：Mozc の `src/data/rules/segmenter.def`（`dictionary_oss/` ではなく `src/data/rules/` にある）
 - ライセンス：GPL でも可
 
 ## 4. ディレクトリ構成（目安）
@@ -96,9 +97,10 @@ BOS/EOS ノードも用意する（Mozc の BOS/EOS の ID を使う）。
 
 ### 6.1 データソース
 - zenz と同じデータで学習・比較するため、`Miwa-Keita/zenz-v2.5-dataset` を使う。
-  - 中身：「左文脈・入力（読み）・出力（表記）」の組。Wikipedia（2024年2月アーカイブ）由来と、llm-jp-corpus-v3 の Common Crawl 由来（CC-MAIN-2023-40）の2サブセット。
-  - 読みは MeCab + ipadic-NEologd + jaconv で付与されたもの。読みの揺れ（ニホン／ニッポン等）が意図的に入っている一方、読みの誤りも含む。
-  - ライセンス：大部分は CC BY-SA 4.0、llm-jp-corpus-v3 由来部分は ODC-BY と Common Crawl の利用規約。**学習済みモデルを配布する前にライセンスの扱いを確認する**（実装側では、どのサブセットで学習したかをメタデータに必ず残す）。
+  - 中身：「左文脈・入力（読み）・出力（表記）」の組。フィールドは `input`（読み）、`output`（表記）、`left_context`（左文脈、null のことがある）。Wikipedia（2024年2月アーカイブ）由来の `train_wikipedia.jsonl` と、llm-jp-corpus-v3 の Common Crawl 由来（CC-MAIN-2023-40）の `train_llm-jp-corpus-v3.jsonl` の2ファイル（2サブセット）。
+  - `input` はカタカナだけでなく、記号・数字・空白も含む。
+  - データセットカードの謝辞によれば、データセットは MeCab、ipadic-NEologd、jaconv を使って作られている。読みの揺れ（ニホン／ニッポン等）が意図的に入っている一方、読みの誤りも含む。
+  - ライセンス：ファイルごとに異なる。`train_wikipedia.jsonl` は CC BY-SA 4.0、`train_llm-jp-corpus-v3.jsonl` は ODC-BY と Common Crawl の利用規約。バイト数では `train_llm-jp-corpus-v3.jsonl` が全体の約89%を占める。**学習済みモデルを配布する前にライセンスの扱いを確認する**（実装側では、どのサブセットで学習したかをメタデータに必ず残す）。
 - まずは一部（例：Wikipedia サブセットから 10 万件）で M1〜M3 を回し、本学習で全体に広げる。
 - サブセットごとに評価できるよう、サンプルに出典ラベルを付けて保持する。
 
@@ -182,7 +184,7 @@ loss = -( logsumexp_{正解経路} score  -  logsumexp_{全経路} score )
   - 各ノードの周辺確率
   - 各位置 i で文節が切れる確率
   - **先頭文節の候補一覧**：(終了位置, 表記) ごとの周辺確率（長さ違いの候補が混ざった一覧になる）
-- 文節化：単語ノード列を文節にまとめる処理は、Mozc の segmenter ルール（`segmenter.def` 相当）に従う。v0 では簡易実装でもよいが、その場合はルールの出典と差分をコメントに残すこと。
+- 文節化：単語ノード列を文節にまとめる処理は、Mozc の segmenter ルール（`src/data/rules/segmenter.def` 相当）に従う。v0 では簡易実装でもよいが、その場合はルールの出典と差分をコメントに残すこと。
 
 ## 9. 評価
 

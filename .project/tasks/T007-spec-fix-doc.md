@@ -3,9 +3,9 @@ id: T007
 title: Correct lattice_scorer_spec.md §6.1, §3, and §8.2 per DOCS-AUDIT 10 and 11
 wave: 2
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T007
+base: a9f45313815ffe3af8c5b62deb5aabe33b366fd8
 worktree: null
 task_branch: null
 files:
@@ -70,3 +70,8 @@ Heavy: no
 ## Log
 
 - 2026-12-13 — created by planner
+- 2026-12-13 — build_T007: edited lattice_scorer_spec.md only. §3: added optional 6th column `SPELLING_CORRECTION` note for `dictionary0*.txt` and a separate line for `src/data/rules/segmenter.def` (not in dictionary_oss/). §6.1: named fields `input`/`output`/`left_context` (nullable), files `train_wikipedia.jsonl` and `train_llm-jp-corpus-v3.jsonl`; input also contains symbols/digits/spaces; reading-tool sentence reattributed to the データセットカード acknowledgments; license sentence replaced with per-file licenses (CC BY-SA 4.0; ODC-BY + Common Crawl terms) and the ~89% byte share. §8.2: segmenter reference now `src/data/rules/segmenter.def`. No other sections touched. Verify (dispatch_driver verify, non-evidence): pass, exit 0.
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t007-verify): pass, exit 0; output tail:
+  ```
+  warning: Git tree '/home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t007-verify' is dirty
+  ```
