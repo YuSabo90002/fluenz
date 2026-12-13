@@ -27,6 +27,9 @@
         sqlite
         util-linux
         cacert
+        # ROCm torch (rocm extra): libdrm supplies /usr/share/libdrm/amdgpu.ids,
+        # which the pip ROCm SDK reads to name AMD GPUs; no system ROCm needed.
+        libdrm
       ];
 
       # `uv` on PATH is itself a buildFHSEnv wrapper: uv and every Python

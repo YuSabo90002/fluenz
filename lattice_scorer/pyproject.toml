@@ -12,6 +12,26 @@ dependencies = [
 
 [project.optional-dependencies]
 cpu = ["torch==2.15.0"]
+# rocm extra (M003 T001), lock shape: gfx1201 device pack only (ruled shape;
+# the all-device-pack fallback was NOT needed). torch 2.15.0+rocm7.14 depends
+# on `rocm[device-all,libraries]==7.14.*` and `triton-rocm`, which exist only on
+# the explicit rocm7.14 index, and uv extra-scoped sources reach only direct
+# deps, so the ROCm SDK packages are listed here as direct deps of the extra.
+# Listing gfx1201 alone without an override fails `uv lock` with:
+#   "there is no version of rocm-sdk-device-gfx1010==7.14.0 and
+#    rocm[device-all]>=7.14.0,<=7.14.0.post1 depends on rocm-sdk-device-gfx1010"
+# so [tool.uv] override-dependencies replaces torch's `rocm[device-all,libraries]`
+# with `rocm[libraries]`. An override drops extra-scoped sources, so the `rocm`
+# package's source is the (still explicit) rocm index without an extra scope;
+# it never resolves from PyPI (whose unrelated `rocm` 0.1.0 is not wanted).
+rocm = [
+    "torch==2.15.0",
+    "rocm[libraries]==7.14.*",
+    "rocm-sdk-core==7.14.*",
+    "rocm-sdk-libraries==7.14.*",
+    "rocm-sdk-device-gfx1201==7.14.*",
+    "triton-rocm~=3.9.0",
+]
 
 [dependency-groups]
 dev = ["pytest"]
@@ -26,12 +46,29 @@ packages = ["src/lattice_scorer"]
 [tool.uv.sources]
 torch = [
     { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-rocm", extra = "rocm" },
 ]
+rocm = [{ index = "pytorch-rocm" }]  # not extra-scoped: see the override note above
+rocm-sdk-core = [{ index = "pytorch-rocm", extra = "rocm" }]
+rocm-sdk-libraries = [{ index = "pytorch-rocm", extra = "rocm" }]
+rocm-sdk-device-gfx1201 = [{ index = "pytorch-rocm", extra = "rocm" }]
+triton-rocm = [{ index = "pytorch-rocm", extra = "rocm" }]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
 explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-rocm"
+url = "https://download.pytorch.org/whl/rocm7.14"
+explicit = true
+
+[tool.uv]
+override-dependencies = ["rocm[libraries]==7.14.*"]
+conflicts = [
+    [{ extra = "cpu" }, { extra = "rocm" }],
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

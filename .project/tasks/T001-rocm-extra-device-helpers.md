@@ -3,9 +3,9 @@ id: T001
 title: Lock the gfx1201 rocm extra, add libdrm to the devShell, and add the device resolver, shared attention helper, and ROCm probe
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T001
+base: b5889f64fd83c46ccbe049495f30759aec065e0a
 worktree: null
 task_branch: null
 files:
@@ -130,3 +130,44 @@ Heavy: yes
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T001: lock proof. Command `nix develop -c sh -c 'cd lattice_scorer && uv lock'`. Attempt 1 (gfx1201 pack + rocm/rocm-sdk-core/rocm-sdk-libraries/triton-rocm as direct rocm-extra deps, all extra-scoped to the explicit rocm7.14 index, no override) failed: "Because there is no version of rocm-sdk-device-gfx1010==7.14.0 and rocm[device-all]>=7.14.0,<=7.14.0.post1 depends on rocm-sdk-device-gfx1010==7.14.0 ... torch>=2.15.0+rocm7.14 depends on rocm[device-all]>=7.14.dev0 ... your project's requirements are unsatisfiable." Attempt 2 (+ `[tool.uv] override-dependencies = ["rocm[libraries]==7.14.*"]`) failed: "only rocm[libraries]==0.1.0 is available" (the override drops the extra-scoped source, so PyPI's unrelated rocm was seen). Attempt 3 (same, with the `rocm` package's source mapped to the explicit pytorch-rocm index without an extra scope) resolved 50 packages: torch 2.15.0+rocm7.14, rocm 7.14.1, rocm-sdk-core/libraries 7.14.1, rocm-sdk-device-gfx1201 7.14.1 (the only device pack), triton-rocm 3.9.0, all from whl/rocm7.14. Shape = ruled gfx1201-only (all-device-pack fallback NOT used); recorded as a comment in lattice_scorer/pyproject.toml. Both indexes keep `explicit = true`; cpu/rocm conflicts kept; cpu resolution unchanged (uv.lock diff touches only resolution markers for the cpu side: same torch 2.15.0+cpu, numpy 2.5.5, etc.).
+- 2026-12-14 — build_T001: flake.nix adds `libdrm` to fhsLibs; inside the FHS env `/usr/share/libdrm/amdgpu.ids` exists and rocm torch imports and runs; flake.lock unchanged. Added lattice_scorer/src/lattice_scorer/device.py (configure_rocm_env, resolve_device, ATTENTION_BACKENDS, attention, probe CLI). attention: when attn_mask and is_causal are both given (torch's SDPA rejects that combination) the top-left causal mask is intersected with attn_mask, so causal + key padding works. test_env.py: CPU-build test skips under hip, new ROCm-build test skips under cpu. New tests/test_lock.py (5 tests, offline) and tests/test_device.py (28 tests, CPU).
+- 2026-12-14 — build_T001: probe `uv run --extra rocm python -m lattice_scorer.device probe --require-hip --out-dir data/probe` exit 0; probe.md:
+  ```
+  | `torch_version` | `"2.15.0+rocm7.14"` |
+  | `hip_version` | `"7.14.60850"` |
+  | `rocr_visible_devices` | `"0"` |
+  | `gpu_available` | `true` |
+  | `device_name` | `"AMD Radeon RX 9070"` |
+  | `gcn_arch` | `"gfx1201"` |
+  | `attention_math` | `{"device": "cuda:0", "max_abs_diff_vs_cpu_fp32": 1.7881393432617188e-07, "ok": true}` |
+  | `attention_fused` | `{"cases": {"bf16": {"max_abs_diff_vs_math": 0.0078125, "ok": true}, "fp32": {"max_abs_diff_vs_math": 7.152557373046875e-07, "ok": true}, "fp32_causal": {"max_abs_diff_vs_math": 4.76837158203125e-07, "ok": true}, "fp32_causal_key_padding_mask": {"max_abs_diff_vs_math": 4.76837158203125e-07, "ok": true}, "fp32_key_padding_mask": {"max_abs_diff_vs_math": 7.152557373046875e-07, "ok": true}}, "device": "cuda:0", "ok": true}` |
+  | `bf16_autocast` | `{"device": "cuda:0", "max_abs_diff_vs_fp32": 0.19795989990234375, "max_rel_diff_vs_fp32": 0.003250365611165762, "ok": true, "output_dtype": "bfloat16"}` |
+  | `train_step` | `{"device": "cuda:0", "losses": [1.4182301759719849, 1.2990429401397705, 1.1918163299560547], "ok": true, "seconds": 0.542, "steps": 3}` |
+  | `reason` | `null` |
+  ```
+  Finding: on the rocm7.14 pip wheel fused SDPA works on gfx1201 (no hipErrorNotSupported); `auto` still forces MATH on ROCm per the contract.
+- 2026-12-14 — build_T001: coder Verify (dispatch_driver.py verify): status pass, exit 0 — uv lock --locked ok; rocm sync; probe exit 0; rocm pytest test_env.py test_device.py 32 passed, 2 skipped (CPU-build test, require-hip-on-cpu test); cpu sync back to torch 2.15.0+cpu; full `uv run pytest` 258 passed, 8 skipped.
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t001-verify): pass, exit 0; output tail:
+  ```
+   + rocm-sdk-libraries==7.14.1
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+rocm7.14
+   + tqdm==4.70.1
+   + triton-rocm==3.9.0
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  Resolved 50 packages in 1ms
+  Uninstalled 6 packages in 249ms
+  Installed 1 package in 146ms
+   - rocm==7.14.1
+   - rocm-sdk-core==7.14.1
+   - rocm-sdk-device-gfx1201==7.14.1
+   - rocm-sdk-libraries==7.14.1
+   - torch==2.15.0+rocm7.14
+   + torch==2.15.0+cpu
+   - triton-rocm==3.9.0
+  ```
