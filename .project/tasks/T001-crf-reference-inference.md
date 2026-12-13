@@ -3,9 +3,9 @@ id: T001
 title: Add neural-free scores and the Python reference CRF (forward, gold forward, Viterbi, N-best, marginals) checked against brute force
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T001
+base: 3555526b26469f011af5dac29cd1e674f271c567
 worktree: null
 task_branch: null
 files:
@@ -109,3 +109,27 @@ Heavy: no
 ## Log
 
 - 2026-12-13 — created by planner
+- 2026-12-13 — build_T001: added `crf/scores.py` (LatticeScores, neural_free_scores), `crf/reference.py` (path_order_key, path_score, path_boundaries, log_partition, viterbi/nbest via exact k-best Viterbi with (-score, path_order_key) ranking, gold_log_partition/best_gold_path over `gold.state_edges` only with ValueError when None, Marginals/marginals with node, boundary, first_segment), `crf/__init__.py` re-exports, and `tests/test_crf_reference.py` (brute force over all BOS->EOS paths on hand-made and seeded random lattices; E1, E2, E4 held-out tests; かしき→xxxx state_edges vs node-level projection; neural_free_scores on a small ConnectionMatrix). Viterbi raises ValueError when the lattice has no path (nbest returns []). Mutation spot-checks (tie key, boundary predicate arg order, first-segment suffix term) each failed the new tests. dispatch_driver verify: pass (test_crf_reference.py 9 passed; full suite 145 passed, 4 skipped).
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t001-verify): pass, exit 0; output tail:
+  ```
+   + networkx==3.7
+   + numpy==2.5.5
+   + onnxruntime==1.32.0
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  ```
