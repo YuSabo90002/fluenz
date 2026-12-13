@@ -1,0 +1,47 @@
+# Smoke training of the bidirectional model on the smoke training set: a tiny model and a
+# handful of CPU steps, so the smoke chain finishes in minutes (INTENT SC1,
+# SC3; project Verify). Run from lattice_scorer/:
+#   uv run python train.py --config configs/train-smoke-bidirectional.yaml --out-dir data/runs/smoke-bidirectional
+# Rerunning the same command resumes from the checkpoint in the out dir.
+
+seed: 20261214
+
+# Shards from configs/trainset-smoke.yaml.
+trainset: data/trainset/smoke
+
+# ctx_max_len must equal the trainset's ctx_max_len (32).
+model:
+  direction: bidirectional
+  d_model: 32
+  layers: 2
+  heads: 2
+  ffn: 64
+  dropout: 0.1
+  ctx_max_len: 32
+  max_reading_len: 64
+  cand_hidden: 32
+  pos_dim: 8
+  attention_backend: auto
+  alpha_init: 0.0009
+
+optim:
+  lr: 1.0e-3
+  alpha_lr: 1.0e-5
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  warmup_steps: 2
+  schedule: cosine
+  min_lr_ratio: 0.1
+  grad_clip: 1.0
+
+train:
+  steps: 8
+  batch_size: 8
+
+runtime:
+  device: cpu
+  threads: 8
+  num_workers: 1
+  log_every: 2
+  checkpoint_every: 4

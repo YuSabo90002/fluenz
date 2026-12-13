@@ -1,0 +1,54 @@
+# M003 causal model training on the ~100k-sample training set (INTENT SC1, SC3;
+# spec §7.1 model defaults, §8). Run from lattice_scorer/:
+#   uv run python train.py --config configs/train-causal.yaml --out-dir data/runs/causal
+# Rerunning the same command resumes from data/runs/causal/checkpoint.pt. Relative
+# paths are resolved against lattice_scorer/. Outputs stay under the
+# git-ignored data/ tree; never commit shards, runs, or checkpoints.
+
+seed: 20261214
+
+# Shards from configs/trainset.yaml (uv run python -m lattice_scorer.trainset build).
+trainset: data/trainset/m003
+
+# Spec §7.1 defaults; only direction differs between the two configs.
+# ctx_max_len must equal the trainset's ctx_max_len (32).
+model:
+  direction: causal
+  d_model: 256
+  layers: 6
+  heads: 4
+  ffn: 1024
+  dropout: 0.1
+  ctx_max_len: 32
+  max_reading_len: 64
+  cand_hidden: 256
+  pos_dim: 64
+  attention_backend: auto
+  alpha_init: 0.0009
+
+# AdamW; lr follows linear warmup then cosine decay to lr * min_lr_ratio.
+# alpha (the learnable edge-cost scale) gets its own, smaller learning rate.
+optim:
+  lr: 3.0e-4
+  alpha_lr: 1.0e-5
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  warmup_steps: 500
+  schedule: cosine
+  min_lr_ratio: 0.1
+  grad_clip: 1.0
+
+# About 3 epochs over 100,000 samples (3,125 steps per epoch at batch 32).
+# T008 may tune these.
+train:
+  steps: 10000
+  batch_size: 32
+
+# Not part of the resume identity: may change between invocations.
+runtime:
+  device: auto
+  threads: 8
+  num_workers: 4
+  log_every: 50
+  checkpoint_every: 500

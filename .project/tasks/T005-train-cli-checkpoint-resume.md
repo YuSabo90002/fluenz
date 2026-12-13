@@ -3,9 +3,9 @@ id: T005
 title: Add train.py — shard loader, fp32/bf16 training loop, JSONL log, atomic checkpoints, and exact resume
 wave: 2
 deps: [T001, T002, T003, T004]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T005
+base: 87bd47540bb05aa2ae739068fe145dc89ef8e59b
 worktree: null
 task_branch: null
 files:
@@ -168,3 +168,35 @@ Heavy: yes
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T005 (coder): implemented.
+  - `training/config.py`: strict `load_train_config`/`TrainConfigError` (unknown, missing, wrong-type, out-of-range keys named as dotted keys; `model` errors wrap `ModelConfigError`). Optional keys with defaults: `optim` (`alpha_lr` = separate α learning rate, `weight_decay`, `betas`, `eps`, `warmup_steps`, `schedule` constant|cosine, `min_lr_ratio`, `grad_clip`), all of `runtime` (device auto, threads 8, num_workers 0, log_every 10, checkpoint_every 100). `TrainConfig.to_dict()` is the normalized config (defaults filled) that the log and checkpoint store; `identity()` drops `runtime`. LR is a pure function of the step (no scheduler state).
+  - `training/checkpoint.py`: payload = format, step, model/optimizer state dicts, RNG (torch CPU, CUDA when on cuda, Python, NumPy as plain lists), normalized config, `mozc_commit`/`dataset_revision`/`subsets`, vocab dict, cost stats, `num_pos_ids`; loads with `torch.load(weights_only=True)`. `save_checkpoint` writes `checkpoint.pt.tmp`, flush+fsync, `os.replace`, fsyncs the dir; serializer behind module-level `_serialize` (E10 test hook). `mismatch` reports `config.<first differing sorted dotted key>` then `mozc_commit`, `dataset_revision`, `subsets`. `load_checkpoint_model`/`LoadedModel` per contract.
+  - `training/loop.py`: `epoch_order(seed, epoch, shard_sizes)` (np `default_rng([seed, epoch])`: shard permutation, then a permutation within each shard); one sample stream across epochs, batch k = samples [k·B, (k+1)·B), so position = step·B. The main process reads shards (one cached) and cuts item lists; they are handed to DataLoader workers as sampler "indices" and the worker-side Dataset only runs `build_batch` (spawn context, 1 thread per worker, own `torch.Generator`, so the global RNG used by dropout is never touched by the loader). `Trainer(cfg, device, *, resume=None)` (keyword-only resume payload: reuses the saved vocab/cost stats, loads model/optimizer, restores RNG, sets step). `Trainer.batches(limit=None)`; the run passes a finite limit and exhausts/shuts down workers explicitly (an endless iterator left to `__del__` aborted the worker at interpreter exit in the first Verify — stderr noise, exit 0; fixed). `batch_loss` runs the forward under bf16 autocast only on cuda (CPU fp32), `crf_loss` fp32 outside autocast. Non-finite loss → `NonFiniteLossError` → exit 1 `error: non-finite loss nan at step N`. AdamW groups: ≥2-D weights with decay, others without, α alone at `alpha_lr`.
+  - Ordering decisions: the mismatch check runs before the already-complete check (a different config/trainset is never "complete"); a refused invocation (exit 2) writes nothing to the out dir (no start record, no config.yaml copy). Extra exit-2 check: `model.max_reading_len` below the trainset meta `reading_length.max`.
+  - Configs: full = spec §7.1 dims, alpha_init 0.0009, ctx 32, steps 10000 × batch 32 (~3.2 epochs of 100k), lr 3e-4 cosine with 500 warmup, alpha_lr 1e-5, device auto, threads 8, num_workers 4. Smoke = d_model 32, 2 layers, 8 steps × batch 8, CPU, num_workers 1 (exercises the worker path).
+  - Tests (`tests/test_train.py`, 15: 13 pass + GPU skip + LATTICE_TRAIN_LOG skip offline): SC1 log/config copy, configs, train.py/-m wrap (subprocess), config errors, Trainer API + resume position, epoch order, non-finite exit 1, E4, E5 (CPU bf16 proxy; GPU case skips without cuda), E9 (stop at 3 mid-epoch, resume with num_workers 1: max param diff 0.0; sanity check: with RNG restore disabled the diff is 2.75e-2, so the test is sensitive), E10 (serializer writes partial bytes then raises at the step-4 checkpoint: exit 1, checkpoint.pt still step 2, resume from 2, final params equal uninterrupted), E11 (fresh, already_complete with unchanged checkpoint, runtime-only change accepted, mismatch exit 2 for model.d_model, train.steps, seed, optim.lr, mozc_commit, dataset_revision, subsets).
+  - Smoke (real data, CPU, threads 8): causal stop at 2 → resume → done at 8; resumed final loss 15.7636 equals an uninterrupted run's 15.7636; bidirectional done at 8. Steady state ≈ 27 steps/s (batch 8, tiny model; steps 2→8 in 0.22 s). Full suite: 312 passed, 9 skipped.
+  - Verify (dispatch_driver verify, not evidence): pass, exit 0 — 32 passed/2 skipped, smoke build, causal stop/resume, bidirectional, LATTICE_TRAIN_LOG run 14 passed/1 skipped (GPU); no worker abort in stderr.
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t005-verify): pass, exit 0; output tail:
+  ```
+  loading Mozc dictionary from mozc/ ...
+  train_wikipedia.jsonl: streaming and selecting up to 100 covered training rows ...
+  train_wikipedia.jsonl: selected 100 of 193 prepared (1230 streamed, 1193 train-partition); partial 25, head_to_context 12, empty_context 10, no_inner_boundary 2, cut_rejected 0
+  train_llm-jp-corpus-v3.jsonl: streaming and selecting up to 100 covered training rows ...
+  train_llm-jp-corpus-v3.jsonl: selected 100 of 150 prepared (1189 streamed, 1150 train-partition); partial 23, head_to_context 22, empty_context 5, no_inner_boundary 0, cut_rejected 0
+  wrote 200 samples in 4 shards to /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t005-verify/lattice_scorer/data/trainset/smoke in 5.7 s (35.0 samples/s)
+  starting step 0 of 8 on cpu (200 samples, batch 8, threads 8)
+  step 2/8 loss 22.2554 alpha 0.000915 (0.7 s)
+  stopped at step 2; rerun the same command to resume
+  resuming at step 2 of 8 on cpu (200 samples, batch 8, threads 8)
+  step 4/8 loss 17.2433 alpha 0.000934 (0.6 s)
+  step 6/8 loss 13.7292 alpha 0.000948 (0.7 s)
+  step 8/8 loss 15.7636 alpha 0.000952 (0.8 s)
+  done at step 8
+  starting step 0 of 8 on cpu (200 samples, batch 8, threads 8)
+  step 2/8 loss 22.2523 alpha 0.000915 (0.7 s)
+  step 4/8 loss 17.2618 alpha 0.000934 (0.8 s)
+  step 6/8 loss 13.7511 alpha 0.000948 (0.8 s)
+  step 8/8 loss 15.7634 alpha 0.000952 (0.9 s)
+  done at step 8
+  ```
