@@ -72,8 +72,8 @@ Open questions
 Goal: ニューラルなしモード（Mozc コストのみ）でラティス CRF・Viterbi・N-best・周辺確率・評価を通し、固定評価セットで Mozc 相当のベースライン結果を eval.py から出す（仕様書 §12 M2）。
 Depends on: [M001]
 Surfaces: eval.py CLI とベースライン評価レポート
-Status: active
-Archive: null
+Status: shipped
+Archive: .project/archive/002-neural-free-baseline
 Integrated: null
 
 Scope: in

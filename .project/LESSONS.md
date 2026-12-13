@@ -1,1 +1,2 @@
 - 001-dict-lattice-coverage — 依存インデックスの extra 別ロック可否（例: rocm の uv extra と whl インデックス）は、計画前に実際の `uv lock` で確かめる。T001 は rocm7.14 インデックスが numpy などを別版でミラーしていてロックできず、ユーザー裁定で M003 へ先送りした。
+- 002-neural-free-baseline — Verify の不在検査（`git ls-files | grep ...`）は製品パッケージのパスに絞る。T004 の `.jsonl` 不在検査がパイプライン自身の verify-ledger.jsonl に当たり必ず失敗したため、build 中に計画の誤りとして範囲を `lattice_scorer` に直した。

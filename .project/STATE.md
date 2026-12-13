@@ -2,14 +2,14 @@
 pipeline: gsd-path/v2
 project: fluenz
 milestone: neural-free-baseline
-phase: ship
+phase: shipped
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: active
+status: done
 branch: gsd-path/M002
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
-archive: null
+archive: .project/archive/002-neural-free-baseline
 integration_default: direct
 integration: direct
 integration_source: default
@@ -60,3 +60,5 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-13 — build — wave 2/3 done, 1 review cycle(s): pass
 - 2026-12-14 — build — wave 3/3 done, 1 review cycle(s): pass (verify-only)
 - 2026-12-14 — ship — build done; final review pending
+- 2026-12-14 — ship — final gate passed; shipping approval pending
+- 2026-12-14 — shipped — archive preflight passed; shipment recorded
