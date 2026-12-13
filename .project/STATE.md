@@ -2,7 +2,7 @@
 pipeline: gsd-path/v2
 project: fluenz
 milestone: dict-lattice-coverage
-phase: roadmap
+phase: plan
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
@@ -36,3 +36,7 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-13 — decide — synthesis validated: .project/SYNTHESIS.md (19 decisions; interpreter ruling recorded)
 - 2026-12-13 — roadmap — roadmap started
 - 2026-12-13 — roadmap — program roadmap approved
+- 2026-12-13 — define — definition started
+- 2026-12-13 — define — milestone intent approved
+- 2026-12-13 — plan — planning started
+- 2026-12-13 — plan — plan approved
