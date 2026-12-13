@@ -1,0 +1,50 @@
+---
+pipeline: gsd-path/v2
+project: fluenz
+milestone: dict-lattice-coverage
+phase: shipped
+                    # inspect only for brownfield; greenfield starts at define
+                    # roadmap only in program flow (CHARTER.md exists)
+status: done
+branch: gsd-path/M001
+                    # the router rebinds before any next-milestone file change
+                    # the bound branch is never main; ship integrates it there
+archive: .project/archive/001-dict-lattice-coverage
+integration_default: direct # direct | pull-request | external-landing; project setting
+integration: direct # current milestone; may override the default before build
+integration_source: default # default | milestone; preserves override provenance
+default_branch: main # origin default branch; initialization records it once, nothing changes it
+---
+
+# Project State
+
+One file, always current. The router reads this first; every phase updates
+it on completion. If this file and the artifacts disagree, the artifacts win
+— fix this file.
+
+## Log
+
+<!-- append one line per transition: date, phase, event -->
+- 2026-12-13 — inspect — project initialized
+- 2026-12-13 — inspect — router bound initial milestone
+- 2026-12-13 — inspect — inspection artifacts passed
+- 2026-12-13 — define — definition started
+- 2026-12-13 — define — program charter approved
+- 2026-12-13 — research — research started
+- 2026-12-13 — research — research complete: .project/research/RESEARCH.md; dispatched domain, stack, pitfalls, similar; skipped none; 5 questions
+- 2026-12-13 — decide — decision synthesis started
+- 2026-12-13 — decide — synthesis validated: .project/SYNTHESIS.md (19 decisions; interpreter ruling recorded)
+- 2026-12-13 — roadmap — roadmap started
+- 2026-12-13 — roadmap — program roadmap approved
+- 2026-12-13 — define — definition started
+- 2026-12-13 — define — milestone intent approved
+- 2026-12-13 — plan — planning started
+- 2026-12-13 — plan — plan approved
+- 2026-12-13 — build — build started
+- 2026-12-13 — build — T001 NEEDS-ORCHESTRATOR answered by user ruling '1': rocm extra deferred to M003; T001 AC4/Approach repaired as plan defect; attempt-1 files preserved in scratch; T001 back to pending for redispatch
+- 2026-12-13 — build — wave 1/3 done, 1 review cycle(s): pass
+- 2026-12-13 — build — wave 2/3 done, 1 review cycle(s): pass
+- 2026-12-13 — build — wave 3/3 done, 1 review cycle(s): pass (verify-only)
+- 2026-12-13 — ship — build done; final review pending
+- 2026-12-13 — ship — final gate passed; shipping approval pending
+- 2026-12-13 — shipped — archive preflight passed; shipment recorded

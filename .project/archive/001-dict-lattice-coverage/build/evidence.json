@@ -1,0 +1,200 @@
+{
+  "canonical_project_dir": ".project",
+  "command": "verify-landed",
+  "head": "657a4b2539ec14dccb4e2b16c34768d1c6b9d329",
+  "project_dir": ".project",
+  "tasks": [
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M001",
+        "candidates": [
+          {
+            "base": "a2e373a3d1518e6d7e391ce46f9211142d8898bd",
+            "commit": "d9c63d999a09d6ee3f30617b9f4b6f0ffd206f13",
+            "valid": true
+          }
+        ],
+        "head": "657a4b2539ec14dccb4e2b16c34768d1c6b9d329",
+        "subject": "T001: Add the buildFHSEnv flake devShell and the uv-managed lattice_scorer package skeleton with CPU torch"
+      },
+      "landed_commit": "d9c63d999a09d6ee3f30617b9f4b6f0ffd206f13",
+      "reasons": [],
+      "task": {
+        "base": "a2e373a3d1518e6d7e391ce46f9211142d8898bd",
+        "id": "T001",
+        "status": "done",
+        "task_file": ".project/tasks/T001-nix-devshell-uv-package.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M001",
+        "candidates": [
+          {
+            "base": "7452377a5f2f0107816db3802e4d38616728e11e",
+            "commit": "1da2c479e9c726f9b643b2662b56fb05a5e2292e",
+            "valid": true
+          }
+        ],
+        "head": "657a4b2539ec14dccb4e2b16c34768d1c6b9d329",
+        "subject": "T002: Fetch the pinned Mozc files with a sha256 manifest and load dictionary, connection matrix, and id.def"
+      },
+      "landed_commit": "1da2c479e9c726f9b643b2662b56fb05a5e2292e",
+      "reasons": [],
+      "task": {
+        "base": "7452377a5f2f0107816db3802e4d38616728e11e",
+        "id": "T002",
+        "status": "done",
+        "task_file": ".project/tasks/T002-mozc-fetch-and-loader.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M001",
+        "candidates": [
+          {
+            "base": "7452377a5f2f0107816db3802e4d38616728e11e",
+            "commit": "176d1975baa2f74f002064bd2360c5f9335a8d35",
+            "valid": true
+          }
+        ],
+        "head": "657a4b2539ec14dccb4e2b16c34768d1c6b9d329",
+        "subject": "T003: Stream both zenz-v2.5-dataset files at the pinned revision with source labels and deterministic seeded sampling"
+      },
+      "landed_commit": "176d1975baa2f74f002064bd2360c5f9335a8d35",
+      "reasons": [],
+      "task": {
+        "base": "7452377a5f2f0107816db3802e4d38616728e11e",
+        "id": "T003",
+        "status": "done",
+        "task_file": ".project/tasks/T003-dataset-streaming-sampling.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M001",
+        "candidates": [
+          {
+            "base": "a9f45313815ffe3af8c5b62deb5aabe33b366fd8",
+            "commit": "8f264debe90964d9505f9d070724608fb0b1dd5f",
+            "valid": true
+          }
+        ],
+        "head": "657a4b2539ec14dccb4e2b16c34768d1c6b9d329",
+        "subject": "T004: Implement the config-driven reading normalizer with a normalized-to-original offset map"
+      },
+      "landed_commit": "8f264debe90964d9505f9d070724608fb0b1dd5f",
+      "reasons": [],
+      "task": {
+        "base": "a9f45313815ffe3af8c5b62deb5aabe33b366fd8",
+        "id": "T004",
+        "status": "done",
+        "task_file": ".project/tasks/T004-reading-normalization.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M001",
+        "candidates": [
+          {
+            "base": "8f264debe90964d9505f9d070724608fb0b1dd5f",
+            "commit": "3b6ca15911e87bb239f041bdf0b0ea3c34f4499a",
+            "valid": true
+          }
+        ],
+        "head": "657a4b2539ec14dccb4e2b16c34768d1c6b9d329",
+        "subject": "T005: Build reading lattices with unknown and identity nodes and top-k pruning, and find the gold-path DAG, checked against brute force"
+      },
+      "landed_commit": "3b6ca15911e87bb239f041bdf0b0ea3c34f4499a",
+      "reasons": [],
+      "task": {
+        "base": "8f264debe90964d9505f9d070724608fb0b1dd5f",
+        "id": "T005",
+        "status": "done",
+        "task_file": ".project/tasks/T005-lattice-and-gold-path.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M001",
+        "candidates": [
+          {
+            "base": "b75d335a2891b676fcf5f1947993c725d30c1363",
+            "commit": "6898c57dda8918ef81684e3e9a2b604e2b59e12e",
+            "valid": true
+          }
+        ],
+        "head": "657a4b2539ec14dccb4e2b16c34768d1c6b9d329",
+        "subject": "T006: Add the coverage report CLI with ordered drop-reason classification and per-subset reports"
+      },
+      "landed_commit": "6898c57dda8918ef81684e3e9a2b604e2b59e12e",
+      "reasons": [],
+      "task": {
+        "base": "b75d335a2891b676fcf5f1947993c725d30c1363",
+        "id": "T006",
+        "status": "done",
+        "task_file": ".project/tasks/T006-coverage-report-cli.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M001",
+        "candidates": [
+          {
+            "base": "a9f45313815ffe3af8c5b62deb5aabe33b366fd8",
+            "commit": "8ad6d15c2e1e44f9cc81745991804e93e2843e2c",
+            "valid": true
+          }
+        ],
+        "head": "657a4b2539ec14dccb4e2b16c34768d1c6b9d329",
+        "subject": "T007: Correct lattice_scorer_spec.md \u00a76.1, \u00a73, and \u00a78.2 per DOCS-AUDIT 10 and 11"
+      },
+      "landed_commit": "8ad6d15c2e1e44f9cc81745991804e93e2843e2c",
+      "reasons": [],
+      "task": {
+        "base": "a9f45313815ffe3af8c5b62deb5aabe33b366fd8",
+        "id": "T007",
+        "status": "done",
+        "task_file": ".project/tasks/T007-spec-fix-doc.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M001",
+        "candidates": [
+          {
+            "base": "3ff189610c67d498b5a2be0126c17d03e3f1401c",
+            "commit": "e6c08cfb6d95939ecbd04dda470eafcacba742b0",
+            "valid": true
+          }
+        ],
+        "head": "657a4b2539ec14dccb4e2b16c34768d1c6b9d329",
+        "subject": "T008: Write the M001 milestone report with aggregate coverage results and next decision points"
+      },
+      "landed_commit": "e6c08cfb6d95939ecbd04dda470eafcacba742b0",
+      "reasons": [],
+      "task": {
+        "base": "3ff189610c67d498b5a2be0126c17d03e3f1401c",
+        "id": "T008",
+        "status": "done",
+        "task_file": ".project/tasks/T008-milestone-report.md"
+      }
+    }
+  ]
+}

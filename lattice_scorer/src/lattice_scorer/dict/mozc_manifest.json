@@ -1,0 +1,83 @@
+{
+  "commit": "40437a0731f6b358a5478b74f346e8c121c37342",
+  "files": [
+    {
+      "name": "dictionary00.txt",
+      "path": "src/data/dictionary_oss/dictionary00.txt",
+      "size": 7117042,
+      "sha256": "039b20a4b438ab7093b5ac4cef156dac0b14b1a9085eaa8e2f1fb22be7c25e69"
+    },
+    {
+      "name": "dictionary01.txt",
+      "path": "src/data/dictionary_oss/dictionary01.txt",
+      "size": 6379481,
+      "sha256": "520eff6061e4c5e353c9be3e5c1a15045073cf9f0a923dddac49a9ad326c1271"
+    },
+    {
+      "name": "dictionary02.txt",
+      "path": "src/data/dictionary_oss/dictionary02.txt",
+      "size": 6494703,
+      "sha256": "179724de6225d211ccaff4b9cffc77bb3c0efdb741b8048d732cc21f5732c2f1"
+    },
+    {
+      "name": "dictionary03.txt",
+      "path": "src/data/dictionary_oss/dictionary03.txt",
+      "size": 7372167,
+      "sha256": "ce17e3b0bcc99e93f62bfffce2a90b949cbddd1888ae39f8eed5ce1e39db8886"
+    },
+    {
+      "name": "dictionary04.txt",
+      "path": "src/data/dictionary_oss/dictionary04.txt",
+      "size": 5353565,
+      "sha256": "344ffdeb3e47da57bd61f205d44c7e603a3133c650efbe6fb2ebf1ba1d2cb85e"
+    },
+    {
+      "name": "dictionary05.txt",
+      "path": "src/data/dictionary_oss/dictionary05.txt",
+      "size": 5285802,
+      "sha256": "9b19fc5846dd7cb99ce8c042b4323221c612fe7a4ad74dae76d8709b3f3a188f"
+    },
+    {
+      "name": "dictionary06.txt",
+      "path": "src/data/dictionary_oss/dictionary06.txt",
+      "size": 5342742,
+      "sha256": "81fdbd1c2c43be71c9fb29008be4816f2b67077a19c3ce9360c6f7a9b0de983b"
+    },
+    {
+      "name": "dictionary07.txt",
+      "path": "src/data/dictionary_oss/dictionary07.txt",
+      "size": 5296664,
+      "sha256": "22313f1e26bf6c79ae01e1097f64a610014025e3ae3de3ff9f0687084ec7f835"
+    },
+    {
+      "name": "dictionary08.txt",
+      "path": "src/data/dictionary_oss/dictionary08.txt",
+      "size": 4859410,
+      "sha256": "65bb3f78f21dbe07597dbf484cdbf36a3d8a287c7eb02e32bdbb0523679d21bb"
+    },
+    {
+      "name": "dictionary09.txt",
+      "path": "src/data/dictionary_oss/dictionary09.txt",
+      "size": 6656910,
+      "sha256": "4de999526072040953294b2b326db4a0064a2e896213246f6eb0969caf7cf5ce"
+    },
+    {
+      "name": "connection_single_column.txt",
+      "path": "src/data/dictionary_oss/connection_single_column.txt",
+      "size": 36432016,
+      "sha256": "07aa59453223ecbff74739b5219da7bfdc6a3691a6f8a13a56fc2d4d509432c5"
+    },
+    {
+      "name": "id.def",
+      "path": "src/data/dictionary_oss/id.def",
+      "size": 151747,
+      "sha256": "07a05a268c3783b7e02b36e4aa591555a2dd19a1f3c93891576740761c154f2d"
+    },
+    {
+      "name": "segmenter.def",
+      "path": "src/data/rules/segmenter.def",
+      "size": 10128,
+      "sha256": "faf14ec987a12e36c796b35b4f84e210c6a780f5ae52bddc7f80accc58861b21"
+    }
+  ]
+}
