@@ -3,9 +3,9 @@ id: T001
 title: Add the buildFHSEnv flake devShell and the uv-managed lattice_scorer package skeleton with CPU torch
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T001
+base: a2e373a3d1518e6d7e391ce46f9211142d8898bd
 worktree: null
 task_branch: null
 files:
@@ -106,3 +106,27 @@ Heavy: yes
 - 2026-12-13 — build_T001: wrote flake.nix (mkShell whose `uv` is a buildFHSEnv wrapper, runScript = "uv", nixpkgs uv + stdenv.cc.cc.lib/zlib/etc.; UV_PYTHON_PREFERENCE=only-managed), flake.lock (nixpkgs a349d4b3, 2026-12-09), lattice_scorer/pyproject.toml (contract-literal), .python-version (3.12), src/lattice_scorer/__init__.py, tests/conftest.py (network marker + mozc_dir), tests/test_env.py. No uv.lock written. FHS risk burned in a scratch git copy: with a lock that resolves, `nix develop -c sh -c 'cd lattice_scorer && uv sync --extra cpu && uv run python -c "import torch, onnxruntime, datasets" ...'` gave torch 2.15.0+cpu, test_env.py 5 passed, failing import exits non-zero (EXIT=0 overall). Blocker: `uv lock` with the contract-literal pyproject fails on the rocm split: torch 2.15.0+rocm7.14 requires `rocm[device-all,libraries]==7.14.*` and `triton-rocm~=3.9.0`, which exist only on the explicit pytorch-rocm index; PyPI has only an unrelated `rocm` 0.1.0. Extra-scoped uv sources apply only to direct deps of that extra (uv error: "Source entry for `pytorch-triton-rocm` only applies to extra `rocm`, but ... was not found under project.optional-dependencies"). Verify not run (no uv.lock).
 - NEEDS-ORCHESTRATOR: How may the rocm extra resolve, given torch+rocm7.14 needs ROCm SDK wheels that live only on the explicit pytorch-rocm index? — readings: (a) widen the rocm extra to `["torch==2.15.0", "rocm", "rocm-sdk-core", "rocm-sdk-libraries", "triton-rocm", "rocm-sdk-device-<each of 25 gfx targets>"]`, each mapped `{ index = "pytorch-rocm", extra = "rocm" }` (tested: `uv lock` resolves 74 packages, CPU path passes; deviates from AC4/contract `rocm = ["torch==2.15.0"]` and adds device packs, near the M003 override); (b) drop `explicit = true` on the pytorch-rocm index (violates Approach "two explicit = true indexes" and lets it shadow PyPI packages); (c) leave the rocm extra unresolvable for M003 and lock only cpu (violates "do not drop the extra").
 - Orchestrator answer: reading (c) adopted — the `rocm` extra is deferred to M003 wave 1 and M001 locks only the `cpu` extra (explicit `whl/cpu` index, torch 2.15.0); AC4 and Approach repaired accordingly as a documented plan defect. — user ruling 2026-12-13 "1" (after asking why not drop `explicit = true`: rejected because a non-explicit rocm7.14 index either shadows PyPI packages such as numpy/jinja2/requests with its mirror copies, or, with PyPI first, resolves `rocm` to the unrelated PyPI `rocm` 0.1.0); .project/research/SYNTHESIS.md Settled "Torch installation" (M001 uses only the cpu extra); .project/SYNTHESIS.md For the planner (ROCm extra opt-in, added and proven in M3 wave 1). Attempt-1 product files were preserved outside the repo at /tmp/claude-1000/s/927804971520/scratchpad/t001-attempt1 and removed from the primary to restore a clean base.
+- 2026-12-13 — build_T001 (attempt 2, base a2e373a): restored attempt-1 files from scratchpad; pyproject.toml now has only extra `cpu = ["torch==2.15.0"]`, torch sourced from explicit index `pytorch-cpu` (whl/cpu); removed rocm extra, conflicts, and rocm7.14 index. Generated lattice_scorer/uv.lock in a scratch git copy via `nix develop -c sh -c 'cd lattice_scorer && uv lock'` (44 packages; torch 2.15.0+cpu from whl/cpu). No `/nix/store` in flake.nix, flake.lock, pyproject.toml, uv.lock. Coder Verify (dispatch_driver.py verify): status pass, exit 0 — uv sync installed torch 2.15.0+cpu, onnxruntime 1.32.0, datasets 5.2.0; test_env.py 5 passed on CPython 3.12.13; failing import raised ModuleNotFoundError (non-zero) as required. Primary worktree left unstaged.
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t001-verify): pass, exit 0; output tail:
+  ```
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  Traceback (most recent call last):
+    File "<string>", line 1, in <module>
+  ModuleNotFoundError: No module named 'nonexistent_module_xyz'
+  ```
