@@ -1,0 +1,1 @@
+- 001-dict-lattice-coverage — 依存インデックスの extra 別ロック可否（例: rocm の uv extra と whl インデックス）は、計画前に実際の `uv lock` で確かめる。T001 は rocm7.14 インデックスが numpy などを別版でミラーしていてロックできず、ユーザー裁定で M003 へ先送りした。

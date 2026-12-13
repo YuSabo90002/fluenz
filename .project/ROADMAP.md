@@ -27,8 +27,8 @@
 Goal: 固定コミットの Mozc 辞書を取得・読み込み、zenz-v2.5-dataset の両サブセット数千件ずつについてラティス構築と正解経路探索を行い、サブセット別の被覆率と捨てた理由の内訳を報告する（仕様書 §12 M1、走るスケルトン）。
 Depends on: []
 Surfaces: `nix develop -c uv sync --extra cpu` 環境構築, Mozc 辞書ダウンロードスクリプト, 被覆率レポート CLI と出力レポート
-Status: active
-Archive: null
+Status: shipped
+Archive: .project/archive/001-dict-lattice-coverage
 Integrated: null
 
 Scope: in
