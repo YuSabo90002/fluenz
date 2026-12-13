@@ -1,0 +1,152 @@
+{
+  "canonical_project_dir": ".project",
+  "command": "verify-landed",
+  "head": "ed1529bcb16fc4460c93601eb32730a75c7c35a6",
+  "project_dir": ".project",
+  "tasks": [
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M002",
+        "candidates": [
+          {
+            "base": "3555526b26469f011af5dac29cd1e674f271c567",
+            "commit": "5f1456d67825a90e010b831011cad5bebbc0e8d9",
+            "valid": true
+          }
+        ],
+        "head": "ed1529bcb16fc4460c93601eb32730a75c7c35a6",
+        "subject": "T001: Add neural-free scores and the Python reference CRF (forward, gold forward, Viterbi, N-best, marginals) checked against brute force"
+      },
+      "landed_commit": "5f1456d67825a90e010b831011cad5bebbc0e8d9",
+      "reasons": [],
+      "task": {
+        "base": "3555526b26469f011af5dac29cd1e674f271c567",
+        "id": "T001",
+        "status": "done",
+        "task_file": ".project/tasks/T001-crf-reference-inference.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M002",
+        "candidates": [
+          {
+            "base": "2d2ad08effb248f0a250b07793ef899f8d828d12",
+            "commit": "71418027b2d8b82d46750b8dd57281ac6aa64bce",
+            "valid": true
+          }
+        ],
+        "head": "ed1529bcb16fc4460c93601eb32730a75c7c35a6",
+        "subject": "T002: Add the batched fp32 torch lattice forward with the exact state_edges numerator and a real-size timing command"
+      },
+      "landed_commit": "71418027b2d8b82d46750b8dd57281ac6aa64bce",
+      "reasons": [],
+      "task": {
+        "base": "2d2ad08effb248f0a250b07793ef899f8d828d12",
+        "id": "T002",
+        "status": "done",
+        "task_file": ".project/tasks/T002-batched-torch-forward-timing.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M002",
+        "candidates": [
+          {
+            "base": "3555526b26469f011af5dac29cd1e674f271c567",
+            "commit": "6b1c82375507c17ae3fba55d47e420543a9a413c",
+            "valid": true
+          }
+        ],
+        "head": "ed1529bcb16fc4460c93601eb32730a75c7c35a6",
+        "subject": "T003: Add the simplified segmenter that applies Mozc segmenter.def directly over id.def POS strings"
+      },
+      "landed_commit": "6b1c82375507c17ae3fba55d47e420543a9a413c",
+      "reasons": [],
+      "task": {
+        "base": "3555526b26469f011af5dac29cd1e674f271c567",
+        "id": "T003",
+        "status": "done",
+        "task_file": ".project/tasks/T003-segmenter.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M002",
+        "candidates": [
+          {
+            "base": "4d0070fbee4ec41758ea132463d0afcfda628560",
+            "commit": "41ea3a29e7918b979df44547a8bbf27d366545f4",
+            "valid": true
+          }
+        ],
+        "head": "ed1529bcb16fc4460c93601eb32730a75c7c35a6",
+        "subject": "T004: Refactor classify_row into a reusable row-preparation step and build, commit, regenerate, and check the fixed hash-partitioned eval set"
+      },
+      "landed_commit": "41ea3a29e7918b979df44547a8bbf27d366545f4",
+      "reasons": [],
+      "task": {
+        "base": "4d0070fbee4ec41758ea132463d0afcfda628560",
+        "id": "T004",
+        "status": "done",
+        "task_file": ".project/tasks/T004-row-prep-and-fixed-eval-set.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M002",
+        "candidates": [
+          {
+            "base": "acad11dfea44556501897508c266065ea610d6fd",
+            "commit": "a265f68e0c59738b0d0f3d9fb67e9a9109d93c55",
+            "valid": true
+          }
+        ],
+        "head": "ed1529bcb16fc4460c93601eb32730a75c7c35a6",
+        "subject": "T005: Add eval.py with neural-free scoring, the \u03b2=\u03b1 scale fit, and core metrics per subset and full/partial input"
+      },
+      "landed_commit": "a265f68e0c59738b0d0f3d9fb67e9a9109d93c55",
+      "reasons": [],
+      "task": {
+        "base": "acad11dfea44556501897508c266065ea610d6fd",
+        "id": "T005",
+        "status": "done",
+        "task_file": ".project/tasks/T005-eval-cli-neural-free.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M002",
+        "candidates": [
+          {
+            "base": "65168dba08b789c514e7962e45936e686e3ec82a",
+            "commit": "e31e434ba82d74e47669001c62a0e312435c7588",
+            "valid": true
+          }
+        ],
+        "head": "ed1529bcb16fc4460c93601eb32730a75c7c35a6",
+        "subject": "T006: Write the M002 milestone report with baseline results, timing, eval-set summary, and next decision points"
+      },
+      "landed_commit": "e31e434ba82d74e47669001c62a0e312435c7588",
+      "reasons": [],
+      "task": {
+        "base": "65168dba08b789c514e7962e45936e686e3ec82a",
+        "id": "T006",
+        "status": "done",
+        "task_file": ".project/tasks/T006-m002-milestone-report.md"
+      }
+    }
+  ]
+}
