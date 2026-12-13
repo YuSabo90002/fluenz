@@ -1,0 +1,23 @@
+# Comparison evaluation (M003 SC2): neural-free, causal, and bidirectional on
+# the fixed M002 eval set with the M002 metrics. Run from lattice_scorer/:
+#   uv run python eval.py --mode compare --config configs/eval-compare.yaml --out-dir data/eval-compare
+# Relative paths are resolved against the lattice_scorer/ directory.
+
+# The frozen M002 evaluation config: eval set (manifest), beta = alpha, top_n.
+eval_config: configs/eval.yaml
+
+# Checkpoints written by train.py (configs/train-causal.yaml and
+# configs/train-bidirectional.yaml).
+models:
+  causal: data/runs/m003-causal/checkpoint.pt
+  bidirectional: data/runs/m003-bidirectional/checkpoint.pt
+
+# Inference device: auto (GPU when available), cpu, or cuda.
+device: auto
+
+# Lattices per inference batch (inference runs in the parent process).
+batch_size: 32
+
+# Worker processes (spawn) for lattice packing and N-best scoring; 0 = all
+# CPUs. Results do not depend on batch_size or workers.
+workers: 0

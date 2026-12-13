@@ -1,0 +1,49 @@
+{
+  "device": "cuda:0",
+  "device_name": "AMD Radeon RX 9070",
+  "torch_version": "2.15.0+rocm7.14",
+  "hip_version": "7.14.60850",
+  "threads": 8,
+  "num_workers": 4,
+  "batch_size": 32,
+  "direction": "causal",
+  "steps": 50,
+  "warmup": 5,
+  "load_ms_median": 30.22,
+  "step_ms_median": 91.13,
+  "total_ms_median": 126.574,
+  "samples_per_second": 252.817,
+  "config": "configs/train-causal.yaml",
+  "trainset": "data/trainset/smoke",
+  "load_ms_mean": 33.914,
+  "step_ms_mean": 90.997,
+  "total_ms_mean": 124.911,
+  "step_ms_min": 70.08,
+  "step_ms_max": 142.215,
+  "model": {
+    "direction": "causal",
+    "d_model": 256,
+    "layers": 6,
+    "heads": 4,
+    "ffn": 1024,
+    "dropout": 0.1,
+    "ctx_max_len": 32,
+    "max_reading_len": 64,
+    "cand_hidden": 256,
+    "pos_dim": 64,
+    "attention_backend": "auto",
+    "alpha_init": 0.0009
+  },
+  "host_loadavg_before": [
+    3.78,
+    5.65,
+    10.11
+  ],
+  "host_loadavg_after": [
+    4.05,
+    5.65,
+    10.06
+  ],
+  "host_cpu_count": 16,
+  "rocr_visible_devices": "0"
+}

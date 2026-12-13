@@ -1,0 +1,38 @@
+# M003 training set (INTENT SC1, spec §6.3-§6.5). Every knob of
+# `uv run python -m lattice_scorer.trainset` lives here; relative paths are
+# resolved against the lattice_scorer/ directory.
+
+# The frozen M002 eval-set config: filters, lattice settings, normalization
+# table, and the manifest the check command compares against (read only).
+evalset_config: configs/evalset.yaml
+
+# Shards and meta.json; git-ignored (lattice_scorer/data/). Never commit them.
+out_dir: data/trainset/m003
+
+# Subset files of Miwa-Keita/zenz-v2.5-dataset, in shard order.
+subsets:
+  - train_wikipedia.jsonl
+  - train_llm-jp-corpus-v3.jsonl
+
+# Covered training-partition rows kept from each subset (one sample each).
+rows_per_subset: 50000
+
+# Left context keeps its last ctx_max_len characters.
+ctx_max_len: 32
+
+# Independent seeded draw per row and kind, applied in this order. partial and
+# head_to_context cut at an inner gold-path node boundary (the M002 eval-set
+# cut rule); a row with no inner boundary keeps its form and is counted.
+augment:
+  partial: 0.3
+  head_to_context: 0.2
+  empty_context: 0.1
+
+# Seeded buffered shuffle over each subset's training-partition rows in
+# stream order (the M002 eval-set scheme). The seed also drives augmentation.
+selection:
+  seed: 20261214
+  buffer_size: 10000
+
+# Samples per shard file (the last shard may be shorter).
+shard_size: 1000

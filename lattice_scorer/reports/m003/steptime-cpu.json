@@ -1,0 +1,49 @@
+{
+  "device": "cpu",
+  "device_name": "AMD Ryzen 7 9800X3D 8-Core Processor",
+  "torch_version": "2.15.0+cpu",
+  "hip_version": null,
+  "threads": 8,
+  "num_workers": 4,
+  "batch_size": 32,
+  "direction": "causal",
+  "steps": 50,
+  "warmup": 5,
+  "load_ms_median": 34.278,
+  "step_ms_median": 305.113,
+  "total_ms_median": 342.744,
+  "samples_per_second": 93.364,
+  "config": "configs/train-causal.yaml",
+  "trainset": "data/trainset/smoke",
+  "load_ms_mean": 34.504,
+  "step_ms_mean": 305.732,
+  "total_ms_mean": 340.236,
+  "step_ms_min": 228.763,
+  "step_ms_max": 381.171,
+  "model": {
+    "direction": "causal",
+    "d_model": 256,
+    "layers": 6,
+    "heads": 4,
+    "ffn": 1024,
+    "dropout": 0.1,
+    "ctx_max_len": 32,
+    "max_reading_len": 64,
+    "cand_hidden": 256,
+    "pos_dim": 64,
+    "attention_backend": "auto",
+    "alpha_init": 0.0009
+  },
+  "host_loadavg_before": [
+    3.82,
+    5.54,
+    9.98
+  ],
+  "host_loadavg_after": [
+    5.65,
+    5.85,
+    9.99
+  ],
+  "host_cpu_count": 16,
+  "rocr_visible_devices": "0"
+}

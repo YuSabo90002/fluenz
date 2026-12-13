@@ -1,0 +1,200 @@
+{
+  "canonical_project_dir": ".project",
+  "command": "verify-landed",
+  "head": "6cf1dcec46964d88150c94fd0ce298adbe478c5d",
+  "project_dir": ".project",
+  "tasks": [
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M003",
+        "candidates": [
+          {
+            "base": "b5889f64fd83c46ccbe049495f30759aec065e0a",
+            "commit": "5be471693962e24e5c948b776f3f98fdfaacd548",
+            "valid": true
+          }
+        ],
+        "head": "6cf1dcec46964d88150c94fd0ce298adbe478c5d",
+        "subject": "T001: Lock the gfx1201 rocm extra, add libdrm to the devShell, and add the device resolver, shared attention helper, and ROCm probe"
+      },
+      "landed_commit": "5be471693962e24e5c948b776f3f98fdfaacd548",
+      "reasons": [],
+      "task": {
+        "base": "b5889f64fd83c46ccbe049495f30759aec065e0a",
+        "id": "T001",
+        "status": "done",
+        "task_file": ".project/tasks/T001-rocm-extra-device-helpers.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M003",
+        "candidates": [
+          {
+            "base": "b5889f64fd83c46ccbe049495f30759aec065e0a",
+            "commit": "46337e5233c18c9a35cb145e27d9a411fd27199c",
+            "valid": true
+          }
+        ],
+        "head": "6cf1dcec46964d88150c94fd0ce298adbe478c5d",
+        "subject": "T002: Make the batched CRF device-agnostic, add the packed per-sample format with a vectorized collate and per-edge connection costs, and time packing vs the CRF on real lattices"
+      },
+      "landed_commit": "46337e5233c18c9a35cb145e27d9a411fd27199c",
+      "reasons": [],
+      "task": {
+        "base": "b5889f64fd83c46ccbe049495f30759aec065e0a",
+        "id": "T002",
+        "status": "done",
+        "task_file": ".project/tasks/T002-crf-device-packed-collate.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M003",
+        "candidates": [
+          {
+            "base": "356ee025b441c559cb09f6d45ba6037f9ac46bd7",
+            "commit": "87bd47540bb05aa2ae739068fe145dc89ef8e59b",
+            "valid": true
+          }
+        ],
+        "head": "6cf1dcec46964d88150c94fd0ce298adbe478c5d",
+        "subject": "T003: Build the augmented training set from the training partition into deterministic shards, with the overlap check"
+      },
+      "landed_commit": "87bd47540bb05aa2ae739068fe145dc89ef8e59b",
+      "reasons": [],
+      "task": {
+        "base": "356ee025b441c559cb09f6d45ba6037f9ac46bd7",
+        "id": "T003",
+        "status": "done",
+        "task_file": ".project/tasks/T003-training-data-shards.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M003",
+        "candidates": [
+          {
+            "base": "356ee025b441c559cb09f6d45ba6037f9ac46bd7",
+            "commit": "1966bfcc52a087db2b9df04beeb0c5219ff8ffc2",
+            "valid": true
+          }
+        ],
+        "head": "6cf1dcec46964d88150c94fd0ce298adbe478c5d",
+        "subject": "T004: Add the model package \u2014 vocabulary, featurization, causal/bidirectional reading encoder, independent candidate encoder, span node MLP, and learnable-\u03b1 edge score"
+      },
+      "landed_commit": "1966bfcc52a087db2b9df04beeb0c5219ff8ffc2",
+      "reasons": [],
+      "task": {
+        "base": "356ee025b441c559cb09f6d45ba6037f9ac46bd7",
+        "id": "T004",
+        "status": "done",
+        "task_file": ".project/tasks/T004-model-package.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M003",
+        "candidates": [
+          {
+            "base": "87bd47540bb05aa2ae739068fe145dc89ef8e59b",
+            "commit": "69ca762fb20637a0d8bf3691bd632709b9c5ca65",
+            "valid": true
+          }
+        ],
+        "head": "6cf1dcec46964d88150c94fd0ce298adbe478c5d",
+        "subject": "T005: Add train.py \u2014 shard loader, fp32/bf16 training loop, JSONL log, atomic checkpoints, and exact resume"
+      },
+      "landed_commit": "69ca762fb20637a0d8bf3691bd632709b9c5ca65",
+      "reasons": [],
+      "task": {
+        "base": "87bd47540bb05aa2ae739068fe145dc89ef8e59b",
+        "id": "T005",
+        "status": "done",
+        "task_file": ".project/tasks/T005-train-cli-checkpoint-resume.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M003",
+        "candidates": [
+          {
+            "base": "602d2aaefe5337c646b354cec9d4b290e04a7ef3",
+            "commit": "1fb3ed6277d00bfa3598b728d3b50cb9c098e88e",
+            "valid": true
+          }
+        ],
+        "head": "6cf1dcec46964d88150c94fd0ce298adbe478c5d",
+        "subject": "T006: Add eval.py compare mode \u2014 neural-free, causal, and bidirectional in one table on the frozen M002 eval set \u2014 and prove the CPU smoke chain end to end"
+      },
+      "landed_commit": "1fb3ed6277d00bfa3598b728d3b50cb9c098e88e",
+      "reasons": [],
+      "task": {
+        "base": "602d2aaefe5337c646b354cec9d4b290e04a7ef3",
+        "id": "T006",
+        "status": "done",
+        "task_file": ".project/tasks/T006-eval-compare-mode.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M003",
+        "candidates": [
+          {
+            "base": "5e0eb57d6e840d3bfbff981374267d41b9efa7c4",
+            "commit": "0f17cba9545f6aeca243abf4db7a35735fea2f22",
+            "valid": true
+          }
+        ],
+        "head": "6cf1dcec46964d88150c94fd0ce298adbe478c5d",
+        "subject": "T007: Measure a real training step on CPU and on the RX 9070, run the GPU checks, and commit the probe and timing artifacts"
+      },
+      "landed_commit": "0f17cba9545f6aeca243abf4db7a35735fea2f22",
+      "reasons": [],
+      "task": {
+        "base": "5e0eb57d6e840d3bfbff981374267d41b9efa7c4",
+        "id": "T007",
+        "status": "done",
+        "task_file": ".project/tasks/T007-step-time-cpu-gpu.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M003",
+        "candidates": [
+          {
+            "base": "1ff70b9067503dd97135bfee82fdb48b080ce9cc",
+            "commit": "0f078412bc394d9c30d11df260f467f20aca1dde",
+            "valid": true
+          }
+        ],
+        "head": "6cf1dcec46964d88150c94fd0ce298adbe478c5d",
+        "subject": "T008: Build the 100k training set, train causal and bidirectional, pass the gate against the neural-free baseline, and write the M003 report"
+      },
+      "landed_commit": "0f078412bc394d9c30d11df260f467f20aca1dde",
+      "reasons": [],
+      "task": {
+        "base": "1ff70b9067503dd97135bfee82fdb48b080ce9cc",
+        "id": "T008",
+        "status": "done",
+        "task_file": ".project/tasks/T008-full-runs-gate-report.md"
+      }
+    }
+  ]
+}
