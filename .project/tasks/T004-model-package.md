@@ -3,9 +3,9 @@ id: T004
 title: Add the model package — vocabulary, featurization, causal/bidirectional reading encoder, independent candidate encoder, span node MLP, and learnable-α edge score
 wave: 2
 deps: [T001, T002]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T004
+base: 356ee025b441c559cb09f6d45ba6037f9ac46bd7
 worktree: null
 task_branch: null
 files:
@@ -134,3 +134,27 @@ Heavy: no
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T004: implemented `lattice_scorer.model` (config.py `ModelConfig`/`ModelConfigError`/`DEFAULT_MODEL_CONFIG` d_model 256, 6 layers, 4 heads, FFN 1024, ctx_max_len 32, max_reading_len 64, cand_hidden 256, pos_dim 64, dropout 0.1, backend auto, alpha_init 0.0009; vocab.py `Vocab` with vectorized `encode_codepoints`; features.py `CostStats`/`ModelItem`/`ModelBatch`/`build_batch`, right padding, NumPy-only per-node/surface work, `collate` for the CRF part; encoder.py pre-LN Transformer, all attention via `lattice_scorer.device.attention(attn_mask=key_mask, is_causal=causal, backend=config.attention_backend)`; candidate.py `CandidateEncoder` sharing the same `nn.Embedding` object, masked mean pool + 2-layer MLP + lid/rid embeddings + standardized cost + is_unk; scorer.py `LatticeScorer` with fp32 node scores, `torch.where` zero at BOS/EOS, fp32 `-alpha * edge_conn_cost` outside autocast). Added tests/test_model.py (19 tests). Default-config parameter count with num_pos_ids 2700: 7.07M (vocab 6000), 7.59M (8000), 8.61M (12000) — below the spec's 10–20M 目安 at the spec's fixed dims; test asserts 5M–25M and prints the counts. Overfit smoke: crf_loss 5.30 → 0.00 (causal), 5.29 → 0.00 (bidirectional) in 40 Adam steps on 2 lattices. Verify (dispatch_driver verify): pass — 55 passed, 1 skipped (GPU-only case in test_crf_packed.py).
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t004-verify): pass, exit 0; output tail:
+  ```
+   + networkx==3.7
+   + numpy==2.5.5
+   + onnxruntime==1.32.0
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  ```
