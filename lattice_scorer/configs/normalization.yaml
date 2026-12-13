@@ -1,0 +1,162 @@
+# Reading normalization rule table (SYNTHESIS "Reading normalization rules").
+#
+# Applied identically to Mozc dictionary keys at load time and to dataset
+# readings. lattice_scorer.normalize interprets this file; editing a mapping
+# here changes behaviour without code edits.
+#
+# Steps run in order. Step kinds:
+#   map:     explicit mapping; each key (one or more characters, longest match
+#            first) becomes exactly one character.
+#   shift:   code point ranges [start, end] (inclusive, "U+XXXX") shifted by
+#            `offset` (signed integer).
+#   compose: a base character followed by a voiced-sound mark folds into one
+#            precomposed character. `marks` maps each mark character to a
+#            table name; `tables` maps base -> composed per table name.
+# Characters not matched by a step pass through unchanged. There is no NFKC,
+# no collapsing of ー runs, and no long-vowel expansion.
+
+version: 1
+steps:
+  # 〜 (U+301C WAVE DASH) -> ～ (U+FF5E), the form Mozc keys use. Runs before
+  # the width fold so 〜 and ～ end up identical on both sides.
+  - name: wave_dash
+    kind: map
+    mapping:
+      "\u301C": "\uFF5E"
+
+  # Mozc NormalizeReading 1: full-width ASCII -> half-width ASCII.
+  - name: fullwidth_ascii
+    kind: shift
+    ranges:
+      - {start: "U+FF01", end: "U+FF5E", offset: -65248}
+
+  # Mozc NormalizeReading 2: half-width katakana -> full-width katakana.
+  # Half-width voiced marks (U+FF9E, U+FF9F) are left for the compose step.
+  - name: halfwidth_katakana
+    kind: map
+    mapping:
+      "｡": "。"
+      "｢": "「"
+      "｣": "」"
+      "､": "、"
+      "･": "・"
+      "ｦ": "ヲ"
+      "ｧ": "ァ"
+      "ｨ": "ィ"
+      "ｩ": "ゥ"
+      "ｪ": "ェ"
+      "ｫ": "ォ"
+      "ｬ": "ャ"
+      "ｭ": "ュ"
+      "ｮ": "ョ"
+      "ｯ": "ッ"
+      "ｰ": "ー"
+      "ｱ": "ア"
+      "ｲ": "イ"
+      "ｳ": "ウ"
+      "ｴ": "エ"
+      "ｵ": "オ"
+      "ｶ": "カ"
+      "ｷ": "キ"
+      "ｸ": "ク"
+      "ｹ": "ケ"
+      "ｺ": "コ"
+      "ｻ": "サ"
+      "ｼ": "シ"
+      "ｽ": "ス"
+      "ｾ": "セ"
+      "ｿ": "ソ"
+      "ﾀ": "タ"
+      "ﾁ": "チ"
+      "ﾂ": "ツ"
+      "ﾃ": "テ"
+      "ﾄ": "ト"
+      "ﾅ": "ナ"
+      "ﾆ": "ニ"
+      "ﾇ": "ヌ"
+      "ﾈ": "ネ"
+      "ﾉ": "ノ"
+      "ﾊ": "ハ"
+      "ﾋ": "ヒ"
+      "ﾌ": "フ"
+      "ﾍ": "ヘ"
+      "ﾎ": "ホ"
+      "ﾏ": "マ"
+      "ﾐ": "ミ"
+      "ﾑ": "ム"
+      "ﾒ": "メ"
+      "ﾓ": "モ"
+      "ﾔ": "ヤ"
+      "ﾕ": "ユ"
+      "ﾖ": "ヨ"
+      "ﾗ": "ラ"
+      "ﾘ": "リ"
+      "ﾙ": "ル"
+      "ﾚ": "レ"
+      "ﾛ": "ロ"
+      "ﾜ": "ワ"
+      "ﾝ": "ン"
+
+  # Mozc NormalizeReading 3: katakana -> hiragana by code point
+  # (ァ..ヶ -> ぁ..ゖ, so ヴ -> ゔ). ー (U+30FC) and ・ (U+30FB) are outside
+  # the range and kept literally.
+  - name: katakana_to_hiragana
+    kind: shift
+    ranges:
+      - {start: "U+30A1", end: "U+30F6", offset: -96}
+
+  # Mozc NormalizeReading 4: voiced-sound-mark folding. Combining marks
+  # (U+3099, U+309A) and half-width marks (U+FF9E, U+FF9F) after a base fold
+  # into the precomposed character.
+  - name: voiced_mark_folding
+    kind: compose
+    marks:
+      "\u3099": dakuten
+      "\uFF9E": dakuten
+      "\u309A": handakuten
+      "\uFF9F": handakuten
+    tables:
+      dakuten:
+        "か": "が"
+        "き": "ぎ"
+        "く": "ぐ"
+        "け": "げ"
+        "こ": "ご"
+        "さ": "ざ"
+        "し": "じ"
+        "す": "ず"
+        "せ": "ぜ"
+        "そ": "ぞ"
+        "た": "だ"
+        "ち": "ぢ"
+        "つ": "づ"
+        "て": "で"
+        "と": "ど"
+        "は": "ば"
+        "ひ": "び"
+        "ふ": "ぶ"
+        "へ": "べ"
+        "ほ": "ぼ"
+        "う": "ゔ"
+        "ゝ": "ゞ"
+      handakuten:
+        "は": "ぱ"
+        "ひ": "ぴ"
+        "ふ": "ぷ"
+        "へ": "ぺ"
+        "ほ": "ぽ"
+
+  # Small ka/ke: the dictionary has no ゕ/ゖ keys. ヵ/ヶ become ゕ/ゖ in the
+  # katakana step; jaconv (which built the dataset) also produces ゕ/ゖ.
+  - name: small_ka_ke
+    kind: map
+    mapping:
+      "ゕ": "か"
+      "ゖ": "け"
+
+  # Unpaired half-width voiced marks -> full-width spacing marks.
+  - name: standalone_voiced_marks
+    kind: map
+    mapping:
+      "\uFF9E": "\u309B"
+      "\uFF9F": "\u309C"

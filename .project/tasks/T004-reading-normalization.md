@@ -3,9 +3,9 @@ id: T004
 title: Implement the config-driven reading normalizer with a normalized-to-original offset map
 wave: 2
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T004
+base: a9f45313815ffe3af8c5b62deb5aabe33b366fd8
 worktree: null
 task_branch: null
 files:
@@ -77,3 +77,27 @@ Heavy: no
 ## Log
 
 - 2026-12-13 — created by planner
+- 2026-12-13 — build_T004: implemented `normalize.py` (NormalizedReading, Normalizer, load_normalizer with default `configs/normalization.yaml`) interpreting ordered `map`/`shift`/`compose` steps from the yaml; steps: 〜→～, full-width ASCII shift, half-width katakana map, katakana→hiragana shift (U+30A1–U+30F6), voiced-mark compose (U+3099/U+309A/U+FF9E/U+FF9F), ゕ/ゖ→か/け, unpaired half-width marks→゛/゜. No NFKC, no ー collapsing. Offsets composed per step. Verify (dispatch_driver verify): pass, 29 passed.
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t004-verify): pass, exit 0; output tail:
+  ```
+   + networkx==3.7
+   + numpy==2.5.5
+   + onnxruntime==1.32.0
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  ```
