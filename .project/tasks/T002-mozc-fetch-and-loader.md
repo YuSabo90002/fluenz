@@ -3,9 +3,9 @@ id: T002
 title: Fetch the pinned Mozc files with a sha256 manifest and load dictionary, connection matrix, and id.def
 wave: 1
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T002
+base: 7452377a5f2f0107816db3802e4d38616728e11e
 worktree: null
 task_branch: null
 files:
@@ -105,3 +105,30 @@ Heavy: no
 ## Log
 
 - 2026-12-13 — created by planner
+- 2026-12-13 — build_T002: implemented fetch.py (MOZC_COMMIT, manifest-verified per-file download, temp `.NAME.part` + sha256 + os.replace, verified files skipped, mismatching existing files never overwritten and named on stderr, base URL via `--base-url` or `LATTICE_MOZC_BASE_URL`, system CA-bundle fallback because uv CPython in the FHS devShell finds no CA store on NixOS), mozc_manifest.json (13 sha256 values computed from the real files at the pinned commit), loader.py (DictEntry, ConnectionMatrix, MozcDict, load_mozc, UNKNOWN_POS_LABEL = "名詞,一般,*,*,*,*,*", resolves to id 1851), tests, and `/lattice_scorer/data/` in .gitignore. Real fetch twice + `pytest test_fetch.py test_dict_loader.py` (with LATTICE_NETWORK_TESTS=1): 18 passed. dispatch_driver verify: pass (exit 0; 17 passed, 1 network test skipped; not evidence). The real-data test currently asserts `pos[0].split(",")[0] == "BOS/EOS"` as a placeholder.
+- NEEDS-ORCHESTRATOR: Acceptance criterion 4 requires `pos[0] == "BOS/EOS"`, but the pinned id.def line 0 is `0 BOS/EOS,*,*,*,*,*,*` (evidence-domain.md quotes the same) and UNKNOWN_POS_LABEL must be "the exact id.def POS string" — what must `MozcDict.pos` store? — readings: (a) the raw id.def POS string, so `pos[0] == "BOS/EOS,*,*,*,*,*,*"`, UNKNOWN_POS_LABEL = "名詞,一般,*,*,*,*,*", and AC4's `"BOS/EOS"` is read as the first comma field (keeps the 7-field strings the M002 segmenter.def patterns match against); (b) strip trailing `,*` fields so `pos[0] == "BOS/EOS"` literally and UNKNOWN_POS_LABEL = "名詞,一般" (still unique), which departs from the exact id.def string and from segmenter.def pattern matching.
+- Orchestrator answer: keep the full 7-field id.def POS string; AC4 and the Approach line "`pos[0] == "BOS/EOS"`" are read as pos[0] being the id.def label for BOS/EOS, i.e. `pos[0] == "BOS/EOS,*,*,*,*,*,*"`, and `UNKNOWN_POS_LABEL = "名詞,一般,*,*,*,*,*"` (the exact id.def string; id 1851 at 40437a0). Do not strip trailing `,*` fields; make the real-data test assert the exact full strings. — .project/research/evidence-domain.md § id.def finding (lines are `id` + comma-separated 7-field IPAdic POS, e.g. `0 BOS/EOS,*,*,*,*,*,*`); .project/SYNTHESIS.md Decisions "Segmenter" (rules match id.def POS per comma field, so the full 7-field string must be preserved for M002); task Approach ("`UNKNOWN_POS_LABEL` must be the exact id.def string").
+- 2026-12-13 — build_T002: applied reading (a). The real-data test now asserts `pos[0] == "BOS/EOS,*,*,*,*,*,*"` and `UNKNOWN_POS_LABEL == "名詞,一般,*,*,*,*,*"` (resolved id holds that exact string), replacing the first-field placeholder. loader.py unchanged: it already stored full strings. The SSL CA-bundle fallback in fetch.py (inside declared files) is kept. dispatch_driver verify: pass, exit 0, 17 passed and 1 network test skipped (not evidence).
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t002-verify): pass, exit 0; output tail:
+  ```
+   + networkx==3.7
+   + numpy==2.5.5
+   + onnxruntime==1.32.0
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  ```
