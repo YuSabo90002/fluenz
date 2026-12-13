@@ -3,9 +3,9 @@ id: T008
 title: Write the M001 milestone report with aggregate coverage results and next decision points
 wave: 3
 deps: [T006]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T008
+base: 3ff189610c67d498b5a2be0126c17d03e3f1401c
 worktree: null
 task_branch: null
 files:
@@ -75,3 +75,27 @@ Heavy: no
 ## Log
 
 - 2026-12-13 — created by planner
+- 2026-12-13 — build_T008: ran fetch + coverage CLI at configs/coverage.yaml unchanged (exit 0; wikipedia 1703/3000 = 56.77%, llm-jp 2022/3000 = 67.40%; counts identical to T006 receipt). Wrote `lattice_scorer/reports/M001-coverage.md` (Japanese; ## 結果の要約, ## 被覆率 with coverage.md table and 15-key metadata copied verbatim, ## 次の判断点 with 7 numbered points each carrying 推奨; aggregate numbers and settings only, no row text). Added `lattice_scorer/tests/test_milestone_report.py` (sections, numbered points with 推奨, subset rows in SUBSETS order, extracted >= 2000, sum invariant, percent to 2 decimals, metadata keys, MOZC_COMMIT and DATASET_REVISION). dispatch_driver verify: pass, 5 passed (not evidence).
+- 2026-12-13 — orchestrator Verify (sidecar gsd-path-verify/task-t008-verify): pass, exit 0; output tail:
+  ```
+   + networkx==3.7
+   + numpy==2.5.5
+   + onnxruntime==1.32.0
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  ```
