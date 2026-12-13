@@ -1,0 +1,51 @@
+# Fixed eval-set settings (INTENT SC3, Scope: in). Every knob of
+# `uv run python -m lattice_scorer.evalset` lives here; relative paths are
+# resolved against the lattice_scorer/ directory. The split function
+# (lattice_scorer.evalset.partition), the selection, and the partial-input cut
+# rule are frozen from M002 on: changing any value here changes the eval set.
+
+# Committed manifest and aggregate metadata (no dataset text).
+manifest: evalsets/m002/manifest.tsv
+meta: evalsets/m002/meta.json
+
+# Regenerated eval-set text; git-ignored (lattice_scorer/data/).
+text: data/evalset/m002/eval.jsonl
+
+# Covered eval-partition rows kept from each subset.
+rows_per_subset: 2500
+
+# Fraction of each subset's selected rows chosen (seeded) for partial input.
+# A chosen row whose best gold path has no inner node boundary stays full.
+partial_fraction: 0.5
+
+# Selection over each subset's eval-partition rows, in stream order. method is
+# "buffered_shuffle" (a reservoir of buffer_size eval-partition rows, so the
+# selection is not just the head of the ordered file) or "stride" (every
+# stride-th eval-partition row from offset seed % stride). The seed also
+# drives the partial-input choice and the cut position.
+selection:
+  method: buffered_shuffle
+  seed: 20261213
+  buffer_size: 5000
+  stride: 50
+
+# Subset files of Miwa-Keita/zenz-v2.5-dataset, in manifest order.
+subsets:
+  - train_wikipedia.jsonl
+  - train_llm-jp-corpus-v3.jsonl
+
+# M001 filter and lattice settings (copied from configs/coverage.yaml).
+normalization_table: configs/normalization.yaml
+
+reading_length:
+  min: 2
+  max: 60
+
+lattice:
+  max_word_len: 16
+  topk_per_span: 32
+  unk_max_len: 8
+  unk_pos_id: 1851
+  unk_char_cost: 32767
+  identity_cost: 32767
+  unk_span_cost: 16383

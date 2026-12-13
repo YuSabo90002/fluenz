@@ -29,7 +29,7 @@ Depends on: []
 Surfaces: `nix develop -c uv sync --extra cpu` 環境構築, Mozc 辞書ダウンロードスクリプト, 被覆率レポート CLI と出力レポート
 Status: shipped
 Archive: .project/archive/001-dict-lattice-coverage
-Integrated: null
+Integrated: d35ae54170080b4f21506b24db5382e46cb0bea0
 
 Scope: in
 - リポジトリ直下 `lattice_scorer/` の uv 管理パッケージ骨格（pyproject.toml、configs/ の yaml、src/lattice_scorer の dict・lattice・data サブパッケージ、tests/）。cpu・rocm の uv extra を conflicting として宣言し、torch は explicit インデックスからのみ解決（CPU を既定）。DOCS-AUDIT 1・2・3・4・9 の該当分。
@@ -72,8 +72,8 @@ Open questions
 Goal: ニューラルなしモード（Mozc コストのみ）でラティス CRF・Viterbi・N-best・周辺確率・評価を通し、固定評価セットで Mozc 相当のベースライン結果を eval.py から出す（仕様書 §12 M2）。
 Depends on: [M001]
 Surfaces: eval.py CLI とベースライン評価レポート
-Status: pending
-Archive: null
+Status: shipped
+Archive: .project/archive/002-neural-free-baseline
 Integrated: null
 
 Scope: in
