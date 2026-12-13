@@ -1,15 +1,15 @@
 ---
 pipeline: gsd-path/v2
 project: fluenz
-milestone: neural-free-baseline
-phase: shipped
+milestone: small-scale-training
+phase: plan
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
-branch: gsd-path/M002
+branch: gsd-path/M003
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
-archive: .project/archive/002-neural-free-baseline
+archive: null
 integration_default: direct
 integration: direct
 integration_source: default
@@ -62,3 +62,9 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-14 — ship — build done; final review pending
 - 2026-12-14 — ship — final gate passed; shipping approval pending
 - 2026-12-14 — shipped — archive preflight passed; shipment recorded
+- 2026-12-14 — inspect — next milestone M003 small-scale-training bound at base 7443f4ca47ddc250670c9a23cf791ec8c568e6a2; M002 integrated 7443f4ca47ddc250670c9a23cf791ec8c568e6a2 (archive .project/archive/002-neural-free-baseline, ship 6d8fbb24d25b9bd0861ee56be3efe1e376a8dfb2, branch gsd-path/M002)
+- 2026-12-14 — inspect — inspection artifacts passed
+- 2026-12-14 — define — define started (milestone + brownfield)
+- 2026-12-14 — define — milestone intent approved
+- 2026-12-14 — plan — planning started
+- 2026-12-14 — plan — plan approved
