@@ -3,9 +3,9 @@ id: T005
 title: Add eval.py full-metrics mode with calibration, θ detach, left-context and boundary-drop breakdowns, and latency in separate outputs
 wave: 2
 deps: [T001, T004, T006]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T005
+base: 2b429b6ecbfef55d8cced245de1989e9fb158a41
 worktree: null
 task_branch: null
 files:
@@ -155,3 +155,27 @@ Heavy: yes
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T005: added `evaluation/full.py` (`--mode full`, `main_full`, config `eval-full.yaml`/`eval-full-smoke.yaml`; full.json/full.md with main+ECE, 10-bin calibration, θ detach, left-context incl. forced-empty pass on has-context rows, single/multi-gold boundary + shifted_boundary, onnxruntime latency per model). Reuses compare's spawn worker setup, `pack_record`, `infer`, `scores_from_arrays`; predictions/confidences computed before any gold object (N2); neural-free ranking at 1.0, confidence at β=α=0.0009 (E7). `MODES` gains `full`; M002/M003 constants and code paths unchanged. Tests `tests/test_eval_full.py` (E5/E6/E7/E9, workers 1 vs 2 identical at equal batch_size, exit-2 errors, env-gated real check). Verify (dispatch_driver verify): pass, exit 0; smoke full eval 1149.79 s; env-gated `test_real_full_json` ran and passed (22 passed).
+- 2026-12-14 — orchestrator Verify (sidecar gsd-path-verify/task-t005-verify): pass, exit 0; output tail:
+  ```
+  W1214 10:04:51.010000 256658 .venv/lib/python3.12/site-packages/torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::nms
+  W1214 10:04:51.010000 256658 .venv/lib/python3.12/site-packages/torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::roi_align
+  W1214 10:04:51.010000 256658 .venv/lib/python3.12/site-packages/torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::roi_pool
+  W1214 10:04:51.010000 256658 .venv/lib/python3.12/site-packages/torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::deform_conv2d
+  /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t005-verify/lattice_scorer/.venv/lib/python3.12/site-packages/torch/onnx/_internal/exporter/_onnx_program.py:486: UserWarning: # The axis name: T will not be used, since it shares the same shape constraints with another axis: T.
+    rename_mapping = _dynamic_shapes.create_rename_mapping(
+  /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t005-verify/lattice_scorer/.venv/lib/python3.12/site-packages/torch/onnx/_internal/exporter/_onnx_program.py:486: UserWarning: # The axis name: N will not be used, since it shares the same shape constraints with another axis: N.
+    rename_mapping = _dynamic_shapes.create_rename_mapping(
+  scoring 5000 records x 4 modes with 16 worker(s) ...
+  scored: 500/5000 records
+  scored: 1000/5000 records
+  scored: 1500/5000 records
+  scored: 2000/5000 records
+  scored: 2500/5000 records
+  scored: 3000/5000 records
+  scored: 3500/5000 records
+  scored: 4000/5000 records
+  scored: 4500/5000 records
+  scored: 5000/5000 records
+  wrote full.json and full.md to data/eval-full-smoke in 1152.09 s
+  ```

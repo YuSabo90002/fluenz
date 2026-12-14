@@ -4,12 +4,14 @@ Usage (from the ``lattice_scorer`` directory)::
 
     uv run python eval.py [--config configs/eval.yaml] [--mode neural-free] --out-dir DIR [--mozc-dir data/mozc]
     uv run python eval.py --mode compare [--config configs/eval-compare.yaml] --out-dir DIR [--mozc-dir data/mozc]
+    uv run python eval.py --mode full [--config configs/eval-full.yaml] --out-dir DIR [--mozc-dir data/mozc]
     uv run python -m lattice_scorer.evaluation ...   (same arguments)
 
 ``--mode compare`` (M003) is ``lattice_scorer.evaluation.compare``: the
 neural-free, causal, and bidirectional rows in one table (``compare.json``,
-``compare.md``); everything below describes the neural-free mode, whose
-outputs are unchanged from M002.
+``compare.md``); ``--mode full`` (M004) is ``lattice_scorer.evaluation.full``:
+every spec §9 metric in ``full.json``/``full.md``; everything below
+describes the neural-free mode, whose outputs are unchanged from M002.
 
 Reads the regenerated eval-set text named by ``configs/evalset.yaml`` (via
 ``evalset_config`` in ``configs/eval.yaml``), checks it against the committed
@@ -81,9 +83,10 @@ from lattice_scorer.segmenter import load_segmenter
 
 DEFAULT_CONFIG = PROJECT_DIR / "configs" / "eval.yaml"
 DEFAULT_COMPARE_CONFIG = PROJECT_DIR / "configs" / "eval-compare.yaml"
+DEFAULT_FULL_CONFIG = PROJECT_DIR / "configs" / "eval-full.yaml"
 DEFAULT_MOZC_DIR = PROJECT_DIR / "data" / "mozc"
 SEGMENTER_FILE = "segmenter.def"
-MODES: tuple[str, ...] = ("neural-free", "compare")
+MODES: tuple[str, ...] = ("neural-free", "compare", "full")
 ALL = "all"
 INPUT_KINDS: tuple[str, str] = (FULL, PARTIAL)
 
@@ -580,10 +583,13 @@ def main(argv: list[str] | None = None) -> int:
         description="Evaluate the fixed eval set: top-1/top-N, CER, 区切り F1, coverage per subset and input kind.",
     )
     parser.add_argument(
-        "--config", type=Path, default=None, help="default: configs/eval.yaml (configs/eval-compare.yaml with --mode compare)"
+        "--config",
+        type=Path,
+        default=None,
+        help="default: configs/eval.yaml (configs/eval-compare.yaml with --mode compare, configs/eval-full.yaml with --mode full)",
     )
     parser.add_argument("--mode", default="neural-free", help=f"scoring mode: {' or '.join(MODES)}")
-    parser.add_argument("--out-dir", type=Path, required=True, help="directory for eval.json/eval.md (compare.json/compare.md)")
+    parser.add_argument("--out-dir", type=Path, required=True, help="directory for eval.json/eval.md (compare.json/compare.md, full.json/full.md)")
     parser.add_argument("--mozc-dir", type=Path, default=DEFAULT_MOZC_DIR, help="default: data/mozc")
     args = parser.parse_args(argv)
 
@@ -593,6 +599,10 @@ def main(argv: list[str] | None = None) -> int:
         from lattice_scorer.evaluation import compare
 
         return compare.main_compare(args.config or DEFAULT_COMPARE_CONFIG, args.out_dir, args.mozc_dir)
+    if args.mode == "full":
+        from lattice_scorer.evaluation import full
+
+        return full.main_full(args.config or DEFAULT_FULL_CONFIG, args.out_dir, args.mozc_dir)
     if args.config is None:
         args.config = DEFAULT_CONFIG
     cfg = load_config_or_error(args.config)
