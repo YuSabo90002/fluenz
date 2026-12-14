@@ -189,8 +189,8 @@ Open questions
 Goal: cand_encoder.onnx と scorer.onnx を仕様書 §10.2 の入出力・動的軸 L, N でエクスポートし、付属ファイルと testvectors を揃え、onnxruntime の出力が PyTorch と許容誤差 1e-4 で一致することを示す（仕様書 §12 M5）。
 Depends on: [M004]
 Surfaces: export.py CLI, 出力される ONNX と付属ファイル, testvectors JSON
-Status: active
-Archive: null
+Status: shipped
+Archive: .project/archive/005-onnx-export
 Integrated: null
 
 Scope: in
