@@ -112,7 +112,7 @@ Depends on: [M002]
 Surfaces: train.py CLI と学習ログ, eval.py によるベースライン対ニューラル比較レポート
 Status: shipped
 Archive: .project/archive/003-small-scale-training
-Integrated: null
+Integrated: bbb6ed88a15065b1f130b0769e855a9d2c690e75
 
 Scope: in
 - 文字単位の読みエンコーダ（causal／bidirectional 切替）、事前計算可能な独立モジュールとしての候補エンコーダ、区間ノードスコア MLP、学習可能 α による辺スコア（仕様書 §7）。
@@ -152,7 +152,7 @@ Open questions
 Goal: 学習データを全体規模へ増やして本学習を行い、eval.py で仕様書 §9 の全指標をニューラルなし・causal・bidirectional についてサブセット別・途中／完全入力別に出し、評価セットを sweet-ime 用 JSONL で書き出す（仕様書 §12 M4）。
 Depends on: [M003]
 Surfaces: train.py 本学習, eval.py 全指標レポート, sweet-ime 用評価セット JSONL
-Status: pending
+Status: active
 Archive: null
 Integrated: null
 
