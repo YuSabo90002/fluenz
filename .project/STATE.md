@@ -5,7 +5,7 @@ milestone: onnx-export
 phase: build
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: active
+status: blocked
 branch: gsd-path/M005
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -97,3 +97,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-14 — build — build started
 - 2026-12-14 — build — wave 1/3 done, 1 review cycle(s): pass
 - 2026-12-14 — build — wave 2/3 done, 1 review cycle(s): pass
+- 2026-12-14 — build — user ruling on testvector size (42.7 MB as indented JSON): "gzip 圧縮する (推奨)" — SC4 testvectors/*.json must change to gzip; build intent corrections needed before T004
