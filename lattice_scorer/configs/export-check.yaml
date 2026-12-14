@@ -1,0 +1,54 @@
+# ONNX parity and latency check (`uv run python -m lattice_scorer.export.check`;
+# INTENT SC3, SC5, E2, E10, N3). Relative paths resolve against lattice_scorer/.
+#
+# Parity cases are seeded synthetic lattices built from the checkpoint
+# vocabulary: a case has `context` left-context characters, a reading of
+# `reading` characters and `spans` span nodes (one 1-character node per
+# reading position first, the rest random spans of up to `max_span`
+# characters), plus BOS and EOS, so N = spans + 2 and
+# L = min(context, 32) + 1 + reading. A `single: true` case has exactly one
+# span node and no BOS/EOS (N = 1; a Lattice needs BOS and EOS, so its
+# reference is the PyTorch graph module). Every scorer feed carries raw
+# integer Mozc costs; `unk_fraction` of the span nodes are is_unk nodes with
+# an unknown-node cost. No case may equal the export example
+# (scorer L 24 / N 40, cand_encoder N 40 / S 4).
+
+seed: 20261214
+
+synthetic:
+  max_span: 16
+  max_surface: 16
+  cost_min: 0
+  cost_max: 32767
+  unk_fraction: 0.1
+  unk_costs: [32767, 16383]
+
+# scorer.onnx (with the PyTorch cand_vec) and the chain
+# cand_encoder.onnx -> scorer.onnx, both against PyTorch.
+cases:
+  - {name: n1-one-node, context: 3, reading: 2, spans: 1, single: true}   # N = 1, L = 6
+  - {name: n2-bos-eos, context: 5, reading: 0, spans: 0}                  # N = 2, L = 6
+  - {name: l97-max-tokens, context: 32, reading: 64, spans: 300}          # L = 97, N = 302
+  - {name: n1200-dense, context: 20, reading: 64, spans: 1200}            # L = 85, N = 1202
+  - {name: no-context, context: 0, reading: 12, spans: 30}                # L = 13, N = 32
+  - {name: small, context: 4, reading: 3, spans: 5}                       # L = 8, N = 7
+
+# cand_encoder.onnx against the first cand_hidden columns of
+# LatticeScorer.candidate_vectors; `surface` is S (one node has a surface of
+# exactly that length, the others 1..S; BOS/EOS surfaces are empty).
+cand_encoder_cases:
+  - {name: n1-s1, context: 0, reading: 1, spans: 1, single: true, surface: 1}   # N = 1, S = 1
+  - {name: n7-s3, context: 0, reading: 4, spans: 5, surface: 3}                 # N = 7, S = 3
+  - {name: n32-s16, context: 0, reading: 20, spans: 30, surface: 16}            # N = 32, S = 16
+  - {name: n1002-s8, context: 0, reading: 64, spans: 1000, surface: 8}          # N = 1002, S = 8
+
+# Single-thread onnxruntime latency of each graph on Mozc lattices of these
+# hand-written hiragana readings (not from the dataset), built with the
+# configs/evalset.yaml lattice settings and an empty left context.
+latency:
+  warmup: 20
+  repeats: 200
+  readings:
+    10: きょうはいいてんきだ
+    20: あしたはやまにのぼってしゃしんをとりたい
+    40: らいしゅうのにちようびにともだちとうみへいってさかなをつってからかえるよていです

@@ -1,15 +1,15 @@
 ---
 pipeline: gsd-path/v2
 project: fluenz
-milestone: full-training-eval
+milestone: onnx-export
 phase: shipped
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
-branch: gsd-path/M004
+branch: gsd-path/M005
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
-archive: .project/archive/004-full-training-eval
+archive: .project/archive/005-onnx-export
 integration_default: direct
 integration: direct
 integration_source: default
@@ -88,3 +88,25 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-14 — ship — build done; final review pending
 - 2026-12-14 — ship — final gate passed; shipping approval pending
 - 2026-12-14 — shipped — archive preflight passed; shipment recorded
+- 2026-12-14 — inspect — next milestone M005 onnx-export bound at base 3297a02102bb267f099be0d53cf4fa846b169c48; M004 integrated 3297a02102bb267f099be0d53cf4fa846b169c48; previous archive .project/archive/004-full-training-eval ship 68c907f8d60c0e5b520d7514278a77f4d7d0fd03 branch gsd-path/M004
+- 2026-12-14 — inspect — inspection artifacts passed
+- 2026-12-14 — define — define started (milestone + brownfield)
+- 2026-12-14 — define — milestone intent approved
+- 2026-12-14 — plan — planning started
+- 2026-12-14 — plan — plan approved
+- 2026-12-14 — build — build started
+- 2026-12-14 — build — wave 1/3 done, 1 review cycle(s): pass
+- 2026-12-14 — build — wave 2/3 done, 1 review cycle(s): pass
+- 2026-12-14 — build — user ruling on testvector size (42.7 MB as indented JSON): "gzip 圧縮する (推奨)" — SC4 testvectors/*.json must change to gzip; build intent corrections needed before T004
+- 2026-12-14 — define — build intent corrections requested
+- 2026-12-14 — define — build recovery: {"base": "658044ec7211cef33b95b63fc29daf399e1b2a73", "branch": "gsd-path/M005", "kind": "define", "source": "build"}
+- 2026-12-14 — define — milestone intent approved
+- 2026-12-14 — plan — planning started
+- 2026-12-14 — plan — plan approved
+- 2026-12-14 — build — build started
+- 2026-12-14 — build — wave 1/3 done, 1 review cycle(s): pass
+- 2026-12-14 — build — wave 2/3 done, 1 review cycle(s): pass
+- 2026-12-15 — build — wave 3/3 done, 1 review cycle(s): pass
+- 2026-12-15 — ship — build done; final review pending
+- 2026-12-15 — ship — final gate passed; shipping approval pending
+- 2026-12-15 — shipped — archive preflight passed; shipment recorded

@@ -1,0 +1,100 @@
+# Hand-written testvector sentences (spec §10.3, INTENT SC4, N1).
+#
+# `uv run python -m lattice_scorer.testvectors generate` turns each entry into
+# testvectors/NN.json.gz (NN = the two-digit id; compact JSON, gzip-compressed,
+# INTENT C1). Every left context, input, and
+# output below was written by hand for this file; none is taken from
+# zenz-v2.5-dataset or the fixed eval set (INTENT N1; `testvectors check`
+# compares every (reading, output) content hash with evalsets/m002/manifest.tsv).
+#
+# Keys: id (1-20), left_context (raw text, may be empty; the tool cuts it to
+# the model's last 32 characters), input (typed kana, normalized into the
+# reading), output (the expected conversion, written by hand; it is recorded,
+# not used for scoring). Readings stay within 2..24 characters because the
+# exact first-bunsetsu table grows quickly on long boundary-free readings.
+sentences:
+  # One-word inputs (likely a single bunsetsu), no left context.
+  - id: 1
+    left_context: ""
+    input: きょう
+    output: 今日
+  - id: 2
+    left_context: ""
+    input: でんしゃ
+    output: 電車
+  - id: 3
+    left_context: ""
+    input: としょかん
+    output: 図書館
+  - id: 4
+    left_context: ""
+    input: あめ
+    output: 雨
+  # Everyday sentences without a left context.
+  - id: 5
+    left_context: ""
+    input: あしたはやすみです
+    output: 明日は休みです
+  - id: 6
+    left_context: ""
+    input: ねこがにわでねている
+    output: 猫が庭で寝ている
+  - id: 7
+    left_context: ""
+    input: えきまであるいてじゅっぷんです
+    output: 駅まで歩いて十分です
+  # Everyday sentences with a left context.
+  - id: 8
+    left_context: 昨日の夜は
+    input: おそくまでほんをよんだ
+    output: 遅くまで本を読んだ
+  - id: 9
+    left_context: 週末の予定ですが、
+    input: やまにのぼるつもりです
+    output: 山に登るつもりです
+  - id: 10
+    left_context: 会議の資料は
+    input: つくえのうえにおいてあります
+    output: 机の上に置いてあります
+  - id: 11
+    left_context: お腹が空いたので
+    input: ちかくのみせでらーめんをたべた
+    output: 近くの店でラーメンを食べた
+  # Left context longer than 32 characters: only its last 32 reach the model.
+  - id: 12
+    left_context: 先月から始めたジョギングの習慣がようやく身についてきて、朝起きるのが少し楽になった。それで
+    input: こんどはまらそんにでたい
+    output: 今度はマラソンに出たい
+  # A digit and Latin letters in the reading (identity nodes).
+  - id: 13
+    left_context: ""
+    input: 3じにえきでまちあわせ
+    output: 3時に駅で待ち合わせ
+  - id: 14
+    left_context: 古くなったので
+    input: PCをかいかえた
+    output: PCを買い替えた
+  - id: 15
+    left_context: 天気予報によると
+    input: ごごからゆきがふるらしい
+    output: 午後から雪が降るらしい
+  - id: 16
+    left_context: 子供の頃から
+    input: しょうらいはせんせいになりたい
+    output: 将来は先生になりたい
+  - id: 17
+    left_context: 引っ越しの準備で
+    input: だんぼーるをたくさんあつめた
+    output: 段ボールをたくさん集めた
+  - id: 18
+    left_context: ""
+    input: きのうかったくつはすこしおおきかった
+    output: 昨日買った靴は少し大きかった
+  - id: 19
+    left_context: 友達から
+    input: てがみがとどいたのでへんじをかいた
+    output: 手紙が届いたので返事を書いた
+  - id: 20
+    left_context: ""
+    input: らいしゅうのきんようびにともだちとえいがをみる
+    output: 来週の金曜日に友達と映画を見る
