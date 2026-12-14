@@ -3,9 +3,9 @@ id: T006
 title: Export a timing ONNX of the reading encoder and node MLP and measure onnxruntime single-thread latency on real eval lattices at reading length 10/20/40
 wave: 2
 deps: [T003]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T006
+base: 8fd54de5b64fa6700779d370c6cd71b465b409a1
 worktree: null
 task_branch: null
 files:
@@ -108,3 +108,27 @@ Heavy: no
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T006: added default dependency group `onnx = ["onnx", "onnxscript"]` (`[tool.uv] default-groups = ["dev", "onnx"]`), relocked (onnx 1.23.2, onnxscript 0.7.2, onnx-ir 1.2.0, ml-dtypes 0.7.0 from PyPI; no other version changes; rocm extra still gfx1201-only). New `evaluation/latency.py`: `LATENCY_LENGTHS`, `LatencyCase`, `LatencyError`, `pick_cases` (nearest length, ties to lowest index, rejects gold-packed items), `measure_latency` (CPU fp32 eval copy wrapped as reading encoder + `score_nodes` with precomputed `candidate_vectors`; dynamo export with dynamic T/N, `reading_last` input only for h_last; ORT 1 intra/1 inter thread, sequential; per-case parity ≤ 1e-4 else `LatencyError` naming the case; warm-up then `repeats` perf_counter runs, nearest-rank p50/p95; ONNX written only under `work_dir`). Tests `tests/test_latency.py` (E8 for causal/bidirectional/causal+h_last, tie rules, injected parity failure, lock check). Coder Verify via dispatch_driver: pass (51 passed, 1 skipped — ROCm-only env check).
+- 2026-12-14 — orchestrator Verify (sidecar gsd-path-verify/task-t006-verify): pass, exit 0; output tail:
+  ```
+   + onnxruntime==1.32.0
+   + onnxscript==0.7.2
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  Resolved 54 packages in 1ms
+  ```
