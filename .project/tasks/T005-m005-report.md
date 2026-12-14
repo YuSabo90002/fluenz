@@ -3,9 +3,9 @@ id: T005
 title: Write the M005 report as the program final report with summary, parity table, attachment description, sweet-ime integration steps, latency, and next decision points, checked by a report test
 wave: 3
 deps: [T001, T002, T003, T004]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T005
+base: 0c2942bfac4d11d711dda0fc5b0988a0b04e8675
 worktree: null
 task_branch: null
 files:
@@ -131,3 +131,27 @@ Heavy: no
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-15 — build_T005 (coder, serial round on gsd-path/M005, base 0c2942b): wrote `lattice_scorer/reports/M005-onnx-export.md` (Japanese; sections 結果の要約, エクスポート, 付属ファイル, 一致検証, レイテンシ, テストベクタ, sweet-ime 側の組み込み手順, 次の判断点) and `lattice_scorer/tests/test_m005_report.py` (13 offline tests). All numbers copied from committed `reports/m005/check.json`/`check.md`, `testvectors/*.json.gz`, the T001/T004 Logs, `reports/m004/trainset-2m-meta.json`, and the M004 report; nothing re-measured. Parity table, 25 metadata lines, the References legend and the Result line copied verbatim; per-graph maxima stated (cand_encoder 1.907e-06, scorer/chain 1.717e-05, testvector 1.526e-05; 36 rows pass); N = 1 rows labeled `graph-eager` (exported PyTorch graph module, not build_batch). Latency table copied verbatim (1 thread; lattice building/DP outside timing); M004 timing-ONNX 9.438 ms cited only as M004's from `reports/m004/full.md`. Testvectors: 20 files, 2,052,181 B, gzip compact JSON (C1, only the extension differs from spec §10.3); 17/20 top-1 path surfaces equal the hand-written output (10, 15, 17 differ), stated as not an accuracy metric. Integration steps 1–10 (L ≤ 97, last 32 context chars, SEP, reading ≤ 64, raw `node_cost`, BOS/EOS scored 0, `-alpha * conn_cost[prev.rid][next.lid]` by caller in float64, DP per `crf/reference.py` + segmenter rule, validation at 1e-4 / 1e-9). Decision points 1–11 (§10.4 two items, distribution/license with no recommendation for lack of evidence, cand_vec precompute, carried M004 θ, direction/h_last, full-scale GPU, `latin_read_as_kana`, boundary split, left context, direct comparison). N4: contains 「直接比較していない」 and 「sweet-ime 側での一致は未確認」; no 「Mozc と同等」/「zenz より上」. Test checks section order/non-empty, command lines, tables vs check.md, metadata/legend/result lines, per-graph maxima, axes+dtypes per I/O row from `dim_params`/`EXPECTED_DTYPES`, D = 384, ATTACHMENT_KEYS bullets in order, TESTVECTOR_KEYS and `.json.gz`, file count/size, top-1 match claim, numbered steps/decision points with required terms, N4 wording, and existence of every cited `reports/m005/`/`testvectors/` path. Verify (`dispatch_driver.py verify --task-id T005`): status pass, exit 0 — 38 passed (test_m005_report 13, test_m005_artifacts 13, test_m004_report 12). Not evidence; landing reruns. No M001–M004 report/test or code edited.
+- 2026-12-14 — orchestrator Verify (sidecar gsd-path-verify/task-t005-verify): pass, exit 0; output tail:
+  ```
+   + onnx-ir==1.2.0
+   + onnxruntime==1.32.0
+   + onnxscript==0.7.2
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  ```
