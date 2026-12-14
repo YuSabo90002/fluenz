@@ -35,6 +35,9 @@ rocm = [
 
 [dependency-groups]
 dev = ["pytest"]
+# Timing ONNX export (M004 T006): torch.onnx.export(dynamo=True) needs onnx and
+# onnxscript; a default group so `uv sync --extra cpu` (and rocm) installs it.
+onnx = ["onnx", "onnxscript"]
 
 [build-system]
 requires = ["hatchling"]
@@ -65,6 +68,7 @@ url = "https://download.pytorch.org/whl/rocm7.14"
 explicit = true
 
 [tool.uv]
+default-groups = ["dev", "onnx"]
 override-dependencies = ["rocm[libraries]==7.14.*"]
 conflicts = [
     [{ extra = "cpu" }, { extra = "rocm" }],

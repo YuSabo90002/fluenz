@@ -1,0 +1,4481 @@
+{
+  "metadata": {
+    "mode": "full",
+    "mozc_commit": "40437a0731f6b358a5478b74f346e8c121c37342",
+    "dataset_revision": "7d9c9ea36347b638a627c1d264da48ebc7eb38aa",
+    "beta": 0.0009,
+    "alpha": 0.0009,
+    "confidence_scale": 0.0009,
+    "ranking_scale": 1.0,
+    "top_n": 10,
+    "evalset_manifest_sha256": "6105b4513bb35f8ed5ebd460685437fd4e79bf57f126136686824b7124a1af48",
+    "reliability_bins": 10,
+    "thetas": [
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      0.95,
+      0.99
+    ],
+    "models": {
+      "causal": {
+        "checkpoint": "data/runs/m004-2m-causal/checkpoint.pt",
+        "step": 62500,
+        "alpha": 0.0012388319009914994,
+        "ctx_max_len": 32,
+        "direction": "causal",
+        "h_last": false,
+        "num_parameters": 15233154
+      },
+      "bidirectional": {
+        "checkpoint": "data/runs/m004-2m-bidirectional/checkpoint.pt",
+        "step": 62500,
+        "alpha": 0.0012168431421741843,
+        "ctx_max_len": 32,
+        "direction": "bidirectional",
+        "h_last": false,
+        "num_parameters": 15233154
+      },
+      "causal-400k": {
+        "checkpoint": "data/runs/m004-400k-causal/checkpoint.pt",
+        "step": 62500,
+        "alpha": 0.0012314990162849426,
+        "ctx_max_len": 32,
+        "direction": "causal",
+        "h_last": false,
+        "num_parameters": 14639106
+      },
+      "causal-hlast-400k": {
+        "checkpoint": "data/runs/m004-400k-causal-hlast/checkpoint.pt",
+        "step": 62500,
+        "alpha": 0.0012188211549073458,
+        "ctx_max_len": 32,
+        "direction": "causal",
+        "h_last": true,
+        "num_parameters": 14786562
+      }
+    },
+    "device": "cuda:0",
+    "onnxruntime_version": "1.32.0",
+    "latency_threads": 1,
+    "runtime_seconds": 693.03
+  },
+  "rows": [
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "count": 1272,
+      "values": {
+        "top1": 0.5267295597484277,
+        "topN": 0.7680817610062893,
+        "cer": 0.09285643120454319,
+        "boundary_precision": 0.977338014682413,
+        "boundary_recall": 0.966387880700647,
+        "boundary_f1": 0.9718321034674284,
+        "coverage": 0.5611672278338945,
+        "ece": 0.17017172681597342
+      }
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "count": 1228,
+      "values": {
+        "top1": 0.7239413680781759,
+        "topN": 0.8843648208469055,
+        "cer": 0.08513808861514008,
+        "boundary_precision": 0.9789473684210527,
+        "boundary_recall": 0.9649373881932022,
+        "boundary_f1": 0.9718918918918918,
+        "coverage": 0.5611672278338945,
+        "ece": 0.15362708316632667
+      }
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "count": 1289,
+      "values": {
+        "top1": 0.582622187742436,
+        "topN": 0.8013964313421257,
+        "cer": 0.07037223340040241,
+        "boundary_precision": 0.9873312218703117,
+        "boundary_recall": 0.9775540518237333,
+        "boundary_f1": 0.9824183114944435,
+        "coverage": 0.6927126627874758,
+        "ece": 0.17412679395797107
+      }
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "count": 1211,
+      "values": {
+        "top1": 0.7415359207266722,
+        "topN": 0.9248554913294798,
+        "cer": 0.0722467845659164,
+        "boundary_precision": 0.9855896852483883,
+        "boundary_recall": 0.975234521575985,
+        "boundary_f1": 0.980384760467748,
+        "coverage": 0.6927126627874758,
+        "ece": 0.15126467208846422
+      }
+    },
+    {
+      "mode": "neural-free",
+      "subset": "all",
+      "input": "all",
+      "count": 5000,
+      "values": {
+        "top1": 0.6416,
+        "topN": 0.8432,
+        "cer": 0.0806876542386447,
+        "boundary_precision": 0.9822166846010081,
+        "boundary_recall": 0.9712701612903226,
+        "boundary_f1": 0.9767127530763382,
+        "coverage": 0.6200396825396826,
+        "ece": 0.1605590681508592
+      }
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "count": 1272,
+      "values": {
+        "top1": 0.5943396226415094,
+        "topN": 0.8459119496855346,
+        "cer": 0.07063863704294111,
+        "boundary_precision": 0.9791001914486279,
+        "boundary_recall": 0.9684393246015465,
+        "boundary_f1": 0.9737405791352638,
+        "coverage": 0.5611672278338945,
+        "ece": 0.013777523614592686
+      }
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "count": 1228,
+      "values": {
+        "top1": 0.758957654723127,
+        "topN": 0.9226384364820847,
+        "cer": 0.07421021259686073,
+        "boundary_precision": 0.9743311641359363,
+        "boundary_recall": 0.964221824686941,
+        "boundary_f1": 0.9692501348678295,
+        "coverage": 0.5611672278338945,
+        "ece": 0.020192615616173554
+      }
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "count": 1289,
+      "values": {
+        "top1": 0.6508921644685803,
+        "topN": 0.8944918541505043,
+        "cer": 0.05875251509054326,
+        "boundary_precision": 0.9725328947368421,
+        "boundary_recall": 0.9759036144578314,
+        "boundary_f1": 0.9742153389900321,
+        "coverage": 0.6927126627874758,
+        "ece": 0.014281162643813499
+      }
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "count": 1211,
+      "values": {
+        "top1": 0.7679603633360859,
+        "topN": 0.9611890999174236,
+        "cer": 0.06260048231511255,
+        "boundary_precision": 0.9658246656760773,
+        "boundary_recall": 0.975609756097561,
+        "boundary_f1": 0.9706925518013814,
+        "coverage": 0.6927126627874758,
+        "ece": 0.018884673109863838
+      }
+    },
+    {
+      "mode": "causal",
+      "subset": "all",
+      "input": "all",
+      "count": 5000,
+      "values": {
+        "top1": 0.6914,
+        "topN": 0.9052,
+        "cer": 0.06596411658774094,
+        "boundary_precision": 0.9741098506121532,
+        "boundary_recall": 0.9713821684587813,
+        "boundary_f1": 0.9727440973585328,
+        "coverage": 0.6200396825396826,
+        "ece": 0.00904622407641391
+      }
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "count": 1272,
+      "values": {
+        "top1": 0.5974842767295597,
+        "topN": 0.8435534591194969,
+        "cer": 0.07004084885922088,
+        "boundary_precision": 0.974627339042182,
+        "boundary_recall": 0.9698595549944768,
+        "boundary_f1": 0.9722376018350075,
+        "coverage": 0.5611672278338945,
+        "ece": 0.014577523681819884
+      }
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "count": 1228,
+      "values": {
+        "top1": 0.7703583061889251,
+        "topN": 0.9242671009771987,
+        "cer": 0.06983906218954898,
+        "boundary_precision": 0.9705353934602946,
+        "boundary_recall": 0.9663685152057245,
+        "boundary_f1": 0.9684474722122625,
+        "coverage": 0.5611672278338945,
+        "ece": 0.027110002054012657
+      }
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "count": 1289,
+      "values": {
+        "top1": 0.6462373933281613,
+        "topN": 0.891388673390225,
+        "cer": 0.06001006036217304,
+        "boundary_precision": 0.9585492227979274,
+        "boundary_recall": 0.9770589206139627,
+        "boundary_f1": 0.9677155700858193,
+        "coverage": 0.6927126627874758,
+        "ece": 0.013740084831581775
+      }
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "count": 1211,
+      "values": {
+        "top1": 0.7712634186622626,
+        "topN": 0.9661436829066887,
+        "cer": 0.06229903536977492,
+        "boundary_precision": 0.9491959064327485,
+        "boundary_recall": 0.974484052532833,
+        "boundary_f1": 0.961673764117756,
+        "coverage": 0.6927126627874758,
+        "ece": 0.028732234142517535
+      }
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "all",
+      "input": "all",
+      "count": 5000,
+      "values": {
+        "top1": 0.6946,
+        "topN": 0.9054,
+        "cer": 0.06539718535316481,
+        "boundary_precision": 0.964613077051275,
+        "boundary_recall": 0.9724462365591398,
+        "boundary_f1": 0.9685138187801545,
+        "coverage": 0.6200396825396826,
+        "ece": 0.01726798733456532
+      }
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "count": 1272,
+      "values": {
+        "top1": 0.5935534591194969,
+        "topN": 0.8427672955974843,
+        "cer": 0.07053900567898774,
+        "boundary_precision": 0.9795918367346939,
+        "boundary_recall": 0.9695439482404924,
+        "boundary_f1": 0.9745419938139425,
+        "coverage": 0.5611672278338945,
+        "ece": 0.013061864527171773
+      }
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "count": 1228,
+      "values": {
+        "top1": 0.75814332247557,
+        "topN": 0.9275244299674267,
+        "cer": 0.07182594873832704,
+        "boundary_precision": 0.9768199927562478,
+        "boundary_recall": 0.9649373881932022,
+        "boundary_f1": 0.9708423326133909,
+        "coverage": 0.5611672278338945,
+        "ece": 0.021362561958301107
+      }
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "count": 1289,
+      "values": {
+        "top1": 0.6547711404189294,
+        "topN": 0.8952676493405741,
+        "cer": 0.0585010060362173,
+        "boundary_precision": 0.9757745550428477,
+        "boundary_recall": 0.9772239643505529,
+        "boundary_f1": 0.9764987218603117,
+        "coverage": 0.6927126627874758,
+        "ece": 0.015936998387766257
+      }
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "count": 1211,
+      "values": {
+        "top1": 0.7671345995045417,
+        "topN": 0.9628406275805119,
+        "cer": 0.06310289389067524,
+        "boundary_precision": 0.966542750929368,
+        "boundary_recall": 0.975609756097561,
+        "boundary_f1": 0.9710550887021475,
+        "coverage": 0.6927126627874758,
+        "ece": 0.020226254086592108
+      }
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "all",
+      "input": "all",
+      "count": 5000,
+      "values": {
+        "top1": 0.6918,
+        "topN": 0.9062,
+        "cer": 0.06553058093777096,
+        "boundary_precision": 0.9758866842785678,
+        "boundary_recall": 0.972334229390681,
+        "boundary_f1": 0.9741072179987096,
+        "coverage": 0.6200396825396826,
+        "ece": 0.00979156818992792
+      }
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "count": 1272,
+      "values": {
+        "top1": 0.5990566037735849,
+        "topN": 0.8380503144654088,
+        "cer": 0.07014048022317426,
+        "boundary_precision": 0.9780184772220453,
+        "boundary_recall": 0.9689127347325233,
+        "boundary_f1": 0.9734443123265953,
+        "coverage": 0.5611672278338945,
+        "ece": 0.02071426546295852
+      }
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "count": 1228,
+      "values": {
+        "top1": 0.761400651465798,
+        "topN": 0.9258957654723127,
+        "cer": 0.07212398172064376,
+        "boundary_precision": 0.975353388909025,
+        "boundary_recall": 0.9627906976744186,
+        "boundary_f1": 0.9690313287720562,
+        "coverage": 0.5611672278338945,
+        "ece": 0.013041598568585725
+      }
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "count": 1289,
+      "values": {
+        "top1": 0.6446858029480217,
+        "topN": 0.8937160589604345,
+        "cer": 0.060462776659959756,
+        "boundary_precision": 0.9720532631925037,
+        "boundary_recall": 0.9759036144578314,
+        "boundary_f1": 0.9739746335035414,
+        "coverage": 0.6927126627874758,
+        "ece": 0.018351342798740122
+      }
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "count": 1211,
+      "values": {
+        "top1": 0.7663088356729976,
+        "topN": 0.9603633360858794,
+        "cer": 0.06330385852090033,
+        "boundary_precision": 0.9614957423176601,
+        "boundary_recall": 0.974484052532833,
+        "boundary_f1": 0.967946328736489,
+        "coverage": 0.6927126627874758,
+        "ece": 0.014616455844986592
+      }
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "all",
+      "input": "all",
+      "count": 5000,
+      "values": {
+        "top1": 0.6912,
+        "topN": 0.9036,
+        "cer": 0.06613086106849864,
+        "boundary_precision": 0.9730654845407104,
+        "boundary_recall": 0.9711581541218638,
+        "boundary_f1": 0.9721108837626482,
+        "coverage": 0.6200396825396826,
+        "ece": 0.010769054105170539
+      }
+    }
+  ],
+  "calibration": [
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 15,
+          "accuracy": 0.26666666666666666,
+          "confidence": 0.0669499569406946
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 60,
+          "accuracy": 0.48333333333333334,
+          "confidence": 0.1496000700266247
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 69,
+          "accuracy": 0.6086956521739131,
+          "confidence": 0.24444356420565663
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 89,
+          "accuracy": 0.6966292134831461,
+          "confidence": 0.3477600971777311
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 82,
+          "accuracy": 0.8414634146341463,
+          "confidence": 0.4521381288599321
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 90,
+          "accuracy": 0.9111111111111111,
+          "confidence": 0.5497041373904418
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 98,
+          "accuracy": 0.8673469387755102,
+          "confidence": 0.6495830726190411
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 109,
+          "accuracy": 0.9908256880733946,
+          "confidence": 0.7487218298177735
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 172,
+          "accuracy": 0.9883720930232558,
+          "confidence": 0.8575182446734211
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 488,
+          "accuracy": 0.9610655737704918,
+          "confidence": 0.9663270537436894
+        }
+      ],
+      "ece": 0.17017172681597342
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 13,
+          "accuracy": 0.46153846153846156,
+          "confidence": 0.06608451462505824
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 43,
+          "accuracy": 0.5116279069767442,
+          "confidence": 0.15853612394304847
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 64,
+          "accuracy": 0.609375,
+          "confidence": 0.24667111234969025
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 62,
+          "accuracy": 0.6451612903225806,
+          "confidence": 0.35028112939645795
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 77,
+          "accuracy": 0.7662337662337663,
+          "confidence": 0.4537466178432206
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 81,
+          "accuracy": 0.8518518518518519,
+          "confidence": 0.5477987005389878
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 73,
+          "accuracy": 0.863013698630137,
+          "confidence": 0.6493539837049261
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 136,
+          "accuracy": 0.9852941176470589,
+          "confidence": 0.7584107046759269
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 185,
+          "accuracy": 0.9945945945945946,
+          "confidence": 0.8501761203921994
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 494,
+          "accuracy": 0.9757085020242915,
+          "confidence": 0.9656395655922771
+        }
+      ],
+      "ece": 0.15362708316632667
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 15,
+          "accuracy": 0.13333333333333333,
+          "confidence": 0.05920735206738043
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 43,
+          "accuracy": 0.4883720930232558,
+          "confidence": 0.15562884077241676
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 67,
+          "accuracy": 0.6268656716417911,
+          "confidence": 0.25364318457800145
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 91,
+          "accuracy": 0.7142857142857143,
+          "confidence": 0.3534316260566086
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 95,
+          "accuracy": 0.8105263157894737,
+          "confidence": 0.4532817320755128
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 114,
+          "accuracy": 0.8596491228070176,
+          "confidence": 0.5521542652511022
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 103,
+          "accuracy": 0.9611650485436893,
+          "confidence": 0.6592926771798542
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 128,
+          "accuracy": 0.984375,
+          "confidence": 0.7505650025088416
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 146,
+          "accuracy": 0.9863013698630136,
+          "confidence": 0.8541718793013303
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 487,
+          "accuracy": 0.971252566735113,
+          "confidence": 0.9751167770397887
+        }
+      ],
+      "ece": 0.17412679395797107
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 8,
+          "accuracy": 0.375,
+          "confidence": 0.07261264630316634
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 42,
+          "accuracy": 0.5238095238095238,
+          "confidence": 0.1644284954798027
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 50,
+          "accuracy": 0.58,
+          "confidence": 0.25959584491393145
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 72,
+          "accuracy": 0.7083333333333334,
+          "confidence": 0.34728256224276827
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 95,
+          "accuracy": 0.7368421052631579,
+          "confidence": 0.4506550290811628
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 94,
+          "accuracy": 0.8191489361702128,
+          "confidence": 0.5515509785697656
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 102,
+          "accuracy": 0.9313725490196079,
+          "confidence": 0.6499128630597604
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 111,
+          "accuracy": 0.9369369369369369,
+          "confidence": 0.7478373421189958
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 155,
+          "accuracy": 0.9806451612903225,
+          "confidence": 0.849724113961869
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 482,
+          "accuracy": 0.9730290456431535,
+          "confidence": 0.9757652842874385
+        }
+      ],
+      "ece": 0.15126467208846422
+    },
+    {
+      "mode": "neural-free",
+      "subset": "all",
+      "input": "all",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 51,
+          "accuracy": 0.29411764705882354,
+          "confidence": 0.06534038226808259
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 188,
+          "accuracy": 0.5,
+          "confidence": 0.15633560901337346
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 250,
+          "accuracy": 0.608,
+          "confidence": 0.2505097709319727
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 314,
+          "accuracy": 0.6942675159235668,
+          "confidence": 0.34979204179627116
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 349,
+          "accuracy": 0.7879656160458453,
+          "confidence": 0.45240059727887244
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 379,
+          "accuracy": 0.8601583113456465,
+          "confidence": 0.550491940192563
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 376,
+          "accuracy": 0.9095744680851063,
+          "confidence": 0.6522878715658144
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 484,
+          "accuracy": 0.9752066115702479,
+          "confidence": 0.7517289268231476
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 658,
+          "accuracy": 0.9878419452887538,
+          "confidence": 0.8528754595721426
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 1951,
+          "accuracy": 0.9702716555612506,
+          "confidence": 0.9706787724625485
+        }
+      ],
+      "ece": 0.1605590681508592
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 5,
+          "accuracy": 0.2,
+          "confidence": 0.1799531742642309
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 15,
+          "accuracy": 0.13333333333333333,
+          "confidence": 0.25576720336989567
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 24,
+          "accuracy": 0.3333333333333333,
+          "confidence": 0.35012146028121877
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 35,
+          "accuracy": 0.37142857142857144,
+          "confidence": 0.44864105345739647
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 45,
+          "accuracy": 0.5555555555555556,
+          "confidence": 0.5456839366278935
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 53,
+          "accuracy": 0.5660377358490566,
+          "confidence": 0.6536156695779614
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 48,
+          "accuracy": 0.7708333333333334,
+          "confidence": 0.7537434056825446
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 97,
+          "accuracy": 0.8350515463917526,
+          "confidence": 0.8603967903491598
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 950,
+          "accuracy": 0.9810526315789474,
+          "confidence": 0.9853876393792562
+        }
+      ],
+      "ece": 0.013777523614592686
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 4,
+          "accuracy": 0.0,
+          "confidence": 0.17014692418056981
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 13,
+          "accuracy": 0.3076923076923077,
+          "confidence": 0.2557476212765356
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 19,
+          "accuracy": 0.2631578947368421,
+          "confidence": 0.364266498009332
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 26,
+          "accuracy": 0.46153846153846156,
+          "confidence": 0.4523053709056383
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 39,
+          "accuracy": 0.6923076923076923,
+          "confidence": 0.5456907911642134
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 41,
+          "accuracy": 0.6341463414634146,
+          "confidence": 0.6581736477095229
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 41,
+          "accuracy": 0.7317073170731707,
+          "confidence": 0.7550995904029707
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 78,
+          "accuracy": 0.7435897435897436,
+          "confidence": 0.8516961428381401
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 967,
+          "accuracy": 0.9793174767321613,
+          "confidence": 0.9846793986445918
+        }
+      ],
+      "ece": 0.020192615616173554
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 2,
+          "accuracy": 0.0,
+          "confidence": 0.07755501049851024
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 3,
+          "accuracy": 0.0,
+          "confidence": 0.1456528919176212
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 12,
+          "accuracy": 0.4166666666666667,
+          "confidence": 0.27306809289178935
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 19,
+          "accuracy": 0.42105263157894735,
+          "confidence": 0.35195216909535193
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 27,
+          "accuracy": 0.5555555555555556,
+          "confidence": 0.45209253127673565
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 57,
+          "accuracy": 0.5263157894736842,
+          "confidence": 0.5518018695344695
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 53,
+          "accuracy": 0.7169811320754716,
+          "confidence": 0.6479415962984512
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 81,
+          "accuracy": 0.7283950617283951,
+          "confidence": 0.7497851136979126
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 106,
+          "accuracy": 0.8773584905660378,
+          "confidence": 0.8489516778669938
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 929,
+          "accuracy": 0.9870828848223897,
+          "confidence": 0.9847887639312871
+        }
+      ],
+      "ece": 0.014281162643813499
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 1,
+          "accuracy": 1.0,
+          "confidence": 0.18467193281705863
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 11,
+          "accuracy": 0.36363636363636365,
+          "confidence": 0.2573337422708918
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 22,
+          "accuracy": 0.5909090909090909,
+          "confidence": 0.3457923961255353
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 27,
+          "accuracy": 0.3333333333333333,
+          "confidence": 0.44787072593223565
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 42,
+          "accuracy": 0.5714285714285714,
+          "confidence": 0.5528062046675869
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 51,
+          "accuracy": 0.6470588235294118,
+          "confidence": 0.6522261630475528
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 71,
+          "accuracy": 0.7464788732394366,
+          "confidence": 0.7523380498464262
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 88,
+          "accuracy": 0.8522727272727273,
+          "confidence": 0.8566496864640133
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 898,
+          "accuracy": 0.9721603563474388,
+          "confidence": 0.9839117568832043
+        }
+      ],
+      "ece": 0.018884673109863838
+    },
+    {
+      "mode": "causal",
+      "subset": "all",
+      "input": "all",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 2,
+          "accuracy": 0.0,
+          "confidence": 0.07755501049851024
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 13,
+          "accuracy": 0.15384615384615385,
+          "confidence": 0.16938339820102738
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 51,
+          "accuracy": 0.29411764705882354,
+          "confidence": 0.26017089032989577
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 84,
+          "accuracy": 0.40476190476190477,
+          "confidence": 0.35260121948214307
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 115,
+          "accuracy": 0.4260869565217391,
+          "confidence": 0.4500989952973713
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 183,
+          "accuracy": 0.5792349726775956,
+          "confidence": 0.5492256019844972
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 198,
+          "accuracy": 0.6414141414141414,
+          "confidence": 0.6526827725402295
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 241,
+          "accuracy": 0.7427385892116183,
+          "confidence": 0.7522297196178882
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 369,
+          "accuracy": 0.8319783197831978,
+          "confidence": 0.8543762549267688
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 3744,
+          "accuracy": 0.9799679487179487,
+          "confidence": 0.9847021248057946
+        }
+      ],
+      "ece": 0.00904622407641391
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 2,
+          "accuracy": 0.0,
+          "confidence": 0.047390529548426374
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 4,
+          "accuracy": 0.25,
+          "confidence": 0.17166317629543598
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 15,
+          "accuracy": 0.26666666666666666,
+          "confidence": 0.24805731994840158
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 28,
+          "accuracy": 0.35714285714285715,
+          "confidence": 0.3540409273058219
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 41,
+          "accuracy": 0.4146341463414634,
+          "confidence": 0.45019305051060615
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 48,
+          "accuracy": 0.6666666666666666,
+          "confidence": 0.5607893000125116
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 46,
+          "accuracy": 0.6086956521739131,
+          "confidence": 0.6524919930950708
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 41,
+          "accuracy": 0.7317073170731707,
+          "confidence": 0.759970398302875
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 92,
+          "accuracy": 0.8478260869565217,
+          "confidence": 0.8623616260360264
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 955,
+          "accuracy": 0.9790575916230366,
+          "confidence": 0.9860919070729937
+        }
+      ],
+      "ece": 0.014577523681819884
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 3,
+          "accuracy": 0.3333333333333333,
+          "confidence": 0.15084599225291243
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 12,
+          "accuracy": 0.4166666666666667,
+          "confidence": 0.24584654616320137
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 21,
+          "accuracy": 0.3333333333333333,
+          "confidence": 0.3506346995322075
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 29,
+          "accuracy": 0.5862068965517241,
+          "confidence": 0.4514846120107912
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 42,
+          "accuracy": 0.6904761904761905,
+          "confidence": 0.5607802957860798
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 43,
+          "accuracy": 0.627906976744186,
+          "confidence": 0.639864174683676
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 36,
+          "accuracy": 0.6111111111111112,
+          "confidence": 0.7556222176241398
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 69,
+          "accuracy": 0.7246376811594203,
+          "confidence": 0.8560040526968772
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 973,
+          "accuracy": 0.9784172661870504,
+          "confidence": 0.9847846223558531
+        }
+      ],
+      "ece": 0.027110002054012657
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 3,
+          "accuracy": 0.0,
+          "confidence": 0.16350164311714224
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 10,
+          "accuracy": 0.2,
+          "confidence": 0.2602396272856048
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 17,
+          "accuracy": 0.29411764705882354,
+          "confidence": 0.35728408085218505
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 35,
+          "accuracy": 0.5428571428571428,
+          "confidence": 0.4537105544624045
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 42,
+          "accuracy": 0.5714285714285714,
+          "confidence": 0.5509758536239404
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 61,
+          "accuracy": 0.639344262295082,
+          "confidence": 0.6486489855828865
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 72,
+          "accuracy": 0.7777777777777778,
+          "confidence": 0.7554364512121743
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 104,
+          "accuracy": 0.8461538461538461,
+          "confidence": 0.855104896169401
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 945,
+          "accuracy": 0.9756613756613757,
+          "confidence": 0.9846116626399013
+        }
+      ],
+      "ece": 0.013740084831581775
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 2,
+          "accuracy": 0.0,
+          "confidence": 0.14402129856468873
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 18,
+          "accuracy": 0.3888888888888889,
+          "confidence": 0.25367296666383704
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 22,
+          "accuracy": 0.36363636363636365,
+          "confidence": 0.35345409119881616
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 22,
+          "accuracy": 0.45454545454545453,
+          "confidence": 0.4493401248369628
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 43,
+          "accuracy": 0.6744186046511628,
+          "confidence": 0.5589738688643595
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 51,
+          "accuracy": 0.7254901960784313,
+          "confidence": 0.6523662040352445
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 68,
+          "accuracy": 0.6617647058823529,
+          "confidence": 0.7458562850782371
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 85,
+          "accuracy": 0.8705882352941177,
+          "confidence": 0.8571170269735354
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 900,
+          "accuracy": 0.9666666666666667,
+          "confidence": 0.9846417241962121
+        }
+      ],
+      "ece": 0.028732234142517535
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "all",
+      "input": "all",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 2,
+          "accuracy": 0.0,
+          "confidence": 0.047390529548426374
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 12,
+          "accuracy": 0.16666666666666666,
+          "confidence": 0.15981151736844043
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 55,
+          "accuracy": 0.32727272727272727,
+          "confidence": 0.25162778229071925
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 88,
+          "accuracy": 0.3409090909090909,
+          "confidence": 0.35370788676818726
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 127,
+          "accuracy": 0.49606299212598426,
+          "confidence": 0.4513096139515366
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 175,
+          "accuracy": 0.6514285714285715,
+          "confidence": 0.5579858344970794
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 201,
+          "accuracy": 0.6517412935323383,
+          "confidence": 0.6485923170155462
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 217,
+          "accuracy": 0.7050691244239631,
+          "confidence": 0.7533218342741178
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 350,
+          "accuracy": 0.8285714285714286,
+          "confidence": 0.8576783020736198
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 3773,
+          "accuracy": 0.9750861383514444,
+          "confidence": 0.9850381080779879
+        }
+      ],
+      "ece": 0.01726798733456532
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 5,
+          "accuracy": 0.0,
+          "confidence": 0.16225486904922135
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 20,
+          "accuracy": 0.2,
+          "confidence": 0.2553186501547735
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 29,
+          "accuracy": 0.3793103448275862,
+          "confidence": 0.3571460343400843
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 40,
+          "accuracy": 0.4,
+          "confidence": 0.4478399998913504
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 39,
+          "accuracy": 0.5384615384615384,
+          "confidence": 0.5602017981950612
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 34,
+          "accuracy": 0.5,
+          "confidence": 0.6507257490165902
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 61,
+          "accuracy": 0.7213114754098361,
+          "confidence": 0.7496485243342236
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 88,
+          "accuracy": 0.8636363636363636,
+          "confidence": 0.8621542839890292
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 956,
+          "accuracy": 0.9822175732217573,
+          "confidence": 0.9867250530762602
+        }
+      ],
+      "ece": 0.013061864527171773
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 1,
+          "accuracy": 0.0,
+          "confidence": 0.08669457587462916
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 5,
+          "accuracy": 0.2,
+          "confidence": 0.14937887639822794
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 8,
+          "accuracy": 0.125,
+          "confidence": 0.2682270521542356
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 24,
+          "accuracy": 0.2916666666666667,
+          "confidence": 0.3532860077612458
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 26,
+          "accuracy": 0.5384615384615384,
+          "confidence": 0.4609778801800623
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 44,
+          "accuracy": 0.6363636363636364,
+          "confidence": 0.5454213744887769
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 37,
+          "accuracy": 0.7027027027027027,
+          "confidence": 0.6515682298040532
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 33,
+          "accuracy": 0.6363636363636364,
+          "confidence": 0.7480081368532101
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 75,
+          "accuracy": 0.8,
+          "confidence": 0.8560590320379706
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 975,
+          "accuracy": 0.9784615384615385,
+          "confidence": 0.9861251684444519
+        }
+      ],
+      "ece": 0.021362561958301107
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 2,
+          "accuracy": 0.0,
+          "confidence": 0.06968225800438331
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 3,
+          "accuracy": 0.0,
+          "confidence": 0.1535616675499709
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 11,
+          "accuracy": 0.45454545454545453,
+          "confidence": 0.2494403985539397
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 23,
+          "accuracy": 0.43478260869565216,
+          "confidence": 0.3480918385579004
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 32,
+          "accuracy": 0.59375,
+          "confidence": 0.45138526775064536
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 48,
+          "accuracy": 0.6041666666666666,
+          "confidence": 0.5510696957905679
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 52,
+          "accuracy": 0.6153846153846154,
+          "confidence": 0.6505379551507515
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 69,
+          "accuracy": 0.782608695652174,
+          "confidence": 0.751643206775482
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 115,
+          "accuracy": 0.8869565217391304,
+          "confidence": 0.8535651627595482
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 934,
+          "accuracy": 0.9850107066381156,
+          "confidence": 0.9858498644080109
+        }
+      ],
+      "ece": 0.015936998387766257
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 12,
+          "accuracy": 0.16666666666666666,
+          "confidence": 0.2651365600106457
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 15,
+          "accuracy": 0.4,
+          "confidence": 0.35598466147263835
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 25,
+          "accuracy": 0.32,
+          "confidence": 0.45147318883372983
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 39,
+          "accuracy": 0.6153846153846154,
+          "confidence": 0.5525280841630382
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 52,
+          "accuracy": 0.6730769230769231,
+          "confidence": 0.6456157321238958
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 69,
+          "accuracy": 0.7391304347826086,
+          "confidence": 0.747653555525954
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 100,
+          "accuracy": 0.76,
+          "confidence": 0.8500209768017291
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 899,
+          "accuracy": 0.978865406006674,
+          "confidence": 0.9854234877878965
+        }
+      ],
+      "ece": 0.020226254086592108
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "all",
+      "input": "all",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 3,
+          "accuracy": 0.0,
+          "confidence": 0.07535303062779859
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 13,
+          "accuracy": 0.07692307692307693,
+          "confidence": 0.1552964407605507
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 51,
+          "accuracy": 0.23529411764705882,
+          "confidence": 0.25838573577549884
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 91,
+          "accuracy": 0.37362637362637363,
+          "confidence": 0.35364814715443554
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 123,
+          "accuracy": 0.4634146341463415,
+          "confidence": 0.4522779119447119
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 170,
+          "accuracy": 0.6,
+          "confidence": 0.552037360514231
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 175,
+          "accuracy": 0.6285714285714286,
+          "confidence": 0.6493296669005473
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 232,
+          "accuracy": 0.7327586206896551,
+          "confidence": 0.7494151081868217
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 378,
+          "accuracy": 0.8306878306878307,
+          "confidence": 0.8551219465381044
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 3764,
+          "accuracy": 0.9811370882040382,
+          "confidence": 0.9860416256250396
+        }
+      ],
+      "ece": 0.00979156818992792
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 5,
+          "accuracy": 0.2,
+          "confidence": 0.16219252580287602
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 25,
+          "accuracy": 0.28,
+          "confidence": 0.2553699442073479
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 21,
+          "accuracy": 0.23809523809523808,
+          "confidence": 0.36042266971663856
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 33,
+          "accuracy": 0.5757575757575758,
+          "confidence": 0.4513425145779995
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 42,
+          "accuracy": 0.47619047619047616,
+          "confidence": 0.5494986334832656
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 47,
+          "accuracy": 0.574468085106383,
+          "confidence": 0.6481923432073703
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 65,
+          "accuracy": 0.8461538461538461,
+          "confidence": 0.7587721507841237
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 84,
+          "accuracy": 0.8333333333333334,
+          "confidence": 0.8579200540668988
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 950,
+          "accuracy": 0.9810526315789474,
+          "confidence": 0.9858737961499062
+        }
+      ],
+      "ece": 0.02071426546295852
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 5,
+          "accuracy": 0.2,
+          "confidence": 0.15681876688786928
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 11,
+          "accuracy": 0.36363636363636365,
+          "confidence": 0.2564768195001044
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 19,
+          "accuracy": 0.42105263157894735,
+          "confidence": 0.3656814085306778
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 38,
+          "accuracy": 0.42105263157894735,
+          "confidence": 0.44867280440811746
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 31,
+          "accuracy": 0.5483870967741935,
+          "confidence": 0.5517058472890491
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 38,
+          "accuracy": 0.6052631578947368,
+          "confidence": 0.6491851906583539
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 42,
+          "accuracy": 0.7380952380952381,
+          "confidence": 0.7534633046628492
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 72,
+          "accuracy": 0.8055555555555556,
+          "confidence": 0.8538594536405063
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 972,
+          "accuracy": 0.9783950617283951,
+          "confidence": 0.9852094075275762
+        }
+      ],
+      "ece": 0.013041598568585725
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 3,
+          "accuracy": 0.0,
+          "confidence": 0.07985719186378953
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 6,
+          "accuracy": 0.0,
+          "confidence": 0.16229225725017088
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 7,
+          "accuracy": 0.42857142857142855,
+          "confidence": 0.24472379040092054
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 19,
+          "accuracy": 0.3684210526315789,
+          "confidence": 0.35153153856674796
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 36,
+          "accuracy": 0.4444444444444444,
+          "confidence": 0.4552722598315686
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 48,
+          "accuracy": 0.6458333333333334,
+          "confidence": 0.5426140105752663
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 61,
+          "accuracy": 0.5245901639344263,
+          "confidence": 0.651623370981614
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 69,
+          "accuracy": 0.8115942028985508,
+          "confidence": 0.758111702553446
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 121,
+          "accuracy": 0.8760330578512396,
+          "confidence": 0.8546210853939692
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 919,
+          "accuracy": 0.9869423286180631,
+          "confidence": 0.9853544876531946
+        }
+      ],
+      "ece": 0.018351342798740122
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 12,
+          "accuracy": 0.16666666666666666,
+          "confidence": 0.2504335070162531
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 23,
+          "accuracy": 0.34782608695652173,
+          "confidence": 0.34426214530805277
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 30,
+          "accuracy": 0.4666666666666667,
+          "confidence": 0.45169249510595194
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 53,
+          "accuracy": 0.49056603773584906,
+          "confidence": 0.5475651697883621
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 43,
+          "accuracy": 0.6744186046511628,
+          "confidence": 0.6515724527201789
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 77,
+          "accuracy": 0.7922077922077922,
+          "confidence": 0.7499162414653626
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 88,
+          "accuracy": 0.8409090909090909,
+          "confidence": 0.8637878677111107
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 885,
+          "accuracy": 0.9774011299435028,
+          "confidence": 0.9851875817421324
+        }
+      ],
+      "ece": 0.014616455844986592
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "all",
+      "input": "all",
+      "bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "count": 3,
+          "accuracy": 0.0,
+          "confidence": 0.07985719186378953
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "count": 16,
+          "accuracy": 0.125,
+          "confidence": 0.160550625434672
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "count": 55,
+          "accuracy": 0.2909090909090909,
+          "confidence": 0.25315931339429687
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "count": 82,
+          "accuracy": 0.34146341463414637,
+          "confidence": 0.35504818781689895
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "count": 137,
+          "accuracy": 0.4744525547445255,
+          "confidence": 0.4517112828883026
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "count": 174,
+          "accuracy": 0.5402298850574713,
+          "confidence": 0.5474037378083543
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "count": 189,
+          "accuracy": 0.5873015873015873,
+          "confidence": 0.6502683517069311
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "count": 253,
+          "accuracy": 0.8023715415019763,
+          "confidence": 0.755015441366911
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "count": 365,
+          "accuracy": 0.8438356164383561,
+          "confidence": 0.8574401339588599
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "count": 3726,
+          "accuracy": 0.9809447128287708,
+          "confidence": 0.9854094026984127
+        }
+      ],
+      "ece": 0.010769054105170539
+    }
+  ],
+  "theta": [
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.5,
+      "detached": 957,
+      "detached_rate": 0.7523584905660378,
+      "error_rate": 0.04493207941483804
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.6,
+      "detached": 867,
+      "detached_rate": 0.6816037735849056,
+      "error_rate": 0.040369088811995385
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.7,
+      "detached": 769,
+      "detached_rate": 0.6045597484276729,
+      "error_rate": 0.02860858257477243
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.8,
+      "detached": 660,
+      "detached_rate": 0.5188679245283019,
+      "error_rate": 0.031818181818181815
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.9,
+      "detached": 488,
+      "detached_rate": 0.3836477987421384,
+      "error_rate": 0.0389344262295082
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.95,
+      "detached": 319,
+      "detached_rate": 0.2507861635220126,
+      "error_rate": 0.05642633228840126
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.99,
+      "detached": 181,
+      "detached_rate": 0.14229559748427673,
+      "error_rate": 0.09944751381215469
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.5,
+      "detached": 969,
+      "detached_rate": 0.7890879478827362,
+      "error_rate": 0.038183694530443756
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.6,
+      "detached": 888,
+      "detached_rate": 0.7231270358306189,
+      "error_rate": 0.028153153153153154
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.7,
+      "detached": 815,
+      "detached_rate": 0.6636807817589576,
+      "error_rate": 0.018404907975460124
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.8,
+      "detached": 679,
+      "detached_rate": 0.5529315960912052,
+      "error_rate": 0.01914580265095729
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.9,
+      "detached": 494,
+      "detached_rate": 0.4022801302931596,
+      "error_rate": 0.024291497975708502
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.95,
+      "detached": 319,
+      "detached_rate": 0.25977198697068404,
+      "error_rate": 0.03761755485893417
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.99,
+      "detached": 186,
+      "detached_rate": 0.15146579804560262,
+      "error_rate": 0.06451612903225806
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.5,
+      "detached": 978,
+      "detached_rate": 0.7587276958882855,
+      "error_rate": 0.03885480572597137
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.6,
+      "detached": 864,
+      "detached_rate": 0.6702870442203258,
+      "error_rate": 0.02546296296296296
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.7,
+      "detached": 761,
+      "detached_rate": 0.5903801396431342,
+      "error_rate": 0.023653088042049936
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.8,
+      "detached": 633,
+      "detached_rate": 0.4910783553141971,
+      "error_rate": 0.02527646129541864
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.9,
+      "detached": 487,
+      "detached_rate": 0.3778122575640031,
+      "error_rate": 0.028747433264887063
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.95,
+      "detached": 370,
+      "detached_rate": 0.287044220325834,
+      "error_rate": 0.03783783783783784
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.99,
+      "detached": 255,
+      "detached_rate": 0.1978277734678045,
+      "error_rate": 0.050980392156862744
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.5,
+      "detached": 944,
+      "detached_rate": 0.7795210569777044,
+      "error_rate": 0.04978813559322034
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.6,
+      "detached": 850,
+      "detached_rate": 0.7018992568125516,
+      "error_rate": 0.03529411764705882
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.7,
+      "detached": 748,
+      "detached_rate": 0.6176713459950454,
+      "error_rate": 0.03074866310160428
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.8,
+      "detached": 637,
+      "detached_rate": 0.5260115606936416,
+      "error_rate": 0.02511773940345369
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.9,
+      "detached": 482,
+      "detached_rate": 0.39801816680429397,
+      "error_rate": 0.026970954356846474
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.95,
+      "detached": 363,
+      "detached_rate": 0.29975227085053674,
+      "error_rate": 0.03581267217630854
+    },
+    {
+      "mode": "neural-free",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.99,
+      "detached": 258,
+      "detached_rate": 0.21304706853839803,
+      "error_rate": 0.046511627906976744
+    },
+    {
+      "mode": "neural-free",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.5,
+      "detached": 3848,
+      "detached_rate": 0.7696,
+      "error_rate": 0.04287941787941788
+    },
+    {
+      "mode": "neural-free",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.6,
+      "detached": 3469,
+      "detached_rate": 0.6938,
+      "error_rate": 0.03228596137215336
+    },
+    {
+      "mode": "neural-free",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.7,
+      "detached": 3093,
+      "detached_rate": 0.6186,
+      "error_rate": 0.02521823472356935
+    },
+    {
+      "mode": "neural-free",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.8,
+      "detached": 2609,
+      "detached_rate": 0.5218,
+      "error_rate": 0.025297048677654272
+    },
+    {
+      "mode": "neural-free",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.9,
+      "detached": 1951,
+      "detached_rate": 0.3902,
+      "error_rate": 0.02972834443874936
+    },
+    {
+      "mode": "neural-free",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.95,
+      "detached": 1371,
+      "detached_rate": 0.2742,
+      "error_rate": 0.04157549234135667
+    },
+    {
+      "mode": "neural-free",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.99,
+      "detached": 880,
+      "detached_rate": 0.176,
+      "error_rate": 0.0625
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.5,
+      "detached": 1193,
+      "detached_rate": 0.9378930817610063,
+      "error_rate": 0.07376362112321877
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.6,
+      "detached": 1148,
+      "detached_rate": 0.9025157232704403,
+      "error_rate": 0.059233449477351915
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.7,
+      "detached": 1095,
+      "detached_rate": 0.8608490566037735,
+      "error_rate": 0.0410958904109589
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.8,
+      "detached": 1047,
+      "detached_rate": 0.8231132075471698,
+      "error_rate": 0.03247373447946514
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.9,
+      "detached": 950,
+      "detached_rate": 0.7468553459119497,
+      "error_rate": 0.018947368421052633
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.95,
+      "detached": 862,
+      "detached_rate": 0.6776729559748428,
+      "error_rate": 0.012761020881670533
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.99,
+      "detached": 635,
+      "detached_rate": 0.4992138364779874,
+      "error_rate": 0.004724409448818898
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.5,
+      "detached": 1166,
+      "detached_rate": 0.9495114006514658,
+      "error_rate": 0.06689536878216124
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.6,
+      "detached": 1127,
+      "detached_rate": 0.9177524429967426,
+      "error_rate": 0.05856255545696539
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.7,
+      "detached": 1086,
+      "detached_rate": 0.8843648208469055,
+      "error_rate": 0.04696132596685083
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.8,
+      "detached": 1045,
+      "detached_rate": 0.8509771986970684,
+      "error_rate": 0.03827751196172249
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.9,
+      "detached": 967,
+      "detached_rate": 0.7874592833876222,
+      "error_rate": 0.020682523267838676
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.95,
+      "detached": 864,
+      "detached_rate": 0.7035830618892508,
+      "error_rate": 0.009259259259259259
+    },
+    {
+      "mode": "causal",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.99,
+      "detached": 611,
+      "detached_rate": 0.497557003257329,
+      "error_rate": 0.006546644844517185
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.5,
+      "detached": 1226,
+      "detached_rate": 0.9511249030256013,
+      "error_rate": 0.07259380097879282
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.6,
+      "detached": 1169,
+      "detached_rate": 0.9069045771916214,
+      "error_rate": 0.05303678357570573
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.7,
+      "detached": 1116,
+      "detached_rate": 0.8657874321179209,
+      "error_rate": 0.042114695340501794
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.8,
+      "detached": 1035,
+      "detached_rate": 0.8029480217222653,
+      "error_rate": 0.024154589371980676
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.9,
+      "detached": 929,
+      "detached_rate": 0.7207137315748642,
+      "error_rate": 0.012917115177610334
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.95,
+      "detached": 831,
+      "detached_rate": 0.6446858029480217,
+      "error_rate": 0.007220216606498195
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.99,
+      "detached": 577,
+      "detached_rate": 0.44763382467028706,
+      "error_rate": 0.005199306759098787
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.5,
+      "detached": 1150,
+      "detached_rate": 0.9496284062758051,
+      "error_rate": 0.08
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.6,
+      "detached": 1108,
+      "detached_rate": 0.9149463253509497,
+      "error_rate": 0.06678700361010831
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.7,
+      "detached": 1057,
+      "detached_rate": 0.8728323699421965,
+      "error_rate": 0.052980132450331126
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.8,
+      "detached": 986,
+      "detached_rate": 0.8142031379025598,
+      "error_rate": 0.038539553752535496
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.9,
+      "detached": 898,
+      "detached_rate": 0.7415359207266722,
+      "error_rate": 0.02783964365256125
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.95,
+      "detached": 785,
+      "detached_rate": 0.64822460776218,
+      "error_rate": 0.017834394904458598
+    },
+    {
+      "mode": "causal",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.99,
+      "detached": 561,
+      "detached_rate": 0.4632535094962841,
+      "error_rate": 0.008912655971479501
+    },
+    {
+      "mode": "causal",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.5,
+      "detached": 4735,
+      "detached_rate": 0.947,
+      "error_rate": 0.07328405491024287
+    },
+    {
+      "mode": "causal",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.6,
+      "detached": 4552,
+      "detached_rate": 0.9104,
+      "error_rate": 0.059314586994727594
+    },
+    {
+      "mode": "causal",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.7,
+      "detached": 4354,
+      "detached_rate": 0.8708,
+      "error_rate": 0.04570509875976114
+    },
+    {
+      "mode": "causal",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.8,
+      "detached": 4113,
+      "detached_rate": 0.8226,
+      "error_rate": 0.03330902017991733
+    },
+    {
+      "mode": "causal",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.9,
+      "detached": 3744,
+      "detached_rate": 0.7488,
+      "error_rate": 0.020032051282051284
+    },
+    {
+      "mode": "causal",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.95,
+      "detached": 3342,
+      "detached_rate": 0.6684,
+      "error_rate": 0.011669658886894075
+    },
+    {
+      "mode": "causal",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.99,
+      "detached": 2384,
+      "detached_rate": 0.4768,
+      "error_rate": 0.006291946308724832
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.5,
+      "detached": 1182,
+      "detached_rate": 0.9292452830188679,
+      "error_rate": 0.06683587140439932
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.6,
+      "detached": 1134,
+      "detached_rate": 0.8915094339622641,
+      "error_rate": 0.05555555555555555
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.7,
+      "detached": 1088,
+      "detached_rate": 0.8553459119496856,
+      "error_rate": 0.04136029411764706
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.8,
+      "detached": 1047,
+      "detached_rate": 0.8231132075471698,
+      "error_rate": 0.03247373447946514
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.9,
+      "detached": 955,
+      "detached_rate": 0.7507861635220126,
+      "error_rate": 0.020942408376963352
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.95,
+      "detached": 865,
+      "detached_rate": 0.6800314465408805,
+      "error_rate": 0.012716763005780347
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.99,
+      "detached": 658,
+      "detached_rate": 0.5172955974842768,
+      "error_rate": 0.004559270516717325
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.5,
+      "detached": 1163,
+      "detached_rate": 0.9470684039087948,
+      "error_rate": 0.07136715391229578
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.6,
+      "detached": 1121,
+      "detached_rate": 0.9128664495114006,
+      "error_rate": 0.06244424620874219
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.7,
+      "detached": 1078,
+      "detached_rate": 0.8778501628664495,
+      "error_rate": 0.05009276437847866
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.8,
+      "detached": 1042,
+      "detached_rate": 0.8485342019543974,
+      "error_rate": 0.03838771593090211
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.9,
+      "detached": 973,
+      "detached_rate": 0.7923452768729642,
+      "error_rate": 0.02158273381294964
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.95,
+      "detached": 869,
+      "detached_rate": 0.7076547231270358,
+      "error_rate": 0.01611047180667434
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.99,
+      "detached": 620,
+      "detached_rate": 0.504885993485342,
+      "error_rate": 0.012903225806451613
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.5,
+      "detached": 1224,
+      "detached_rate": 0.9495733126454616,
+      "error_rate": 0.07761437908496732
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.6,
+      "detached": 1182,
+      "detached_rate": 0.9169899146625291,
+      "error_rate": 0.06514382402707276
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.7,
+      "detached": 1121,
+      "detached_rate": 0.86966640806827,
+      "error_rate": 0.04906333630686887
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.8,
+      "detached": 1049,
+      "detached_rate": 0.8138091543832429,
+      "error_rate": 0.037178265014299335
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.9,
+      "detached": 945,
+      "detached_rate": 0.7331264546159814,
+      "error_rate": 0.02433862433862434
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.95,
+      "detached": 843,
+      "detached_rate": 0.6539953452288596,
+      "error_rate": 0.021352313167259787
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.99,
+      "detached": 606,
+      "detached_rate": 0.47013188518231186,
+      "error_rate": 0.018151815181518153
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.5,
+      "detached": 1147,
+      "detached_rate": 0.9471511147811725,
+      "error_rate": 0.08020924149956409
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.6,
+      "detached": 1104,
+      "detached_rate": 0.911643270024773,
+      "error_rate": 0.07065217391304347
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.7,
+      "detached": 1053,
+      "detached_rate": 0.8695293146160198,
+      "error_rate": 0.060778727445394115
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.8,
+      "detached": 985,
+      "detached_rate": 0.8133773740710157,
+      "error_rate": 0.0416243654822335
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.9,
+      "detached": 900,
+      "detached_rate": 0.7431874483897605,
+      "error_rate": 0.03333333333333333
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.95,
+      "detached": 794,
+      "detached_rate": 0.6556564822460776,
+      "error_rate": 0.030226700251889168
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.99,
+      "detached": 579,
+      "detached_rate": 0.47811725846407926,
+      "error_rate": 0.022452504317789293
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.5,
+      "detached": 4716,
+      "detached_rate": 0.9432,
+      "error_rate": 0.07400339270568278
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.6,
+      "detached": 4541,
+      "detached_rate": 0.9082,
+      "error_rate": 0.06342215371063642
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.7,
+      "detached": 4340,
+      "detached_rate": 0.868,
+      "error_rate": 0.05023041474654378
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.8,
+      "detached": 4123,
+      "detached_rate": 0.8246,
+      "error_rate": 0.03735144312393888
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.9,
+      "detached": 3773,
+      "detached_rate": 0.7546,
+      "error_rate": 0.024913861648555528
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.95,
+      "detached": 3371,
+      "detached_rate": 0.6742,
+      "error_rate": 0.01987540789083358
+    },
+    {
+      "mode": "bidirectional",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.99,
+      "detached": 2463,
+      "detached_rate": 0.4926,
+      "error_rate": 0.014210312626877792
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.5,
+      "detached": 1178,
+      "detached_rate": 0.9261006289308176,
+      "error_rate": 0.06876061120543293
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.6,
+      "detached": 1139,
+      "detached_rate": 0.8954402515723271,
+      "error_rate": 0.0553116769095698
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.7,
+      "detached": 1105,
+      "detached_rate": 0.8687106918238994,
+      "error_rate": 0.0416289592760181
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.8,
+      "detached": 1044,
+      "detached_rate": 0.8207547169811321,
+      "error_rate": 0.027777777777777776
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.9,
+      "detached": 956,
+      "detached_rate": 0.7515723270440252,
+      "error_rate": 0.01778242677824268
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.95,
+      "detached": 871,
+      "detached_rate": 0.684748427672956,
+      "error_rate": 0.013777267508610792
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.99,
+      "detached": 672,
+      "detached_rate": 0.5283018867924528,
+      "error_rate": 0.002976190476190476
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.5,
+      "detached": 1164,
+      "detached_rate": 0.9478827361563518,
+      "error_rate": 0.06443298969072164
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.6,
+      "detached": 1120,
+      "detached_rate": 0.9120521172638436,
+      "error_rate": 0.05267857142857143
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.7,
+      "detached": 1083,
+      "detached_rate": 0.8819218241042345,
+      "error_rate": 0.0443213296398892
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.8,
+      "detached": 1050,
+      "detached_rate": 0.8550488599348535,
+      "error_rate": 0.03428571428571429
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.9,
+      "detached": 975,
+      "detached_rate": 0.7939739413680782,
+      "error_rate": 0.021538461538461538
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.95,
+      "detached": 887,
+      "detached_rate": 0.7223127035830619,
+      "error_rate": 0.012401352874859075
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.99,
+      "detached": 651,
+      "detached_rate": 0.5301302931596091,
+      "error_rate": 0.006144393241167435
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.5,
+      "detached": 1218,
+      "detached_rate": 0.9449185415050426,
+      "error_rate": 0.0665024630541872
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.6,
+      "detached": 1170,
+      "detached_rate": 0.9076803723816912,
+      "error_rate": 0.05299145299145299
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.7,
+      "detached": 1118,
+      "detached_rate": 0.8673390224980605,
+      "error_rate": 0.03756708407871199
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.8,
+      "detached": 1049,
+      "detached_rate": 0.8138091543832429,
+      "error_rate": 0.025738798856053385
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.9,
+      "detached": 934,
+      "detached_rate": 0.7245927075252133,
+      "error_rate": 0.014989293361884369
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.95,
+      "detached": 849,
+      "detached_rate": 0.6586501163692785,
+      "error_rate": 0.01060070671378092
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.99,
+      "detached": 608,
+      "detached_rate": 0.4716834755624515,
+      "error_rate": 0.003289473684210526
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.5,
+      "detached": 1159,
+      "detached_rate": 0.9570602807597027,
+      "error_rate": 0.08024158757549611
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.6,
+      "detached": 1120,
+      "detached_rate": 0.9248554913294798,
+      "error_rate": 0.06964285714285715
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.7,
+      "detached": 1068,
+      "detached_rate": 0.8819157720891825,
+      "error_rate": 0.05711610486891386
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.8,
+      "detached": 999,
+      "detached_rate": 0.8249380677126342,
+      "error_rate": 0.043043043043043044
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.9,
+      "detached": 899,
+      "detached_rate": 0.7423616845582164,
+      "error_rate": 0.021134593993325918
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.95,
+      "detached": 803,
+      "detached_rate": 0.6630883567299752,
+      "error_rate": 0.014943960149439602
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.99,
+      "detached": 601,
+      "detached_rate": 0.4962840627580512,
+      "error_rate": 0.008319467554076539
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.5,
+      "detached": 4719,
+      "detached_rate": 0.9438,
+      "error_rate": 0.06993006993006994
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.6,
+      "detached": 4549,
+      "detached_rate": 0.9098,
+      "error_rate": 0.05759507584084414
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.7,
+      "detached": 4374,
+      "detached_rate": 0.8748,
+      "error_rate": 0.045038866026520345
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.8,
+      "detached": 4142,
+      "detached_rate": 0.8284,
+      "error_rate": 0.032592950265572185
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.9,
+      "detached": 3764,
+      "detached_rate": 0.7528,
+      "error_rate": 0.018862911795961744
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.95,
+      "detached": 3410,
+      "detached_rate": 0.682,
+      "error_rate": 0.012903225806451613
+    },
+    {
+      "mode": "causal-400k",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.99,
+      "detached": 2532,
+      "detached_rate": 0.5064,
+      "error_rate": 0.005134281200631911
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.5,
+      "detached": 1188,
+      "detached_rate": 0.9339622641509434,
+      "error_rate": 0.0707070707070707
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.6,
+      "detached": 1146,
+      "detached_rate": 0.9009433962264151,
+      "error_rate": 0.05410122164048865
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.7,
+      "detached": 1099,
+      "detached_rate": 0.8639937106918238,
+      "error_rate": 0.03821656050955414
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.8,
+      "detached": 1034,
+      "detached_rate": 0.8128930817610063,
+      "error_rate": 0.030947775628626693
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.9,
+      "detached": 950,
+      "detached_rate": 0.7468553459119497,
+      "error_rate": 0.018947368421052633
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.95,
+      "detached": 853,
+      "detached_rate": 0.6705974842767296,
+      "error_rate": 0.011723329425556858
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "full",
+      "theta": 0.99,
+      "detached": 649,
+      "detached_rate": 0.5102201257861635,
+      "error_rate": 0.004622496147919877
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.5,
+      "detached": 1155,
+      "detached_rate": 0.9405537459283387,
+      "error_rate": 0.06493506493506493
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.6,
+      "detached": 1124,
+      "detached_rate": 0.9153094462540716,
+      "error_rate": 0.054270462633451956
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.7,
+      "detached": 1086,
+      "detached_rate": 0.8843648208469055,
+      "error_rate": 0.0423572744014733
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.8,
+      "detached": 1044,
+      "detached_rate": 0.8501628664495114,
+      "error_rate": 0.033524904214559385
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.9,
+      "detached": 972,
+      "detached_rate": 0.7915309446254072,
+      "error_rate": 0.021604938271604937
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.95,
+      "detached": 866,
+      "detached_rate": 0.7052117263843648,
+      "error_rate": 0.010392609699769052
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_wikipedia.jsonl",
+      "input": "partial",
+      "theta": 0.99,
+      "detached": 638,
+      "detached_rate": 0.5195439739413681,
+      "error_rate": 0.006269592476489028
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.5,
+      "detached": 1218,
+      "detached_rate": 0.9449185415050426,
+      "error_rate": 0.07060755336617405
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.6,
+      "detached": 1170,
+      "detached_rate": 0.9076803723816912,
+      "error_rate": 0.05897435897435897
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.7,
+      "detached": 1109,
+      "detached_rate": 0.8603568657874321,
+      "error_rate": 0.03606853020739405
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.8,
+      "detached": 1040,
+      "detached_rate": 0.8068269976726145,
+      "error_rate": 0.025961538461538463
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.9,
+      "detached": 919,
+      "detached_rate": 0.712955779674166,
+      "error_rate": 0.013057671381936888
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.95,
+      "detached": 831,
+      "detached_rate": 0.6446858029480217,
+      "error_rate": 0.00842358604091456
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "full",
+      "theta": 0.99,
+      "detached": 590,
+      "detached_rate": 0.45771916214119474,
+      "error_rate": 0.001694915254237288
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.5,
+      "detached": 1146,
+      "detached_rate": 0.9463253509496284,
+      "error_rate": 0.07940663176265271
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.6,
+      "detached": 1093,
+      "detached_rate": 0.902559867877787,
+      "error_rate": 0.0585544373284538
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.7,
+      "detached": 1050,
+      "detached_rate": 0.8670520231213873,
+      "error_rate": 0.047619047619047616
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.8,
+      "detached": 973,
+      "detached_rate": 0.8034682080924855,
+      "error_rate": 0.03494347379239465
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.9,
+      "detached": 885,
+      "detached_rate": 0.7308009909165979,
+      "error_rate": 0.022598870056497175
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.95,
+      "detached": 785,
+      "detached_rate": 0.64822460776218,
+      "error_rate": 0.015286624203821656
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "train_llm-jp-corpus-v3.jsonl",
+      "input": "partial",
+      "theta": 0.99,
+      "detached": 578,
+      "detached_rate": 0.4772914946325351,
+      "error_rate": 0.006920415224913495
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.5,
+      "detached": 4707,
+      "detached_rate": 0.9414,
+      "error_rate": 0.07138304652644997
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.6,
+      "detached": 4533,
+      "detached_rate": 0.9066,
+      "error_rate": 0.05647474078976395
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.7,
+      "detached": 4344,
+      "detached_rate": 0.8688,
+      "error_rate": 0.040976058931860036
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.8,
+      "detached": 4091,
+      "detached_rate": 0.8182,
+      "error_rate": 0.03128819359569787
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.9,
+      "detached": 3726,
+      "detached_rate": 0.7452,
+      "error_rate": 0.0190552871712292
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.95,
+      "detached": 3335,
+      "detached_rate": 0.667,
+      "error_rate": 0.011394302848575712
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "subset": "all",
+      "input": "all",
+      "theta": 0.99,
+      "detached": 2455,
+      "detached_rate": 0.491,
+      "error_rate": 0.004887983706720978
+    }
+  ],
+  "context": [
+    {
+      "mode": "neural-free",
+      "group": "has_context",
+      "count": 1780,
+      "values": {
+        "top1": 0.7078651685393258,
+        "topN": 0.895505617977528,
+        "cer": 0.0793074379093444,
+        "boundary_precision": 0.9815334268349696,
+        "boundary_recall": 0.9690745441957074,
+        "boundary_f1": 0.9752641969573801,
+        "ece": 0.15590263170801813
+      }
+    },
+    {
+      "mode": "neural-free",
+      "group": "no_context",
+      "count": 3220,
+      "values": {
+        "top1": 0.6049689440993788,
+        "topN": 0.8142857142857143,
+        "cer": 0.08116540593926062,
+        "boundary_precision": 0.9824351595784439,
+        "boundary_recall": 0.9719736744805146,
+        "boundary_f1": 0.9771764181101776,
+        "ece": 0.16655571507926045
+      }
+    },
+    {
+      "mode": "neural-free",
+      "group": "has_context_forced_empty",
+      "count": 1780,
+      "values": {
+        "top1": 0.7078651685393258,
+        "topN": 0.895505617977528,
+        "cer": 0.0793074379093444,
+        "boundary_precision": 0.9815334268349696,
+        "boundary_recall": 0.9690745441957074,
+        "boundary_f1": 0.9752641969573801,
+        "ece": 0.15590263170801813
+      }
+    },
+    {
+      "mode": "causal",
+      "group": "has_context",
+      "count": 1780,
+      "values": {
+        "top1": 0.753370786516854,
+        "topN": 0.9382022471910112,
+        "cer": 0.0662084170935737,
+        "boundary_precision": 0.9749942116230609,
+        "boundary_recall": 0.9718439879990769,
+        "boundary_f1": 0.973416551086454,
+        "ece": 0.015467122578153879
+      }
+    },
+    {
+      "mode": "causal",
+      "group": "no_context",
+      "count": 3220,
+      "values": {
+        "top1": 0.6571428571428571,
+        "topN": 0.8869565217391304,
+        "cer": 0.06587955376983681,
+        "boundary_precision": 0.9738266478831468,
+        "boundary_recall": 0.9712341935960955,
+        "boundary_f1": 0.9725286930766383,
+        "ece": 0.010084542084415489
+      }
+    },
+    {
+      "mode": "causal",
+      "group": "has_context_forced_empty",
+      "count": 1780,
+      "values": {
+        "top1": 0.753370786516854,
+        "topN": 0.9382022471910112,
+        "cer": 0.06594903054276635,
+        "boundary_precision": 0.9740680713128039,
+        "boundary_recall": 0.9709208400646203,
+        "boundary_f1": 0.9724919093851133,
+        "ece": 0.011956409864020188
+      }
+    },
+    {
+      "mode": "bidirectional",
+      "group": "has_context",
+      "count": 1780,
+      "values": {
+        "top1": 0.7584269662921348,
+        "topN": 0.9370786516853933,
+        "cer": 0.0638090914986058,
+        "boundary_precision": 0.9609945255474452,
+        "boundary_recall": 0.9723055619663051,
+        "boundary_f1": 0.9666169553745555,
+        "ece": 0.021649106470411565
+      }
+    },
+    {
+      "mode": "bidirectional",
+      "group": "no_context",
+      "count": 3220,
+      "values": {
+        "top1": 0.6593167701863354,
+        "topN": 0.8878881987577639,
+        "cer": 0.06594689232564925,
+        "boundary_precision": 0.9657780715282368,
+        "boundary_recall": 0.9724913110996081,
+        "boundary_f1": 0.9691230655858512,
+        "ece": 0.01842805754616934
+      }
+    },
+    {
+      "mode": "bidirectional",
+      "group": "has_context_forced_empty",
+      "count": 1780,
+      "values": {
+        "top1": 0.7544943820224719,
+        "topN": 0.9382022471910112,
+        "cer": 0.06497633097723883,
+        "boundary_precision": 0.960328317373461,
+        "boundary_recall": 0.972074774982691,
+        "boundary_f1": 0.9661658447069618,
+        "ece": 0.01946746351822256
+      }
+    },
+    {
+      "mode": "causal-400k",
+      "group": "has_context",
+      "count": 1780,
+      "values": {
+        "top1": 0.750561797752809,
+        "topN": 0.9387640449438203,
+        "cer": 0.06523571752804617,
+        "boundary_precision": 0.9765932792584009,
+        "boundary_recall": 0.9725363489499192,
+        "boundary_f1": 0.9745605920444034,
+        "ece": 0.015069277680749836
+      }
+    },
+    {
+      "mode": "causal-400k",
+      "group": "no_context",
+      "count": 3220,
+      "values": {
+        "top1": 0.6593167701863354,
+        "topN": 0.8881987577639752,
+        "cer": 0.06563264573185787,
+        "boundary_precision": 0.9756604333630158,
+        "boundary_recall": 0.9722694668342823,
+        "boundary_f1": 0.9739619985925405,
+        "ece": 0.008204984532867903
+      }
+    },
+    {
+      "mode": "causal-400k",
+      "group": "has_context_forced_empty",
+      "count": 1780,
+      "values": {
+        "top1": 0.750561797752809,
+        "topN": 0.9382022471910112,
+        "cer": 0.06543025744115168,
+        "boundary_precision": 0.9770408163265306,
+        "boundary_recall": 0.9723055619663051,
+        "boundary_f1": 0.9746674378253326,
+        "ece": 0.018598355023182977
+      }
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "group": "has_context",
+      "count": 1780,
+      "values": {
+        "top1": 0.750561797752809,
+        "topN": 0.9359550561797753,
+        "cer": 0.06633811036897737,
+        "boundary_precision": 0.9729667282809612,
+        "boundary_recall": 0.9718439879990769,
+        "boundary_f1": 0.972405034060732,
+        "ece": 0.019293609182036237
+      }
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "group": "no_context",
+      "count": 3220,
+      "values": {
+        "top1": 0.6583850931677019,
+        "topN": 0.8857142857142857,
+        "cer": 0.06605912325200332,
+        "boundary_precision": 0.9730971614911436,
+        "boundary_recall": 0.9709384012423279,
+        "boundary_f1": 0.9720165827657684,
+        "ece": 0.008722769274189308
+      }
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "group": "has_context_forced_empty",
+      "count": 1780,
+      "values": {
+        "top1": 0.750561797752809,
+        "topN": 0.9359550561797753,
+        "cer": 0.06568964399195902,
+        "boundary_precision": 0.972318339100346,
+        "boundary_recall": 0.9727671359335334,
+        "boundary_f1": 0.9725426857406553,
+        "ece": 0.014845688878137713
+      }
+    }
+  ],
+  "boundary": [
+    {
+      "mode": "neural-free",
+      "group": "single_gold",
+      "count": 144,
+      "values": {
+        "boundary_precision": 1.0,
+        "boundary_recall": 1.0,
+        "boundary_f1": 1.0
+      }
+    },
+    {
+      "mode": "neural-free",
+      "group": "multi_gold",
+      "count": 4856,
+      "values": {
+        "boundary_precision": 0.9820980615735462,
+        "boundary_recall": 0.9710806697108066,
+        "boundary_f1": 0.9765582924686074
+      }
+    },
+    {
+      "mode": "neural-free",
+      "group": "shifted_boundary",
+      "count": 0
+    },
+    {
+      "mode": "causal",
+      "group": "single_gold",
+      "count": 144,
+      "values": {
+        "boundary_precision": 1.0,
+        "boundary_recall": 1.0,
+        "boundary_f1": 1.0
+      }
+    },
+    {
+      "mode": "causal",
+      "group": "multi_gold",
+      "count": 4856,
+      "values": {
+        "boundary_precision": 0.9739386059132794,
+        "boundary_recall": 0.9711934156378601,
+        "boundary_f1": 0.9725640736140906
+      }
+    },
+    {
+      "mode": "causal",
+      "group": "shifted_boundary",
+      "count": 115
+    },
+    {
+      "mode": "bidirectional",
+      "group": "single_gold",
+      "count": 144,
+      "values": {
+        "boundary_precision": 1.0,
+        "boundary_recall": 1.0,
+        "boundary_f1": 1.0
+      }
+    },
+    {
+      "mode": "bidirectional",
+      "group": "multi_gold",
+      "count": 4856,
+      "values": {
+        "boundary_precision": 0.9643815701185418,
+        "boundary_recall": 0.9722645019448672,
+        "boundary_f1": 0.9683069926732729
+      }
+    },
+    {
+      "mode": "bidirectional",
+      "group": "shifted_boundary",
+      "count": 158
+    },
+    {
+      "mode": "causal-400k",
+      "group": "single_gold",
+      "count": 144,
+      "values": {
+        "boundary_precision": 1.0,
+        "boundary_recall": 1.0,
+        "boundary_f1": 1.0
+      }
+    },
+    {
+      "mode": "causal-400k",
+      "group": "multi_gold",
+      "count": 4856,
+      "values": {
+        "boundary_precision": 0.975727056693448,
+        "boundary_recall": 0.9721517560178139,
+        "boundary_f1": 0.9739361251517804
+      }
+    },
+    {
+      "mode": "causal-400k",
+      "group": "shifted_boundary",
+      "count": 110
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "group": "single_gold",
+      "count": 144,
+      "values": {
+        "boundary_precision": 1.0,
+        "boundary_recall": 1.0,
+        "boundary_f1": 1.0
+      }
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "group": "multi_gold",
+      "count": 4856,
+      "values": {
+        "boundary_precision": 0.9728874830546769,
+        "boundary_recall": 0.9709679237837533,
+        "boundary_f1": 0.9719267556358097
+      }
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "group": "shifted_boundary",
+      "count": 127
+    }
+  ],
+  "latency": [
+    {
+      "mode": "causal",
+      "target_length": 10,
+      "reading_length": 10,
+      "num_nodes": 381,
+      "p50_ms": 2.6609189953887835,
+      "p95_ms": 2.6843780069611967,
+      "parity_max_abs_diff": 9.5367431640625e-06,
+      "warmup": 50,
+      "repeats": 500,
+      "intra_op_num_threads": 1
+    },
+    {
+      "mode": "causal",
+      "target_length": 20,
+      "reading_length": 20,
+      "num_nodes": 730,
+      "p50_ms": 4.9606119937379844,
+      "p95_ms": 5.110179998155218,
+      "parity_max_abs_diff": 1.33514404296875e-05,
+      "warmup": 50,
+      "repeats": 500,
+      "intra_op_num_threads": 1
+    },
+    {
+      "mode": "causal",
+      "target_length": 40,
+      "reading_length": 40,
+      "num_nodes": 1421,
+      "p50_ms": 9.438238994334824,
+      "p95_ms": 9.62257700302871,
+      "parity_max_abs_diff": 1.33514404296875e-05,
+      "warmup": 50,
+      "repeats": 500,
+      "intra_op_num_threads": 1
+    },
+    {
+      "mode": "bidirectional",
+      "target_length": 10,
+      "reading_length": 10,
+      "num_nodes": 381,
+      "p50_ms": 2.676178999536205,
+      "p95_ms": 2.6949279999826103,
+      "parity_max_abs_diff": 9.5367431640625e-06,
+      "warmup": 50,
+      "repeats": 500,
+      "intra_op_num_threads": 1
+    },
+    {
+      "mode": "bidirectional",
+      "target_length": 20,
+      "reading_length": 20,
+      "num_nodes": 730,
+      "p50_ms": 4.9775220031733625,
+      "p95_ms": 5.022790996008553,
+      "parity_max_abs_diff": 9.5367431640625e-06,
+      "warmup": 50,
+      "repeats": 500,
+      "intra_op_num_threads": 1
+    },
+    {
+      "mode": "bidirectional",
+      "target_length": 40,
+      "reading_length": 40,
+      "num_nodes": 1421,
+      "p50_ms": 9.469229000387713,
+      "p95_ms": 10.165350999159273,
+      "parity_max_abs_diff": 1.52587890625e-05,
+      "warmup": 50,
+      "repeats": 500,
+      "intra_op_num_threads": 1
+    },
+    {
+      "mode": "causal-400k",
+      "target_length": 10,
+      "reading_length": 10,
+      "num_nodes": 381,
+      "p50_ms": 2.6570980044198222,
+      "p95_ms": 2.6799789993674494,
+      "parity_max_abs_diff": 7.62939453125e-06,
+      "warmup": 50,
+      "repeats": 500,
+      "intra_op_num_threads": 1
+    },
+    {
+      "mode": "causal-400k",
+      "target_length": 20,
+      "reading_length": 20,
+      "num_nodes": 730,
+      "p50_ms": 4.964201005350333,
+      "p95_ms": 4.99095200211741,
+      "parity_max_abs_diff": 1.33514404296875e-05,
+      "warmup": 50,
+      "repeats": 500,
+      "intra_op_num_threads": 1
+    },
+    {
+      "mode": "causal-400k",
+      "target_length": 40,
+      "reading_length": 40,
+      "num_nodes": 1421,
+      "p50_ms": 9.43790900055319,
+      "p95_ms": 9.606216997781303,
+      "parity_max_abs_diff": 1.1444091796875e-05,
+      "warmup": 50,
+      "repeats": 500,
+      "intra_op_num_threads": 1
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "target_length": 10,
+      "reading_length": 10,
+      "num_nodes": 381,
+      "p50_ms": 3.0553439937648363,
+      "p95_ms": 3.3634899955359288,
+      "parity_max_abs_diff": 1.33514404296875e-05,
+      "warmup": 50,
+      "repeats": 500,
+      "intra_op_num_threads": 1
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "target_length": 20,
+      "reading_length": 20,
+      "num_nodes": 730,
+      "p50_ms": 5.711353005608544,
+      "p95_ms": 5.804721993627027,
+      "parity_max_abs_diff": 1.52587890625e-05,
+      "warmup": 50,
+      "repeats": 500,
+      "intra_op_num_threads": 1
+    },
+    {
+      "mode": "causal-hlast-400k",
+      "target_length": 40,
+      "reading_length": 40,
+      "num_nodes": 1421,
+      "p50_ms": 11.051450004742946,
+      "p95_ms": 12.351555000350345,
+      "parity_max_abs_diff": 1.33514404296875e-05,
+      "warmup": 50,
+      "repeats": 500,
+      "intra_op_num_threads": 1
+    }
+  ]
+}

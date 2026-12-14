@@ -1,0 +1,224 @@
+{
+  "canonical_project_dir": ".project",
+  "command": "verify-landed",
+  "head": "5cad83b3e14ff1a2486284d15af721a2e4656273",
+  "project_dir": ".project",
+  "tasks": [
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M004",
+        "candidates": [
+          {
+            "base": "bd7f629083174f66f186ea0ab77920c9443557b6",
+            "commit": "0e37a3ced14d95bd14a76611c17b96be4a98368d",
+            "valid": true
+          }
+        ],
+        "head": "5cad83b3e14ff1a2486284d15af721a2e4656273",
+        "subject": "T001: Compute the first-bunsetsu confidence without enumerating prefix surfaces, fix the gold and predicted first segment, and prove a per-row time bound over the eval set"
+      },
+      "landed_commit": "0e37a3ced14d95bd14a76611c17b96be4a98368d",
+      "reasons": [],
+      "task": {
+        "base": "bd7f629083174f66f186ea0ab77920c9443557b6",
+        "id": "T001",
+        "status": "done",
+        "task_file": ".project/tasks/T001-first-segment-confidence.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M004",
+        "candidates": [
+          {
+            "base": "bd7f629083174f66f186ea0ab77920c9443557b6",
+            "commit": "9d1e62251766cfe86327849310531a13fe614514",
+            "valid": true
+          }
+        ],
+        "head": "5cad83b3e14ff1a2486284d15af721a2e4656273",
+        "subject": "T002: Make the training-set build parallel, resumable, worker-count independent, and able to stream subsets to the end and count their rows"
+      },
+      "landed_commit": "9d1e62251766cfe86327849310531a13fe614514",
+      "reasons": [],
+      "task": {
+        "base": "bd7f629083174f66f186ea0ab77920c9443557b6",
+        "id": "T002",
+        "status": "done",
+        "task_file": ".project/tasks/T002-parallel-resumable-trainset.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M004",
+        "candidates": [
+          {
+            "base": "bd7f629083174f66f186ea0ab77920c9443557b6",
+            "commit": "c3670e7b3d1f2098e3b191ed17a6c8c7d1f84c94",
+            "valid": true
+          }
+        ],
+        "head": "5cad83b3e14ff1a2486284d15af721a2e4656273",
+        "subject": "T003: Enlarge the model into 10-20M parameters, add the default-off h_last feature with M003 checkpoint compatibility, and split step time into CPU and device parts"
+      },
+      "landed_commit": "c3670e7b3d1f2098e3b191ed17a6c8c7d1f84c94",
+      "reasons": [],
+      "task": {
+        "base": "bd7f629083174f66f186ea0ab77920c9443557b6",
+        "id": "T003",
+        "status": "done",
+        "task_file": ".project/tasks/T003-enlarged-model-hlast-steptime.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M004",
+        "candidates": [
+          {
+            "base": "8fd54de5b64fa6700779d370c6cd71b465b409a1",
+            "commit": "2b429b6ecbfef55d8cced245de1989e9fb158a41",
+            "valid": true
+          }
+        ],
+        "head": "5cad83b3e14ff1a2486284d15af721a2e4656273",
+        "subject": "T004: Mix shards in the training loader with bounded memory, keep evaluation snapshots, log the parameter count, and add the smoke causal+h_last run"
+      },
+      "landed_commit": "2b429b6ecbfef55d8cced245de1989e9fb158a41",
+      "reasons": [],
+      "task": {
+        "base": "8fd54de5b64fa6700779d370c6cd71b465b409a1",
+        "id": "T004",
+        "status": "done",
+        "task_file": ".project/tasks/T004-training-loader-snapshots.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M004",
+        "candidates": [
+          {
+            "base": "2b429b6ecbfef55d8cced245de1989e9fb158a41",
+            "commit": "246484c00c450136705e1ea9c51f788828b5d110",
+            "valid": true
+          }
+        ],
+        "head": "5cad83b3e14ff1a2486284d15af721a2e4656273",
+        "subject": "T005: Add eval.py full-metrics mode with calibration, \u03b8 detach, left-context and boundary-drop breakdowns, and latency in separate outputs"
+      },
+      "landed_commit": "246484c00c450136705e1ea9c51f788828b5d110",
+      "reasons": [],
+      "task": {
+        "base": "2b429b6ecbfef55d8cced245de1989e9fb158a41",
+        "id": "T005",
+        "status": "done",
+        "task_file": ".project/tasks/T005-eval-full-metrics-mode.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M004",
+        "candidates": [
+          {
+            "base": "8fd54de5b64fa6700779d370c6cd71b465b409a1",
+            "commit": "7cbd1da87ff11a49c0c404022442699f63641459",
+            "valid": true
+          }
+        ],
+        "head": "5cad83b3e14ff1a2486284d15af721a2e4656273",
+        "subject": "T006: Export a timing ONNX of the reading encoder and node MLP and measure onnxruntime single-thread latency on real eval lattices at reading length 10/20/40"
+      },
+      "landed_commit": "7cbd1da87ff11a49c0c404022442699f63641459",
+      "reasons": [],
+      "task": {
+        "base": "8fd54de5b64fa6700779d370c6cd71b465b409a1",
+        "id": "T006",
+        "status": "done",
+        "task_file": ".project/tasks/T006-timing-onnx-latency.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M004",
+        "candidates": [
+          {
+            "base": "8fd54de5b64fa6700779d370c6cd71b465b409a1",
+            "commit": "2c131add4867977080969b05dc9dea0e17668d16",
+            "valid": true
+          }
+        ],
+        "head": "5cad83b3e14ff1a2486284d15af721a2e4656273",
+        "subject": "T007: Export the fixed eval set as a byte-stable sweet-ime JSONL under the git-ignored data tree"
+      },
+      "landed_commit": "2c131add4867977080969b05dc9dea0e17668d16",
+      "reasons": [],
+      "task": {
+        "base": "8fd54de5b64fa6700779d370c6cd71b465b409a1",
+        "id": "T007",
+        "status": "done",
+        "task_file": ".project/tasks/T007-sweetime-jsonl-export.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M004",
+        "candidates": [
+          {
+            "base": "6e2b2b7c988de43a66837de33af3749f6624d9d7",
+            "commit": "11da17877639e8834b16bd904d4c2fdb7b43870a",
+            "valid": true
+          }
+        ],
+        "head": "5cad83b3e14ff1a2486284d15af721a2e4656273",
+        "subject": "T008: On the RX 9070, measure step time, count subsets, build the 2M and 400k training sets, train the four main runs, run the full-metrics evaluation, and commit the aggregates"
+      },
+      "landed_commit": "11da17877639e8834b16bd904d4c2fdb7b43870a",
+      "reasons": [],
+      "task": {
+        "base": "6e2b2b7c988de43a66837de33af3749f6624d9d7",
+        "id": "T008",
+        "status": "done",
+        "task_file": ".project/tasks/T008-main-runs-rocm.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M004",
+        "candidates": [
+          {
+            "base": "d02e235a85e936dd445782cf2dc5ae23ef77383f",
+            "commit": "a50ecfe91cbaa51d44a046fee42e2cc201b77d2f",
+            "valid": true
+          }
+        ],
+        "head": "5cad83b3e14ff1a2486284d15af721a2e4656273",
+        "subject": "T009: Write the M004 report with the full-metric comparison, scaling curve, h_last result, breakdowns, step-time split, full-scale estimate, and decision points"
+      },
+      "landed_commit": "a50ecfe91cbaa51d44a046fee42e2cc201b77d2f",
+      "reasons": [],
+      "task": {
+        "base": "d02e235a85e936dd445782cf2dc5ae23ef77383f",
+        "id": "T009",
+        "status": "done",
+        "task_file": ".project/tasks/T009-m004-report.md"
+      }
+    }
+  ]
+}

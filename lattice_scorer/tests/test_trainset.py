@@ -27,7 +27,7 @@ from lattice_scorer.normalize import DEFAULT_RULES_PATH, load_normalizer
 from lattice_scorer.trainset import TrainSample, open_trainset, write_trainset
 from lattice_scorer.trainset import __main__ as cli
 from lattice_scorer.trainset.augment import Working, augment_row, truncate_context
-from lattice_scorer.trainset.build import build_trainset, check_trainset
+from lattice_scorer.trainset.build import TrainsetDirError, build_trainset, check_trainset
 from lattice_scorer.trainset.config import ConfigError, TrainsetConfig, load_trainset_config
 from lattice_scorer.trainset.shards import shard_name
 
@@ -170,9 +170,14 @@ def test_e1_rebuild_is_byte_identical(tmp_path: Path) -> None:
         assert ax.keys() == ay.keys()
         assert all(np.array_equal(ax[k], ay[k]) and ax[k].dtype == ay[k].dtype for k in ax)
 
-    # Rebuilding over an existing directory leaves no stale shards; a different seed changes the selection.
-    _build(tmp_path / "a", _config(rows_per_subset=10))
-    assert sorted(p.name for p in (tmp_path / "a").iterdir()) == ["meta.json", shard_name(0), shard_name(1)]
+    # M004: building another config into an existing build's directory is refused (never overwritten);
+    # the same config is a no-op. A smaller build in a fresh directory has only its own shards;
+    # a different seed changes the selection.
+    with pytest.raises(TrainsetDirError, match="different config"):
+        _build(tmp_path / "a", _config(rows_per_subset=10))
+    assert _build(tmp_path / "a") == meta_a and _tree_bytes(tmp_path / "a") == a
+    _build(tmp_path / "small", _config(rows_per_subset=10))
+    assert sorted(p.name for p in (tmp_path / "small").iterdir()) == ["meta.json", shard_name(0), shard_name(1)]
     _build(tmp_path / "c", _config(seed=1))
     assert _tree_bytes(tmp_path / "c") != b
 

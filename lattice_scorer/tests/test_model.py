@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import torch
+import yaml
 
 import lattice_scorer.model.encoder as encoder_module
 from lattice_scorer.crf.batched import crf_loss
@@ -355,3 +356,151 @@ def test_model_batch_to_moves_everything() -> None:
     b = batch([item(lattice_ame(), "雨")]).to("cpu")
     assert isinstance(b, ModelBatch) and b.packed.gold is not None
     assert b.packed.num_nodes == collate([item(lattice_ame(), "雨").packed]).num_nodes
+
+
+# ---------------------------------------------------------------------------
+# M004: model size, h_last, reading_last (T003)
+
+CONFIG_DIR = Path(__file__).resolve().parent.parent / "configs"
+M004_CONFIGS = (
+    "train-m004-2m-causal.yaml",
+    "train-m004-2m-bidirectional.yaml",
+    "train-m004-400k-causal.yaml",
+    "train-m004-400k-causal-hlast.yaml",
+)
+
+
+def _yaml(name: str) -> dict:
+    return yaml.safe_load((CONFIG_DIR / name).read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("name", M004_CONFIGS)
+def test_m004_parameter_count_in_spec_range(name: str) -> None:
+    cfg = ModelConfig.from_dict(_yaml(name)["model"])
+    assert cfg.d_model % cfg.heads == 0
+    for vocab_size in (6000, 12000):
+        n = sum(p.numel() for p in LatticeScorer(cfg, vocab_size, 2700).parameters())
+        print(f"{name} vocab {vocab_size}: {n} parameters")
+        assert 10_000_000 <= n <= 20_000_000, (name, vocab_size, n)
+
+
+def test_m004_configs_differ_only_as_stated() -> None:
+    base = _yaml("train-m004-2m-causal.yaml")
+
+    def without(d: dict, *paths: tuple[str, ...]) -> dict:
+        d = json.loads(json.dumps(d))
+        for path in paths:
+            node = d
+            for key in path[:-1]:
+                node = node[key]
+            node.pop(path[-1], None)
+        return d
+
+    strip = (("trainset",), ("model", "direction"), ("model", "h_last"))
+    expected = {
+        "train-m004-2m-bidirectional.yaml": ("data/trainset/m004-2m", "bidirectional", None),
+        "train-m004-400k-causal.yaml": ("data/trainset/m004-400k", "causal", None),
+        "train-m004-400k-causal-hlast.yaml": ("data/trainset/m004-400k", "causal", True),
+    }
+    assert (base["trainset"], base["model"]["direction"], base["model"].get("h_last")) == (
+        "data/trainset/m004-2m", "causal", None)
+    for name, (trainset, direction, h_last) in expected.items():
+        other = _yaml(name)
+        assert (other["trainset"], other["model"]["direction"], other["model"].get("h_last")) == (trainset, direction, h_last)
+        assert without(other, *strip) == without(base, *strip), name
+
+
+def test_h_last_defaults_false_and_validates() -> None:
+    d = {k: v for k, v in DEFAULT_MODEL_CONFIG.items() if k != "h_last"}
+    cfg = ModelConfig.from_dict(d)
+    assert cfg.h_last is False and cfg.to_dict()["h_last"] is False
+    assert ModelConfig.from_dict({**d, "h_last": True}).h_last is True
+    with pytest.raises(ModelConfigError, match="h_last"):
+        ModelConfig.from_dict({**d, "h_last": 1})
+    # Only h_last is defaulted: any other missing key still raises naming it.
+    with pytest.raises(ModelConfigError, match="alpha_init"):
+        ModelConfig.from_dict({k: v for k, v in d.items() if k != "alpha_init"})
+
+
+@pytest.mark.parametrize("direction", ["causal", "bidirectional"])
+def test_m003_shaped_state_dict_loads_with_identical_scores(direction: str) -> None:
+    # An M003 config dict has no h_last key; its state dict must load unchanged.
+    m003 = {k: v for k, v in small_config(direction).to_dict().items() if k != "h_last"}
+    torch.manual_seed(1)
+    old = LatticeScorer(ModelConfig.from_dict(m003), len(vocab()), NUM_POS).eval()
+    state = {k: v.clone() for k, v in old.state_dict().items()}
+    assert state["node_mlp.0.weight"].shape[1] == 3 * 32 + old.candidate_encoder.output_dim
+    new = LatticeScorer(ModelConfig.from_dict(json.loads(json.dumps(m003))), len(vocab()), NUM_POS)
+    new.load_state_dict(state)
+    new.eval()
+    b = batch([item(lattice_ame(), "雨", "今日は"), item(lattice_long(), "雨が降る")])
+    with torch.no_grad():
+        n_old, e_old = old(b)
+        n_new, e_new = new(b)
+        hidden = new.encoder(b.tokens, b.token_mask)
+        cand = new.candidate_vectors(b)
+        h_s = hidden[b.packed.node_sample, b.span_start]
+        h_e = hidden[b.packed.node_sample, b.span_end]
+        m003_raw = new.node_mlp(torch.cat([h_s, h_e, h_e - h_s, cand], dim=-1)).squeeze(-1).float()
+    assert torch.equal(n_old, n_new) and torch.equal(e_old, e_new)
+    assert torch.equal(n_new, torch.where(b.is_span, m003_raw, torch.zeros_like(m003_raw)))
+
+
+def test_reading_last_values() -> None:
+    v = vocab()
+    b = build_batch([item(lattice_ame(), None, ""), item(lattice_long(), None, "今日は")], v, STATS, 8)
+    # Empty context: [SEP] あ め -> last reading token 2; context 今日は: 3 + SEP + 5 -> 8.
+    assert b.reading_last.dtype == torch.int64
+    assert b.reading_last.tolist() == [2, 8]
+    assert torch.equal(b.reading_last, b.reading_start + torch.tensor([2, 5]) - 1)
+    assert b.to("cpu").reading_last.tolist() == [2, 8]
+    # Empty reading: reading_last is the SEP token (reading_start - 1).
+    empty = Lattice("", [bos(), eos(0)])
+    e = build_batch([ModelItem("今日", "", pack_sample(empty, conn()))], v, STATS, 8)
+    assert e.reading_start.tolist() == [3] and e.reading_last.tolist() == [2]
+    assert e.tokens[0, 2].item() == Vocab.SEP
+
+
+def test_h_last_score_nodes_layout() -> None:
+    m = model("causal", h_last=True)
+    assert m.node_mlp[0].in_features == 4 * 32 + m.candidate_encoder.output_dim
+    b = batch([item(lattice_ame(), "雨", "今日は"), item(lattice_long(), "雨が降る")])
+    with torch.no_grad():
+        hidden = m.encoder(b.tokens, b.token_mask)
+        cand = m.candidate_vectors(b)
+        s = b.packed.node_sample
+        h_s, h_e = hidden[s, b.span_start], hidden[s, b.span_end]
+        h_last = hidden[s, b.reading_last[s]]
+        expected = m.node_mlp(torch.cat([h_s, h_e, h_e - h_s, h_last, cand], dim=-1)).squeeze(-1).float()
+        raw = m.score_nodes(hidden, s, b.span_start, b.span_end, b.reading_last, cand)
+        node, _ = m(b)
+    assert raw.dtype == torch.float32 and torch.equal(raw, expected)
+    assert torch.equal(node, torch.where(b.is_span, raw, torch.zeros_like(raw)))
+
+
+@pytest.mark.parametrize("h_last", [False, True])
+def test_h_last_makes_causal_scores_see_the_last_reading_token(h_last: bool) -> None:
+    m = model("causal", h_last=h_last)
+    lat = lattice_long()
+    pos = 3  # ふ -> ぶ; nodes ending at or before 3 do not cover it
+    a = batch([ModelItem("今日は", lat.reading, pack_sample(lat, conn()))])
+    c = batch([_changed_item(lat, pos, "ぶ", "今日は")])
+    with torch.no_grad():
+        na, _ = m(a)
+        nc, _ = m(c)
+    before = torch.from_numpy(lat_ends(lat)) <= pos
+    diff = (na[before & a.is_span] - nc[before & a.is_span]).abs().max()
+    if h_last:
+        assert diff > 1e-6
+    else:
+        assert diff <= 1e-6
+
+
+def test_h_last_fp32_forward_and_crf_on_cpu() -> None:
+    m = model("causal", h_last=True)
+    b = batch([item(lattice_ame(), "飴"), item(lattice_long(), "雨が降る")])
+    node, edge = m(b)
+    assert node.dtype == torch.float32 and edge.dtype == torch.float32 and torch.isfinite(node).all()
+    loss = crf_loss(b.packed.lattice, b.packed.gold, node, edge).sum()
+    loss.backward()
+    assert torch.isfinite(loss) and m.node_mlp[0].weight.grad is not None

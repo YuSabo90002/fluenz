@@ -18,7 +18,10 @@ import yaml
 from lattice_scorer.data.stream import SUBSETS
 from lattice_scorer.evalset.config import ConfigError, EvalsetConfig, display_path, load_evalset_config, resolve
 
-__all__ = ["AUGMENT_KINDS", "ConfigError", "TrainsetConfig", "load_trainset_config"]
+__all__ = ["ALL_ROWS", "AUGMENT_KINDS", "ConfigError", "TrainsetConfig", "load_trainset_config"]
+
+#: ``rows_per_subset`` value meaning "no cap: process each subset to the end of its stream".
+ALL_ROWS = "all"
 
 #: Augmentation kinds, in the order they are applied and listed in ``TrainSample.augment``.
 AUGMENT_KINDS: tuple[str, ...] = ("partial", "head_to_context", "empty_context")
@@ -32,22 +35,30 @@ _TOP_KEYS = (
     "augment",
     "selection",
     "shard_size",
+    "workers",
 )
 _SELECTION_KEYS = ("seed", "buffer_size")
 
 
 @dataclass(frozen=True)
 class TrainsetConfig:
+    """``rows_per_subset`` is an int cap or ``None`` (``all`` in the YAML: no cap).
+
+    ``workers`` (build processes, default 1) never reaches ``as_meta``: the
+    built set does not depend on it.
+    """
+
     evalset_config: Path
     evalset: EvalsetConfig
     out_dir: Path
     subsets: tuple[str, ...]
-    rows_per_subset: int
+    rows_per_subset: int | None
     ctx_max_len: int
     fractions: dict[str, float]
     seed: int
     buffer_size: int
     shard_size: int
+    workers: int = 1
 
     def as_meta(self) -> dict[str, Any]:
         """The build config as plain JSON data (paths relative to ``lattice_scorer/``)."""
@@ -55,7 +66,7 @@ class TrainsetConfig:
             "evalset_config": display_path(self.evalset_config),
             "out_dir": display_path(self.out_dir),
             "subsets": list(self.subsets),
-            "rows_per_subset": self.rows_per_subset,
+            "rows_per_subset": ALL_ROWS if self.rows_per_subset is None else self.rows_per_subset,
             "ctx_max_len": self.ctx_max_len,
             "augment": {kind: self.fractions[kind] for kind in AUGMENT_KINDS},
             "selection": {"method": "buffered_shuffle", "seed": self.seed, "buffer_size": self.buffer_size},
@@ -95,9 +106,15 @@ def load_trainset_config(path: Path) -> TrainsetConfig:
     unknown = [s for s in subsets if s not in SUBSETS]
     if not subsets or unknown or len(set(subsets)) != len(subsets):
         raise ConfigError(f"config key subsets must list distinct names from {SUBSETS}, got {subsets!r}")
-    rows = _get(raw, "rows_per_subset", int, "")
-    if rows < 0:
-        raise ConfigError("config key rows_per_subset must be non-negative")
+    rows_value = _get(raw, "rows_per_subset", (int, str), "")
+    if isinstance(rows_value, str):
+        if rows_value != ALL_ROWS:
+            raise ConfigError(f"config key rows_per_subset must be a non-negative int or {ALL_ROWS!r}, got {rows_value!r}")
+        rows: int | None = None
+    else:
+        if rows_value < 0:
+            raise ConfigError("config key rows_per_subset must be non-negative")
+        rows = rows_value
     ctx_max_len = _get(raw, "ctx_max_len", int, "")
     if ctx_max_len < 0:
         raise ConfigError("config key ctx_max_len must be non-negative")
@@ -120,6 +137,11 @@ def load_trainset_config(path: Path) -> TrainsetConfig:
     shard_size = _get(raw, "shard_size", int, "")
     if shard_size < 1:
         raise ConfigError("config key shard_size must be positive")
+    workers = 1
+    if "workers" in raw:
+        workers = _get(raw, "workers", int, "")
+        if workers < 1:
+            raise ConfigError("config key workers must be at least 1")
 
     evalset_path = resolve(evalset_value)
     if not evalset_path.is_file():
@@ -142,4 +164,5 @@ def load_trainset_config(path: Path) -> TrainsetConfig:
         seed=seed,
         buffer_size=buffer_size,
         shard_size=shard_size,
+        workers=workers,
     )

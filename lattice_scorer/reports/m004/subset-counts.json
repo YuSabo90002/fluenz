@@ -1,0 +1,14 @@
+{
+  "dataset_revision": "7d9c9ea36347b638a627c1d264da48ebc7eb38aa",
+  "seconds": 9060.438,
+  "subsets": {
+    "train_llm-jp-corpus-v3.jsonl": {
+      "rows": 171487973,
+      "train_partition": 166272412
+    },
+    "train_wikipedia.jsonl": {
+      "rows": 17493369,
+      "train_partition": 16946336
+    }
+  }
+}

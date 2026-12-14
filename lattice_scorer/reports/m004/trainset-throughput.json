@@ -1,0 +1,43 @@
+{
+  "config": "configs/trainset-throughput.yaml",
+  "cpu_count": 16,
+  "identical": true,
+  "identical_check": "diff -r -x build-log.jsonl of the two output directories (meta.json and every shard byte-identical)",
+  "projection": {
+    "basis": "parallel run (12 workers): samples / steady_samples_per_second + first_shard_seconds; HF streaming throughput assumed unchanged at scale",
+    "trainset-m004-2m": {
+      "config": "configs/trainset-m004-2m.yaml",
+      "hours": 1.44,
+      "hours_single_process": 3.04,
+      "samples": 2000000
+    },
+    "trainset-m004-400k": {
+      "config": "configs/trainset-m004-400k.yaml",
+      "hours": 0.29,
+      "hours_single_process": 0.61,
+      "samples": 400000
+    }
+  },
+  "rows_per_subset": 2000,
+  "runs": [
+    {
+      "first_shard_seconds": 4.339,
+      "samples": 4000,
+      "samples_per_second": 161.032,
+      "seconds": 24.84,
+      "steady_samples_per_second": 183.0,
+      "workers": 1
+    },
+    {
+      "first_shard_seconds": 16.924,
+      "samples": 4000,
+      "samples_per_second": 130.94,
+      "seconds": 30.548,
+      "steady_samples_per_second": 386.8,
+      "workers": 12
+    }
+  ],
+  "samples_total": 4000,
+  "source": "build-log.jsonl done/progress records of each run (2026-12-14, task T002, commit base bd7f629 plus this task's patch)",
+  "steady_rate_basis": "(samples at the last shard - samples at the first shard) / (seconds between them); excludes start-up (worker dictionary loading, first stream buffer fill)"
+}

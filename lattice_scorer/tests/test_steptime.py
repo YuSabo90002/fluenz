@@ -15,11 +15,12 @@ import pytest
 import torch
 
 from lattice_scorer.device import PROBE_KEYS
-from lattice_scorer.training.steptime import STEPTIME_KEYS, main
+from lattice_scorer.training.steptime import STEPTIME_BREAKDOWN_KEYS, STEPTIME_KEYS, main
 from test_train import write_config, write_set
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 REPORT_DIR = PROJECT_DIR / "reports" / "m003"
+M004_DIR = PROJECT_DIR / "reports" / "m004"
 TIMINGS = ("load_ms_median", "step_ms_median", "total_ms_median", "samples_per_second")
 
 
@@ -55,6 +56,13 @@ def test_steptime_cli_on_synthetic_trainset(tmp_path: Path, capsys: pytest.Captu
     assert record["total_ms_median"] >= record["step_ms_median"]
     md = (out / "steptime.md").read_text(encoding="utf-8")
     assert "data loader wait" in md and "Samples per second" in md
+    # M004 CPU/device split, measured in the main process.
+    assert STEPTIME_BREAKDOWN_KEYS == (
+        "read_ms_median", "featurize_ms_median", "to_device_ms_median", "device_ms_median", "num_parameters")
+    for key in STEPTIME_BREAKDOWN_KEYS:
+        assert record[key] > 0, key
+    assert isinstance(record["num_parameters"], int)
+    assert "feature building" in md and "device step" in md
     # No checkpoints or logs.
     assert sorted(p.name for p in out.iterdir()) == ["steptime.json", "steptime.md"]
     capsys.readouterr()
@@ -93,3 +101,15 @@ def test_committed_probe_and_gpu_artifacts() -> None:
     else:
         assert isinstance(probe["reason"], str) and probe["reason"].strip()
         assert not gpu_json.exists()
+
+
+def test_committed_m004_cpu_steptime() -> None:
+    record = json.loads((M004_DIR / "steptime-cpu.json").read_text(encoding="utf-8"))
+    for key in STEPTIME_KEYS + STEPTIME_BREAKDOWN_KEYS:
+        assert key in record, key
+    assert record["device"] == "cpu"
+    for key in TIMINGS + STEPTIME_BREAKDOWN_KEYS:
+        assert record[key] > 0, key
+    assert record["direction"] == "causal" and record["config"].endswith("train-m004-2m-causal.yaml")
+    # The smoke vocabulary is small, so num_parameters is not held to the 10-20M range here.
+    assert record["model"]["d_model"] == 384 and record["model"]["h_last"] is False
