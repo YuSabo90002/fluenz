@@ -51,7 +51,7 @@ M004 の計時用 ONNX は、入出力が §10.2 と違う：バッチとマス�
    - 対象は `m004-2m-causal` で、エクスポート時の例とは違う複数の (L, N) で測る。少なくとも N = 1、N = 2、L = 97、N ≥ 1000 を含める。
    - 両グラフとも、すべての組で 1e-4 以内に収まる。
    - 結果は、コミットした成果物（JSON と表）で確かめられる。
-4. コミットした `lattice_scorer/testvectors/*.json` に約 20 例がある。
+4. コミットした `lattice_scorer/testvectors/*.json.gz` に約 20 例がある。各ファイルはインデントなしの JSON を gzip で圧縮したもの（C1）。
    - 各例には、入力ラティス、ノードスコア、辺スコア、Viterbi 経路、N-best、周辺確率がある。
    - `uv run pytest` は Mozc データや学習済みチェックポイントがなくても動く。各例の DP の結果が、Python 参照実装を JSON の入力に当てた結果と一致することを確かめる。
    - 各例のノードスコアは、`m004-2m-causal` の PyTorch 出力から作る。
@@ -70,7 +70,7 @@ M004 の計時用 ONNX は、入出力が §10.2 と違う：バッチとマス�
 | E3 | SC2 | boundary | held-out | L が 97 を超える入力は ONNX の範囲外とし、付属ファイルに上限を書く。Python 側の参照入力の組み立てで、上限を超えたら左文脈を最後の 32 文字に切る。読みが 64 文字を超える入力はエラーにする（M004 までと同じ規則） |
 | E4 | SC1 | adjacency | held-out | BOS／EOS（start = end）のノードも `node_start`／`node_end` に含めて渡し、グラフ内でスコアを 0 にする。ノードの順序は `Lattice.nodes` の順（BOS が先頭、EOS が末尾） |
 | E5 | SC1 | precision | held-out | `node_cost` は Mozc の生のコストを受け取り、グラフ内で (cost − mean) / std に正規化する。生のコストを渡した ONNX の出力が、PyTorch の `build_batch` 経由の出力と 1e-4 以内で一致する |
-| E6 | SC4 | encoding | held-out | testvectors の文字は UTF-8 の JSON 文字列で書き、文字 ID も併記する。キーの順序と数値の書式（float は JSON の数値、整数は整数）は固定し、作り直すとバイト単位で同じになる |
+| E6 | SC4 | encoding | held-out | testvectors の文字は UTF-8 の JSON 文字列で書き、文字 ID も併記する。キーの順序と数値の書式（float は JSON の数値、整数は整数）は固定する。インデントなしで書き、gzip の時刻とファイル名を固定して圧縮するので、作り直すと `.json.gz` がバイト単位で同じになる（C1） |
 | E7 | SC4 | ordering | held-out | N-best は経路の N-best（`reference.nbest`、上位 5、同点は `path_order_key` で決める）。評価で使う異なり表記の N-best ではない |
 | E8 | SC4 | empty | held-out | 周辺確率と文節化に使う境界判定（Mozc セグメンタの結果）は、各例の JSON に埋め込む。テストは `data/mozc` がなくても動き、スキップしない |
 | E9 | SC4 | precision | held-out | testvectors の数値（ノードスコア、辺スコア、Viterbi のスコア、周辺確率）は CPU の float64 参照実装で作る。テストでの比較は 1e-9 以内（DP の再計算）で行う |
@@ -180,4 +180,4 @@ M004 の計時用 ONNX は、入出力が §10.2 と違う：バッチとマス�
 
 ## Corrections
 
-- None
+- C1 2026-12-14: testvectors の容量（実モデルでインデント付き JSON 20 件が合計 42.7 MB）についての質問に、ユーザー回答「gzip 圧縮する (推奨)」。SC4 と E6 を、インデントなしの JSON を gzip で圧縮した `testvectors/*.json.gz`（合計約 2 MB、中身は同じ）に改めた。仕様書 §10.3 の「testvectors/*.json」からは拡張子だけが変わる。

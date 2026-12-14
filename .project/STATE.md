@@ -2,10 +2,10 @@
 pipeline: gsd-path/v2
 project: fluenz
 milestone: onnx-export
-phase: build
+phase: plan
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: blocked
+status: done
 branch: gsd-path/M005
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -98,3 +98,8 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-14 — build — wave 1/3 done, 1 review cycle(s): pass
 - 2026-12-14 — build — wave 2/3 done, 1 review cycle(s): pass
 - 2026-12-14 — build — user ruling on testvector size (42.7 MB as indented JSON): "gzip 圧縮する (推奨)" — SC4 testvectors/*.json must change to gzip; build intent corrections needed before T004
+- 2026-12-14 — define — build intent corrections requested
+- 2026-12-14 — define — build recovery: {"base": "658044ec7211cef33b95b63fc29daf399e1b2a73", "branch": "gsd-path/M005", "kind": "define", "source": "build"}
+- 2026-12-14 — define — milestone intent approved
+- 2026-12-14 — plan — planning started
+- 2026-12-14 — plan — plan approved

@@ -20,7 +20,8 @@ Project verify: `nix develop -c sh -c 'cd lattice_scorer && uv sync --extra cpu 
      parity table, latency, and testvectors; E8, E9, N1) and
      test_m005_report.py. The real-checkpoint export, parity, testvector
      generation and latency are not rerun here: T004 commits their outputs
-     (check.json/check.md and testvectors JSON; never ONNX, checkpoints,
+     (check.json/check.md and the gzip-compressed testvectors NN.json.gz,
+     INTENT C1; never ONNX, checkpoints,
      Mozc files, or dataset text). The M005 tail adds a few minutes to the
      ~45 min M004 chain (tiny model, CPU). -->
 
@@ -77,7 +78,14 @@ Review depth: full
 
 ## Wave 3 — real-model artifacts and report
 
-Goal: In the primary checkout's data (absolute paths), export
+Goal: First switch the testvector serialization to INTENT correction C1:
+compact (unindented) JSON gzip-compressed with a fixed mtime and no file
+name, one `NN.json.gz` per sentence, written and checked by
+`lattice_scorer/src/lattice_scorer/testvectors.py` and read by
+`load_testvectors` in `lattice_scorer/src/lattice_scorer/export/check.py`,
+with the landed T002/T003 tests updated and E6 now pinning byte-identical
+`.json.gz` regeneration (T004; content and checks unchanged). Then, in the
+primary checkout's data (absolute paths), export
 `m004-2m-causal`, generate and commit the 20 testvectors, run the check with
 the testvectors added, and commit `reports/m005/check.json`/`check.md`
 with an artifact test that checks the parity table, latency rows, named
@@ -119,13 +127,13 @@ Walkthrough:
 ### testvectors JSON — T004
 
 Criteria: SC4
-Entry: `lattice_scorer/testvectors/*.json` at the reviewed commit, checked with `nix develop -c sh -c 'cd lattice_scorer && uv run python -m lattice_scorer.testvectors check --dir=testvectors'` (no Mozc data or checkpoint needed).
+Entry: `lattice_scorer/testvectors/*.json.gz` at the reviewed commit, checked with `nix develop -c sh -c 'cd lattice_scorer && uv run python -m lattice_scorer.testvectors check --dir=testvectors'` (no Mozc data or checkpoint needed).
 States: empty — `check` on a missing or empty directory exits 2 with `error: ...`; loading — one stderr line per file checked; error — a tampered file (for example one changed node score or a removed key) exits 1 naming the file and the failing field; success — exit 0 reporting 20 files ok.
 Walkthrough:
-1. Run the Entry command in a fresh checkout without `lattice_scorer/data/`; confirm exit 0 and 20 files.
-2. Open one file; confirm keys `format`, `id`, `model`, `left_context`, `reading`, `output`, `onnx_inputs`, `nodes`, `node_scores`, `edges`, `viterbi`, `nbest`, `marginals` in that order, UTF-8 characters (not `\u` escapes) with char ids in `onnx_inputs.tokens`/`surface_ids`, and `model.checkpoint_sha256` equal to `reports/m005/check.json` `metadata.checkpoint_sha256`.
+1. Run the Entry command in a fresh checkout without `lattice_scorer/data/`; confirm exit 0 and 20 files; `git ls-files lattice_scorer/testvectors` lists exactly `01.json.gz` … `20.json.gz` and `du -cb` of them totals a few MB, not tens.
+2. Run `gzip -lv` on one file (no original name, a fixed date) and `gzip -dc` it; confirm a single line of compact JSON (no indentation) with keys `format`, `id`, `model`, `left_context`, `reading`, `output`, `onnx_inputs`, `nodes`, `node_scores`, `edges`, `viterbi`, `nbest`, `marginals` in that order, UTF-8 characters (not `\u` escapes) with char ids in `onnx_inputs.tokens`/`surface_ids`, and `model.checkpoint_sha256` equal to `reports/m005/check.json` `metadata.checkpoint_sha256`.
 3. Confirm `nbest` has at most 5 paths sorted by score with `nbest[0].path == viterbi.path`, every edge has `is_boundary`, and `marginals.first_segment` rows are sorted by `(end, surface)`.
-4. Copy the directory to `data/tv-tamper/`, change one `node_scores` value by 1e-3 in one file, run `check --dir=data/tv-tamper`; confirm exit 1 naming that file.
+4. Copy the directory to `data/tv-tamper/`, decompress one file, change one `node_scores` value by 1e-3, recompress it under the same name, run `check --dir=data/tv-tamper`; confirm exit 1 naming that file.
 5. Find the vectors with an empty left context, a left context longer than 32 characters (its `tokens` start with the last 32 context characters), an identity node, and a single-segment Viterbi path.
 6. Run `uv run pytest -rs tests/test_m005_artifacts.py` without `data/mozc`; confirm no skips.
 
@@ -150,7 +158,7 @@ Walkthrough:
 | E3 | T001 | lattice_scorer/tests/test_export.py::test_e3_input_limits |
 | E4 | T001 | lattice_scorer/tests/test_export.py::test_e4_bos_eos_rows_score_zero |
 | E5 | T001 | lattice_scorer/tests/test_export.py::test_e5_raw_cost_matches_build_batch |
-| E6 | T003 | lattice_scorer/tests/test_testvectors.py::test_e6_regeneration_is_byte_identical |
+| E6 | T004 | lattice_scorer/tests/test_testvectors.py::test_e6_regeneration_is_byte_identical |
 | E7 | T003 | lattice_scorer/tests/test_testvectors.py::test_e7_path_nbest_top5 |
 | E8 | T004 | lattice_scorer/tests/test_m005_artifacts.py::test_e8_committed_vectors_check_without_mozc |
 | E9 | T004 | lattice_scorer/tests/test_m005_artifacts.py::test_e9_dp_recomputed_within_1e9 |
@@ -169,9 +177,9 @@ its report test.
 ## Docs audit queue
 
 - DOCS-AUDIT User rulings rows 1 and 8 (`export.py`, `testvectors/`,
-  `cand_encoder.onnx`, `scorer.onnx`, `testvectors/*.json`; fix-code) are
+  `cand_encoder.onnx`, `scorer.onnx`, spec §10.3 testvectors; fix-code) are
   absorbed by T001 (export.py and both graphs) and T004 (committed
-  `testvectors/`); the orchestrator sets each row's Planned field to `T001,
+  `testvectors/`, as `NN.json.gz` per INTENT C1); the orchestrator sets each row's Planned field to `T001,
   T004` when this plan is approved.
 - Row 19 (spec §12 M5: ONNX, attachment files, testvectors, onnxruntime vs
   PyTorch within 1e-4; fix-code) is absorbed by T004 (with T001-T003); set
@@ -192,7 +200,14 @@ its report test.
 - T002 and T003 share no file. T002 reads testvector JSON only through the
   shape in the Interface contract (its tests write their own fixture), so it
   does not depend on T003.
-- T004 → T001, T002, T003: it runs `export.py`, `testvectors generate/check`,
+- T004 → T001, T002, T003: it changes the T003 files
+  (`lattice_scorer/src/lattice_scorer/testvectors.py`,
+  `lattice_scorer/configs/testvectors.yaml`,
+  `lattice_scorer/tests/test_testvectors.py`) and the T002 files
+  (`lattice_scorer/src/lattice_scorer/export/check.py`,
+  `lattice_scorer/tests/test_export_check.py`) for the gzip format of INTENT
+  C1 (file overlap; its Verify runs both tasks' tests and every test their
+  Verify runs), it runs `export.py`, `testvectors generate/check`,
   and `export.check --testvectors` on the real checkpoint, and its artifact
   test imports `check_vector`, `dump_vector`, `evalset_collisions`,
   `TESTVECTOR_KEYS` (T003) and `render_markdown`, `PARITY_KEYS`,

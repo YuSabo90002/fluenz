@@ -1,6 +1,6 @@
 ---
 id: T004
-title: Export m004-2m-causal, generate the 20 testvectors, run the parity and latency check on the real model, and commit the testvectors and check table with an offline artifact test
+title: Switch testvectors to gzip-compressed compact JSON (.json.gz), then export m004-2m-causal, generate the 20 testvectors, run the parity and latency check on the real model, and commit the testvectors and check table with an offline artifact test
 wave: 3
 deps: [T001, T002, T003]
 status: pending
@@ -9,32 +9,37 @@ base: null
 worktree: null
 task_branch: null
 files:
-  - lattice_scorer/testvectors/01.json
-  - lattice_scorer/testvectors/02.json
-  - lattice_scorer/testvectors/03.json
-  - lattice_scorer/testvectors/04.json
-  - lattice_scorer/testvectors/05.json
-  - lattice_scorer/testvectors/06.json
-  - lattice_scorer/testvectors/07.json
-  - lattice_scorer/testvectors/08.json
-  - lattice_scorer/testvectors/09.json
-  - lattice_scorer/testvectors/10.json
-  - lattice_scorer/testvectors/11.json
-  - lattice_scorer/testvectors/12.json
-  - lattice_scorer/testvectors/13.json
-  - lattice_scorer/testvectors/14.json
-  - lattice_scorer/testvectors/15.json
-  - lattice_scorer/testvectors/16.json
-  - lattice_scorer/testvectors/17.json
-  - lattice_scorer/testvectors/18.json
-  - lattice_scorer/testvectors/19.json
-  - lattice_scorer/testvectors/20.json
+  - lattice_scorer/src/lattice_scorer/testvectors.py
+  - lattice_scorer/configs/testvectors.yaml
+  - lattice_scorer/tests/test_testvectors.py
+  - lattice_scorer/src/lattice_scorer/export/check.py
+  - lattice_scorer/tests/test_export_check.py
+  - lattice_scorer/testvectors/01.json.gz
+  - lattice_scorer/testvectors/02.json.gz
+  - lattice_scorer/testvectors/03.json.gz
+  - lattice_scorer/testvectors/04.json.gz
+  - lattice_scorer/testvectors/05.json.gz
+  - lattice_scorer/testvectors/06.json.gz
+  - lattice_scorer/testvectors/07.json.gz
+  - lattice_scorer/testvectors/08.json.gz
+  - lattice_scorer/testvectors/09.json.gz
+  - lattice_scorer/testvectors/10.json.gz
+  - lattice_scorer/testvectors/11.json.gz
+  - lattice_scorer/testvectors/12.json.gz
+  - lattice_scorer/testvectors/13.json.gz
+  - lattice_scorer/testvectors/14.json.gz
+  - lattice_scorer/testvectors/15.json.gz
+  - lattice_scorer/testvectors/16.json.gz
+  - lattice_scorer/testvectors/17.json.gz
+  - lattice_scorer/testvectors/18.json.gz
+  - lattice_scorer/testvectors/19.json.gz
+  - lattice_scorer/testvectors/20.json.gz
   - lattice_scorer/reports/m005/check.json
   - lattice_scorer/reports/m005/check.md
   - lattice_scorer/tests/test_m005_artifacts.py
 ---
 
-# T004 — Export m004-2m-causal, generate the 20 testvectors, run the parity and latency check on the real model, and commit the testvectors and check table with an offline artifact test
+# T004 — Switch testvectors to gzip-compressed compact JSON (.json.gz), then export m004-2m-causal, generate the 20 testvectors, run the parity and latency check on the real model, and commit the testvectors and check table with an offline artifact test
 
 ## Context
 
@@ -45,7 +50,7 @@ cost mean 7526.24, std 7628.67, fp32) and the Mozc data exist only in the
 primary checkout's git-ignored
 `/home/yuta/Documents/fluenz/lattice_scorer/data/`, so every command takes
 absolute paths there, and results are proven by committed artifacts: the
-20 testvectors (`lattice_scorer/testvectors/*.json`) and the check outputs
+20 testvectors (`lattice_scorer/testvectors/*.json.gz`) and the check outputs
 (`lattice_scorer/reports/m005/check.json`/`check.md`). The ONNX files and
 `attachment.json` stay in `data/` (user ruling "ONNX はコミットしない
 (推奨)"); `check.json` metadata carries their sha256s, the named axes, and
@@ -53,8 +58,49 @@ the checkpoint identity. CPU only (`uv sync --extra cpu`; E10). Never commit
 ONNX, checkpoints, Mozc files, dataset text, or eval JSONL (LESSONS 002:
 absence checks scoped to `git ls-files lattice_scorer`).
 
+INTENT correction C1 (user ruling 「gzip 圧縮する (推奨)」 on testvector size:
+indented JSON from the real model was 42.7 MB for 20 files, edges dominate;
+compact JSON about 27 MB; compact plus gzip about 2 MB): SC4 now requires
+`lattice_scorer/testvectors/*.json.gz`, each compact (unindented) JSON
+gzip-compressed, and E6 requires a fixed gzip mtime and file name so that
+regeneration gives byte-identical `.json.gz` files. The landed T003 tool
+writes indented `NN.json` through `dump_vector` and `check_dir` globs
+`*.json`; the landed T002 `load_testvectors` in
+`lattice_scorer/src/lattice_scorer/export/check.py` reads `*.json`. This
+task changes only their serialization (the content, `TESTVECTOR_KEYS`, key
+order, number format, and every check stay as they are) before the
+real-model run. Spec §10.3 names `testvectors/*.json`; per C1 only the
+extension differs. SYNTHESIS Settled "Artifact location" says
+`testvectors/*.json`; INTENT C1 outranks it (AGENTS.md authority order).
+
 ## Approach
 
+- Serialization first (INTENT C1, E6), in
+  `lattice_scorer/src/lattice_scorer/testvectors.py`: `dump_vector` becomes
+  the compact payload, `compress_vector` and `read_vector` are added,
+  `file_name` gives `NN.json.gz`, `generate` writes
+  `compress_vector(dump_vector(data))` atomically, and `check_dir` plus the
+  CLI's empty-directory check use `*.json.gz` (exact shapes in Interface
+  contract). Use the standard-library `gzip` module with `mtime=0` and no
+  file name; the compressed bytes depend on the zlib build, so `check_dir`
+  proves canonical form on the decompressed payload and the gzip header
+  fields (mtime, FNAME flag), while byte identity of the whole `.json.gz`
+  is proven by regenerating in the same environment (E6 test and step 2
+  below). Update the module docstring and the comment in
+  `lattice_scorer/configs/testvectors.yaml` that name `NN.json`.
+  `load_testvectors` in `lattice_scorer/src/lattice_scorer/export/check.py`
+  reads `*.json.gz` (gunzip, then UTF-8 JSON) with the same errors; its
+  help text and messages say `*.json.gz`.
+- Update the landed tests to the new format without weakening them:
+  `lattice_scorer/tests/test_testvectors.py` (file names `NN.json.gz`;
+  `test_e6_regeneration_is_byte_identical` asserts byte-identical
+  `.json.gz` on regeneration, gzip header mtime 0 and no file name, no
+  indentation in the payload (no newline before the trailing one, no
+  `": "`), UTF-8 characters with char ids, fixed key order and number
+  format; `test_check_dir_names_files_and_canonical_bytes` keeps a
+  non-canonical-payload case and adds a non-zero-mtime or named-header
+  case) and `lattice_scorer/tests/test_export_check.py` (its testvector
+  fixture writes `01.json.gz`). Keep every other T002/T003 assertion.
 - Environment: `nix develop -c sh -c 'cd lattice_scorer && uv sync --extra cpu && ...'`
   from the repo root of your checkout. Paths: `CK=/home/yuta/Documents/fluenz/lattice_scorer/data/runs/m004-2m-causal/checkpoint.pt`,
   `MOZC=/home/yuta/Documents/fluenz/lattice_scorer/data/mozc` (read only;
@@ -67,7 +113,8 @@ absence checks scoped to `git ls-files lattice_scorer`).
      (exit 0; Log the stdout summary and `dim_params` of both files).
   2. `uv run python -m lattice_scorer.testvectors generate --checkpoint $CK --mozc-dir $MOZC --out-dir testvectors`,
      then again with `--out-dir data/testvectors-regen` and
-     `diff -r testvectors data/testvectors-regen` (E6; Log the empty diff),
+     `diff -r testvectors data/testvectors-regen` (E6; Log the empty diff
+     and `du -cb testvectors/*.json.gz` total),
      then `uv run python -m lattice_scorer.testvectors check --dir testvectors` (exit 0).
   3. `uv run python -m lattice_scorer.export.check --checkpoint $CK --onnx-dir data/export/m004-2m-causal --mozc-dir $MOZC --testvectors testvectors --out-dir data/export-check/m004-2m-causal`
      (exit 0; no `--skip-latency`), then copy `check.json` and `check.md`
@@ -105,9 +152,11 @@ absence checks scoped to `git ls-files lattice_scorer`).
     paths, and their scores, `log_z`, node and boundary marginals, and the
     first-segment table recomputed with `lattice_scorer.crf.reference`
     from the JSON match within `DP_TOLERANCE` (1e-9).
-  - Also: exactly the 20 files `01.json` … `20.json`; key order `TESTVECTOR_KEYS` and
-    `dump_vector(json.loads(bytes)) == bytes` for each (E6 on the committed
-    set); every `model.checkpoint_sha256` equals
+  - Also: exactly the 20 files `01.json.gz` … `20.json.gz` and no other
+    file in `lattice_scorer/testvectors/`; for each, the gzip header has
+    mtime 0 and no file name, key order is `TESTVECTOR_KEYS`, and
+    `dump_vector(json.loads(payload)) == payload` for the decompressed
+    payload (E6 on the committed set); every `model.checkpoint_sha256` equals
     `check.json` `metadata.checkpoint_sha256` and `alpha` equals
     `metadata.alpha`; N1: `evalset_collisions` empty for every file against
     `lattice_scorer/evalsets/m002/manifest.tsv`; spread: ≥ 6 vectors with
@@ -123,9 +172,9 @@ absence checks scoped to `git ls-files lattice_scorer`).
 ## Interface contract
 
 - `export.py` CLI, run from `lattice_scorer/`: `uv run python export.py --checkpoint CK --trainset-meta META --out-dir DIR` (same as `uv run python -m lattice_scorer.export ...`). Writes exactly the three files `cand_encoder.onnx`, `scorer.onnx`, and `attachment.json` into DIR; DIR must resolve inside `lattice_scorer/data/` (`lattice_scorer.export.DATA_DIR`). Exit 0 on success; exit 2 with one `error: ...` line on stderr for a missing or unreadable checkpoint, an `h_last` checkpoint, a missing trainset meta or one whose `mozc_commit`/`dataset_revision`/`cost_stats`/`num_pos_ids`/`ctx_max_len` disagree with the checkpoint, or an out dir outside `data/`, not a directory, or not writable; exit 1 when export, the `dim_param` check, or the attachment cross-check fails. A non-zero exit leaves no new or partially written file in DIR.
-- `lattice_scorer.testvectors` CLI, run from `lattice_scorer/`: `uv run python -m lattice_scorer.testvectors generate --checkpoint CK --out-dir DIR [--sentences configs/testvectors.yaml] [--mozc-dir data/mozc] [--evalset-config configs/evalset.yaml]` (exit 0; exit 2 with `error: ...` for a missing checkpoint, Mozc file, or sentence file, an `h_last` checkpoint, or a sentence over the input limits) and `uv run python -m lattice_scorer.testvectors check --dir DIR [--manifest evalsets/m002/manifest.tsv]` (exit 0 when every file passes, 1 naming each failing file and reason, 2 for a missing or empty DIR). Module API: `TESTVECTOR_FORMAT = 1`; `TESTVECTOR_KEYS = ("format", "id", "model", "left_context", "reading", "output", "onnx_inputs", "nodes", "node_scores", "edges", "viterbi", "nbest", "marginals")`; `NBEST_K = 5`; `DP_TOLERANCE = 1e-9`; `dump_vector(data: Mapping) -> bytes` (canonical serialization: `json.dumps(..., ensure_ascii=False, indent=2) + "\n"` in UTF-8, keys in `TESTVECTOR_KEYS` order); `check_vector(data: Mapping) -> list[str]` (empty = pass; DP recomputed with `lattice_scorer.crf.reference` from the JSON alone); `evalset_collisions(data: Mapping, manifest: Path) -> list[str]`; `check_dir(path: Path, manifest: Path) -> dict[str, list[str]]` (file name → problems, every `*.json` in sorted order). One file per sentence, `NN.json` (`NN` = the two-digit `id`, 01-20). Per-file shapes: `format` 1; `id` int; `model` `{checkpoint_sha256, step, alpha}` (sha256 of the checkpoint file bytes); `left_context`, `reading` (normalized), `output` (the hand-written expected conversion) strings; `onnx_inputs` = `SpecInputs` fields as JSON lists (`read_offset` an int); `nodes` list of `{start, end, surface, lid, rid, cost, is_unk}` in `Lattice.nodes` order; `node_scores` list of floats (the generating checkpoint's PyTorch CPU fp32 output, BOS/EOS 0.0); `edges` list of `{from, to, conn_cost, edge_score, is_boundary}` for every lattice edge (`to` in `starting_at(nodes[from].end)`), sorted by `(from, to)`, `edge_score = -alpha * conn_cost` in float64; `viterbi` `{path, score}`; `nbest` list of up to 5 `{path, score, surface}` from `reference.nbest`; `marginals` `{log_z, node, boundary, first_segment: [{end, surface, p}] sorted by (end, surface)}`.
-- `lattice_scorer.export.check` CLI, run from `lattice_scorer/`: `uv run python -m lattice_scorer.export.check --checkpoint CK --onnx-dir DIR --out-dir OUT [--config configs/export-check.yaml] [--mozc-dir data/mozc] [--testvectors TVDIR] [--skip-latency]` writes the two files `check.json` and `check.md` into OUT (OUT inside `lattice_scorer/data/`); exit 0 when every parity row passes, 1 when any row exceeds `PARITY_TOLERANCE` (both files still written, `pass: false`), 2 with `error: ...` for missing inputs, an `h_last` checkpoint, an `attachment.json` whose `checkpoint.sha256` differs from CK, a testvector whose `model.checkpoint_sha256` differs from CK, or OUT outside `data/`. Module constants: `CHECK_JSON = "check.json"`, `CHECK_MD = "check.md"`, `PARITY_KEYS = ("graph", "case", "L", "N", "S", "raw_cost", "reference", "max_abs_diff", "pass")`, `CHECK_LATENCY_KEYS = ("graph", "target_length", "reading_length", "num_nodes", "L", "p50_ms", "p95_ms", "warmup", "repeats", "intra_op_num_threads")`, `CHECK_METADATA_KEYS` (order; includes `checkpoint_sha256`, `step`, `alpha`, `vocab_size`, `cost_mean`, `cost_std`, `cand_encoder_sha256`, `scorer_sha256`, `attachment_sha256`, `dim_params`, `export_example`, `tolerance`, `reference`, `torch_version`, `onnxruntime_version`, `intra_op_num_threads`), `PARITY_TABLE_HEADER` and `LATENCY_TABLE_HEADER` (exact Markdown header lines in `check.md`), `render_markdown(report: Mapping) -> str`. `check.json` = `{"metadata": {...}, "parity": [row], "latency": [row], "pass": bool}`; `graph` in parity rows is `cand_encoder`, `scorer`, `chain` (cand_encoder.onnx → scorer.onnx), or `testvector` (chain on one testvector's `onnx_inputs` vs its `node_scores`); `reference` is `build_batch` (`LatticeScorer.forward(build_batch(...))` on CPU fp32), `graph-eager` (the PyTorch graph module), or `testvector`; `metadata.reference` is `"pytorch-cpu-fp32"`, `metadata.tolerance` 1e-4, `metadata.dim_params` `{cand_encoder: {...}, scorer: {...}}` from `dim_params`; latency rows have `graph` `cand_encoder` or `scorer` and `target_length` 10, 20, 40.
-- Committed M005 artifacts (T004): `lattice_scorer/reports/m005/check.json` and `lattice_scorer/reports/m005/check.md` (byte copies of the `export.check` outputs for `m004-2m-causal`, run with `--testvectors testvectors` and latency); `lattice_scorer/testvectors/01.json` … `lattice_scorer/testvectors/20.json` (20 files from `testvectors generate` on `m004-2m-causal`); test `lattice_scorer/tests/test_m005_artifacts.py`.
+- `lattice_scorer.testvectors` CLI, run from `lattice_scorer/`: `uv run python -m lattice_scorer.testvectors generate --checkpoint CK --out-dir DIR [--sentences configs/testvectors.yaml] [--mozc-dir data/mozc] [--evalset-config configs/evalset.yaml]` (exit 0; exit 2 with `error: ...` for a missing checkpoint, Mozc file, or sentence file, an `h_last` checkpoint, or a sentence over the input limits) and `uv run python -m lattice_scorer.testvectors check --dir DIR [--manifest evalsets/m002/manifest.tsv]` (exit 0 when every file passes, 1 naming each failing file and reason, 2 for a missing DIR or one with no `*.json.gz` file). Module API: `TESTVECTOR_FORMAT = 1`; `TESTVECTOR_KEYS = ("format", "id", "model", "left_context", "reading", "output", "onnx_inputs", "nodes", "node_scores", "edges", "viterbi", "nbest", "marginals")`; `NBEST_K = 5`; `DP_TOLERANCE = 1e-9`; `TESTVECTOR_SUFFIX = ".json.gz"`; `dump_vector(data: Mapping) -> bytes` (canonical uncompressed payload, no indentation (INTENT C1): `json.dumps(..., ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n"` in UTF-8, keys in `TESTVECTOR_KEYS` order, floats by `repr`, ints as ints); `compress_vector(payload: bytes) -> bytes` (deterministic gzip of the payload: header mtime 0, no file name, fixed compression level, so the same payload always gives the same `.json.gz` bytes; E6); `read_vector(path: Path) -> dict` (gunzip, then UTF-8 JSON); `check_vector(data: Mapping) -> list[str]` (empty = pass; DP recomputed with `lattice_scorer.crf.reference` from the JSON alone); `evalset_collisions(data: Mapping, manifest: Path) -> list[str]`; `check_dir(path: Path, manifest: Path) -> dict[str, list[str]]` (file name → problems, every `*.json.gz` in sorted order; a file that does not gunzip, whose payload is not `dump_vector(data)`, or whose gzip header carries a non-zero mtime or a file name is a problem). One file per sentence, `NN.json.gz` (`NN` = the two-digit `id`, 01-20), holding `compress_vector(dump_vector(data))`. Per-file shapes: `format` 1; `id` int; `model` `{checkpoint_sha256, step, alpha}` (sha256 of the checkpoint file bytes); `left_context`, `reading` (normalized), `output` (the hand-written expected conversion) strings; `onnx_inputs` = `SpecInputs` fields as JSON lists (`read_offset` an int); `nodes` list of `{start, end, surface, lid, rid, cost, is_unk}` in `Lattice.nodes` order; `node_scores` list of floats (the generating checkpoint's PyTorch CPU fp32 output, BOS/EOS 0.0); `edges` list of `{from, to, conn_cost, edge_score, is_boundary}` for every lattice edge (`to` in `starting_at(nodes[from].end)`), sorted by `(from, to)`, `edge_score = -alpha * conn_cost` in float64; `viterbi` `{path, score}`; `nbest` list of up to 5 `{path, score, surface}` from `reference.nbest`; `marginals` `{log_z, node, boundary, first_segment: [{end, surface, p}] sorted by (end, surface)}`.
+- `lattice_scorer.export.check` CLI, run from `lattice_scorer/`: `uv run python -m lattice_scorer.export.check --checkpoint CK --onnx-dir DIR --out-dir OUT [--config configs/export-check.yaml] [--mozc-dir data/mozc] [--testvectors TVDIR] [--skip-latency]` (TVDIR: every `*.json.gz` testvector in sorted order, read by gunzip then UTF-8 JSON; exit 2 also for a TVDIR with no `*.json.gz` file) writes the two files `check.json` and `check.md` into OUT (OUT inside `lattice_scorer/data/`); exit 0 when every parity row passes, 1 when any row exceeds `PARITY_TOLERANCE` (both files still written, `pass: false`), 2 with `error: ...` for missing inputs, an `h_last` checkpoint, an `attachment.json` whose `checkpoint.sha256` differs from CK, a testvector whose `model.checkpoint_sha256` differs from CK, or OUT outside `data/`. Module constants: `CHECK_JSON = "check.json"`, `CHECK_MD = "check.md"`, `PARITY_KEYS = ("graph", "case", "L", "N", "S", "raw_cost", "reference", "max_abs_diff", "pass")`, `CHECK_LATENCY_KEYS = ("graph", "target_length", "reading_length", "num_nodes", "L", "p50_ms", "p95_ms", "warmup", "repeats", "intra_op_num_threads")`, `CHECK_METADATA_KEYS` (order; includes `checkpoint_sha256`, `step`, `alpha`, `vocab_size`, `cost_mean`, `cost_std`, `cand_encoder_sha256`, `scorer_sha256`, `attachment_sha256`, `dim_params`, `export_example`, `tolerance`, `reference`, `torch_version`, `onnxruntime_version`, `intra_op_num_threads`), `PARITY_TABLE_HEADER` and `LATENCY_TABLE_HEADER` (exact Markdown header lines in `check.md`), `render_markdown(report: Mapping) -> str`. `check.json` = `{"metadata": {...}, "parity": [row], "latency": [row], "pass": bool}`; `graph` in parity rows is `cand_encoder`, `scorer`, `chain` (cand_encoder.onnx → scorer.onnx), or `testvector` (chain on one testvector's `onnx_inputs` vs its `node_scores`); `reference` is `build_batch` (`LatticeScorer.forward(build_batch(...))` on CPU fp32), `graph-eager` (the PyTorch graph module), or `testvector`; `metadata.reference` is `"pytorch-cpu-fp32"`, `metadata.tolerance` 1e-4, `metadata.dim_params` `{cand_encoder: {...}, scorer: {...}}` from `dim_params`; latency rows have `graph` `cand_encoder` or `scorer` and `target_length` 10, 20, 40.
+- Committed M005 artifacts (T004): `lattice_scorer/reports/m005/check.json` and `lattice_scorer/reports/m005/check.md` (byte copies of the `export.check` outputs for `m004-2m-causal`, run with `--testvectors testvectors` and latency); `lattice_scorer/testvectors/01.json.gz` … `lattice_scorer/testvectors/20.json.gz` (20 gzip-compressed compact JSON files from `testvectors generate` on `m004-2m-causal`); test `lattice_scorer/tests/test_m005_artifacts.py`.
 
 ## Intent coverage
 
@@ -135,15 +184,15 @@ absence checks scoped to `git ls-files lattice_scorer`).
 ## Acceptance criteria
 
 1. SC3: `lattice_scorer/reports/m005/check.json` and `check.md` are the output of the check command on `m004-2m-causal` (CPU): every parity row of both graphs, their chain, and the 20 testvectors is within 1e-4, the scorer cases include N = 1, N = 2, L = 97, and N ≥ 1000 with raw costs and none equals the export example, and `test_m005_artifacts.py` verifies this from the committed files.
-2. SC4: `lattice_scorer/testvectors/` holds 20 committed JSON files generated from `m004-2m-causal` PyTorch output with input lattice, node scores, edge scores, Viterbi path, N-best, and marginals, and `uv run pytest` checks each against the Python reference applied to the JSON without Mozc data or the checkpoint. Held-out edges, each tested in `lattice_scorer/tests/test_m005_artifacts.py`: E8 — the marginals' boundary decisions (Mozc segmenter results) are embedded in each JSON, and the test runs without `data/mozc` and does not skip; E9 — testvector numbers (node scores, edge scores, Viterbi score, marginals) come from the CPU float64 reference and the test compares the recomputed DP within 1e-9. N1: no testvector's (reading, output) or N-best content hash appears in the eval-set manifest; the sentences are hand-written.
+2. SC4: `lattice_scorer/testvectors/` holds 20 committed `NN.json.gz` files, each compact (unindented) JSON gzip-compressed (INTENT C1), generated from `m004-2m-causal` PyTorch output with input lattice, node scores, edge scores, Viterbi path, N-best, and marginals, and `uv run pytest` checks each against the Python reference applied to the JSON without Mozc data or the checkpoint. Held-out edges, each tested in `lattice_scorer/tests/test_m005_artifacts.py`: E8 — the marginals' boundary decisions (Mozc segmenter results) are embedded in each JSON, and the test runs without `data/mozc` and does not skip; E9 — testvector numbers (node scores, edge scores, Viterbi score, marginals) come from the CPU float64 reference and the test compares the recomputed DP within 1e-9. N1: no testvector's (reading, output) or N-best content hash appears in the eval-set manifest; the sentences are hand-written. E6 — tested in `lattice_scorer/tests/test_testvectors.py::test_e6_regeneration_is_byte_identical`: characters are UTF-8 JSON strings with char ids alongside, key order and number format (floats as JSON numbers, integers as integers) are fixed, the JSON is written without indentation and gzip-compressed with a fixed mtime and file name, so regeneration gives byte-identical `.json.gz` files.
 3. `check.json` metadata records the real ONNX `dim_params` (`L`/`N`, `N`/`S`, D = 384), the sha256s of both ONNX files and `attachment.json`, and the checkpoint sha256, α, vocabulary size, and cost statistics, and every testvector's `model.checkpoint_sha256` equals it.
-4. Regeneration of the testvectors from the same checkpoint was byte-identical (recorded `diff -r` in the Log).
+4. Regeneration of the testvectors from the same checkpoint was byte-identical `.json.gz` (recorded `diff -r` in the Log), and `testvectors check --dir testvectors` and `export.check --testvectors testvectors` read the `.json.gz` files; `test_testvectors.py`, `test_export_check.py`, `test_export.py`, `test_latency.py`, `test_crf_reference.py`, and `test_segmenter.py` still pass.
 5. N2: no tracked file under `lattice_scorer/data/`, no tracked `.onnx`, `.pt`, or `.npz` (scope: HEAD `git ls-files lattice_scorer`).
 
 ## Verify
 
 ```bash
-test -s lattice_scorer/tests/test_m005_artifacts.py && test -s lattice_scorer/reports/m005/check.json && test "$(git ls-files lattice_scorer/testvectors | grep -c '\.json$')" -eq 20 && nix develop -c sh -c 'uv sync --project lattice_scorer --extra cpu && uv run --project lattice_scorer pytest -rs lattice_scorer/tests/test_m005_artifacts.py lattice_scorer/tests/test_testvectors.py lattice_scorer/tests/test_export_check.py' && test -z "$(git ls-files lattice_scorer | grep -E '(^lattice_scorer/data/|\.onnx$|\.pt$|\.npz$)')"
+test -s lattice_scorer/tests/test_m005_artifacts.py && test -s lattice_scorer/reports/m005/check.json && test "$(git ls-files lattice_scorer/testvectors | grep -c '\.json\.gz$')" -eq 20 && test -z "$(git ls-files lattice_scorer/testvectors | grep -v '\.json\.gz$')" && nix develop -c sh -c 'uv sync --project lattice_scorer --extra cpu && uv run --project lattice_scorer pytest -rs lattice_scorer/tests/test_m005_artifacts.py lattice_scorer/tests/test_testvectors.py lattice_scorer/tests/test_export_check.py lattice_scorer/tests/test_export.py lattice_scorer/tests/test_latency.py lattice_scorer/tests/test_crf_reference.py lattice_scorer/tests/test_segmenter.py && cd lattice_scorer && uv run python -m lattice_scorer.testvectors check --dir=testvectors' && test -z "$(git ls-files lattice_scorer | grep -E '(^lattice_scorer/data/|\.onnx$|\.pt$|\.npz$)')"
 ```
 
 Heavy: no
@@ -151,3 +200,4 @@ Heavy: no
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build-repair (INTENT C1): gzip serialization of the testvectors added; files now `NN.json.gz` plus the T002/T003 code and tests that write and read them
