@@ -3,9 +3,9 @@ id: T001
 title: Compute the first-bunsetsu confidence without enumerating prefix surfaces, fix the gold and predicted first segment, and prove a per-row time bound over the eval set
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T001
+base: bd7f629083174f66f186ea0ab77920c9443557b6
 worktree: null
 task_branch: null
 files:
@@ -117,3 +117,27 @@ Heavy: yes
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T001: added `crf/firstseg.py` (`first_segment`, `first_segment_probability` via constrained forward over (node, matched target-prefix length) states with reference `_forward`/`_backward`, `gold_first_segment`), `evaluation/firstseg_timing.py` (spawn pool, reuses eval loaders unchanged), `tests/test_firstseg.py` (E3 vs `reference.marginals` table on hand + 400 seeded lattices incl. absent keys, 60-position boundary-free lattice < 1 s; E4 gold/predicted; E5 single-segment, no-path 0.0, empty reading). `reference.py` unchanged. Local: `pytest test_firstseg.py test_crf_reference.py` 12 passed; timing CLI on the 5,000-row eval set (β=α=0.0009, 16 workers) rows 5000, max_ms 137.231 (≤ 2000), p50 8.097, p95 52.702, p99 82.922, exit 0; committed as `reports/m004/firstseg-timing.json` (aggregates only).
+- 2026-12-14 — orchestrator Verify (sidecar gsd-path-verify/task-t001-verify): pass, exit 0; output tail:
+  ```
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  regenerating 5000 rows at revision 7d9c9ea36347b638a627c1d264da48ebc7eb38aa ...
+  wrote 5000 rows to /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t001-verify/lattice_scorer/data/evalset/m002/eval.jsonl
+  timing first-segment confidence on 5000 records with 16 worker(s) ...
+  500/5000 records
+  1000/5000 records
+  1500/5000 records
+  2000/5000 records
+  2500/5000 records
+  3000/5000 records
+  3500/5000 records
+  4000/5000 records
+  4500/5000 records
+  5000/5000 records
+  wrote data/firstseg/firstseg-timing.json
+  ```

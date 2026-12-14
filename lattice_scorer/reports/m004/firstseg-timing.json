@@ -1,0 +1,20 @@
+{
+  "rows": 5000,
+  "max_ms": 137.231,
+  "p50_ms": 8.097,
+  "p95_ms": 52.702,
+  "p99_ms": 82.922,
+  "max_ms_row": {
+    "manifest_index": 4502,
+    "subset": "train_llm-jp-corpus-v3.jsonl",
+    "reading_length": 59,
+    "node_count": 2503
+  },
+  "max_ms_bound": 2000.0,
+  "beta": 0.0009,
+  "alpha": 0.0009,
+  "evalset_manifest_sha256": "6105b4513bb35f8ed5ebd460685437fd4e79bf57f126136686824b7124a1af48",
+  "workers": 16,
+  "cpu": "AMD Ryzen 7 9800X3D 8-Core Processor",
+  "runtime_seconds": 30.35
+}
