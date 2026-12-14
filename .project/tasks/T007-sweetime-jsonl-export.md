@@ -3,9 +3,9 @@ id: T007
 title: Export the fixed eval set as a byte-stable sweet-ime JSONL under the git-ignored data tree
 wave: 2
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T007
+base: 8fd54de5b64fa6700779d370c6cd71b465b409a1
 worktree: null
 task_branch: null
 files:
@@ -95,3 +95,27 @@ Heavy: yes
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T007: added `lattice_scorer.sweetime` (CLI `--config`/`--out`; reads text via `evaluation.load_inputs` against the manifest; writes `{left_context,input,output,reading}` compact UTF-8 JSONL plus `<stem>.meta.json` atomically; refuses `--out` outside `lattice_scorer/data/` or not `.jsonl`, missing/mismatched text, missing normalization table, with exit 2) and `tests/test_sweetime.py` (E10, byte-identical rebuild, manifest order/count, meta, error exits, env-gated real-file check). Real export: 5,000 rows, description coverage 62% (5000/8064). Verify (dispatch_driver verify): pass, exit 0 — 29 passed/1 skipped, cmp identical, env-gated 13 passed, no tracked eval-set .jsonl.
+- 2026-12-14 — orchestrator Verify (sidecar gsd-path-verify/task-t007-verify): pass, exit 0; output tail:
+  ```
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  regenerating 5000 rows at revision 7d9c9ea36347b638a627c1d264da48ebc7eb38aa ...
+  wrote 5000 rows to /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t007-verify/lattice_scorer/data/evalset/m002/eval.jsonl
+  read 5000 eval-set rows matching evalsets/m002/manifest.tsv
+  wrote 5000 rows to data/sweetime/m002-eval.jsonl and data/sweetime/m002-eval.meta.json
+  read 5000 eval-set rows matching evalsets/m002/manifest.tsv
+  wrote 5000 rows to data/sweetime/m002-eval.jsonl and data/sweetime/m002-eval.meta.json
+  ```
