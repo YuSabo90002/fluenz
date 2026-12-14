@@ -3,9 +3,9 @@ id: T004
 title: Mix shards in the training loader with bounded memory, keep evaluation snapshots, log the parameter count, and add the smoke causal+h_last run
 wave: 2
 deps: [T002, T003]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T004
+base: 8fd54de5b64fa6700779d370c6cd71b465b409a1
 worktree: null
 task_branch: null
 files:
@@ -116,3 +116,50 @@ Heavy: yes
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T004: config.py adds `train.mix_shards` (default 1, in identity) and `runtime.snapshot_every` (default 0, runtime-only); loop.py adds lazy `epoch_windows` (k=1 draws identical to `epoch_order`), window-scoped shard cache in `BatchItems` (`max_loaded`), `snapshot-<step>.pt` via atomic `save_checkpoint` + `snapshot` log record, `num_parameters` appended to every `start` record; checkpoint.py adds snapshot payload (no optimizer/rng) and fills M004 defaults (`train.mix_shards`, `model.h_last`) in stored M003 configs before the resume comparison. New smoke h_last config; m004 configs get `mix_shards: 16`, `snapshot_every: 2000`. Tests: START_KEYS + `num_parameters`, M003 train-dict assertion now includes `mix_shards: 1`, 7 new tests. Coder Verify (dispatch_driver verify): pass (57 passed/2 skipped; then 21 passed/1 skipped with LATTICE_TRAIN_LOG).
+- 2026-12-14 — orchestrator Verify (sidecar gsd-path-verify/task-t004-verify): pass, exit 0; output tail:
+  ```
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  loading Mozc id.def from mozc/ (each of 2 workers loads the dictionary) ...
+  train_wikipedia.jsonl: streaming and selecting up to 100 covered training rows ...
+  train_wikipedia.jsonl: selected 100 of 193 prepared (1230 streamed, 1193 train-partition); partial 25, head_to_context 12, empty_context 10, no_inner_boundary 2, cut_rejected 0
+  train_llm-jp-corpus-v3.jsonl: streaming and selecting up to 100 covered training rows ...
+  train_llm-jp-corpus-v3.jsonl: selected 100 of 150 prepared (1189 streamed, 1150 train-partition); partial 23, head_to_context 22, empty_context 5, no_inner_boundary 0, cut_rejected 0
+  wrote 200 samples in 7 shards to /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t004-verify/lattice_scorer/data/trainset/smoke-parallel in 21.2 s (9.4 samples/s)
+  starting step 0 of 8 on cpu (200 samples, batch 8, threads 8)
+  step 2/8 loss 15.6129 alpha 0.000915 (0.7 s)
+  stopped at step 2; rerun the same command to resume
+  resuming at step 2 of 8 on cpu (200 samples, batch 8, threads 8)
+  step 4/8 loss 8.8139 alpha 0.000934 (0.7 s)
+  step 6/8 loss 13.9865 alpha 0.000948 (0.8 s)
+  step 8/8 loss 17.9046 alpha 0.000952 (0.9 s)
+  done at step 8
+  ```
+- 2026-12-14 — orchestrator regression Verify of T003 (sidecar gsd-path-verify/task-t004-verify): pass, exit 0; output tail:
+  ```
+  ============================= test session starts ==============================
+  platform linux -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+  rootdir: /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t004-verify/lattice_scorer
+  configfile: pyproject.toml
+  plugins: anyio-4.16.0
+  collected 70 items
+  
+  test_model.py ................................                           [ 45%]
+  test_steptime.py .....                                                   [ 52%]
+  test_train.py ..........s...s.......                                     [ 84%]
+  test_eval_compare.py ..........s                                         [100%]
+  
+  =========================== short test summary info ============================
+  SKIPPED [1] test_train.py:404: GPU not available (torch.cuda.is_available() is False)
+  SKIPPED [1] test_train.py:534: LATTICE_TRAIN_LOG not set (names the log.jsonl of the stop-then-resume smoke run)
+  SKIPPED [1] test_eval_compare.py:414: set LATTICE_COMPARE_JSON to a CLI-produced compare.json
+  ======================== 67 passed, 3 skipped in 5.90s =========================
+  warning: Git tree '/home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t004-verify' is dirty
+  Resolved 50 packages in 1ms
+  Checked 39 packages in 0.24ms
+  ```

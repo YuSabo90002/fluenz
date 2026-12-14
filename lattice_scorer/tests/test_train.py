@@ -40,7 +40,7 @@ from lattice_scorer.training import (
     load_train_config,
     main,
 )
-from lattice_scorer.training.loop import batch_loss, epoch_order
+from lattice_scorer.training.loop import BatchItems, batch_loss, epoch_order, epoch_windows
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 CONFIG_DIR = PROJECT_DIR / "configs"
@@ -48,7 +48,7 @@ NUM_POS = 4
 CTX = 8
 LOG_ENV = "LATTICE_TRAIN_LOG"
 START_KEYS = ["event", "seed", "config", "mozc_commit", "dataset_revision", "subsets", "total_samples", "device",
-              "torch_version", "threads", "resumed_from_step"]
+              "torch_version", "threads", "resumed_from_step", "num_parameters"]
 
 
 @pytest.fixture(autouse=True)
@@ -205,11 +205,13 @@ def test_sc1_run_writes_config_copy_and_log(env: tuple[Path, Path], tmp_path: Pa
     assert list(start) == START_KEYS and start["event"] == "start"
     assert start["seed"] == 3
     assert start["config"] == load_train_config(config).to_dict()
-    assert start["config"]["train"] == {"steps": 7, "batch_size": 5} and start["config"]["model"]["direction"] == "causal"
+    assert start["config"]["train"] == {"steps": 7, "batch_size": 5, "mix_shards": 1} and start["config"]["model"]["direction"] == "causal"
     assert start["mozc_commit"] == "mozc-test" and start["dataset_revision"] == "rev-test"
     assert start["subsets"] == {"a.jsonl": 6, "b.jsonl": 6} and start["total_samples"] == 12
     assert start["device"] == "cpu" and start["threads"] == 2 and start["torch_version"] == torch.__version__
     assert start["resumed_from_step"] is None
+    model = load_checkpoint_model(out / "checkpoint.pt", torch.device("cpu")).model
+    assert start["num_parameters"] == sum(p.numel() for p in model.parameters())
     steps = [r for r in recs if r["event"] == "step"]
     assert [r["step"] for r in steps] == list(range(1, 8))
     for r in steps:
@@ -547,4 +549,171 @@ def test_real_smoke_log() -> None:
         assert r["subsets"] and all(isinstance(v, int) and v > 0 for v in r["subsets"].values())
         assert r["total_samples"] == sum(r["subsets"].values())
         assert r["device"] in ("cpu", "cuda:0") and r["threads"] >= 1
+        assert isinstance(r["num_parameters"], int) and r["num_parameters"] > 0
     assert [r["step"] for r in recs if r["event"] == "step"][-1] == steps
+
+
+# --------------------------------------------------------------------------- M004: shard mixing, snapshots, configs
+
+
+def _window_concat(seed: int, epoch: int, sizes: tuple[int, ...], mix: int) -> tuple[np.ndarray, np.ndarray]:
+    windows = list(epoch_windows(seed, epoch, sizes, mix))
+    return np.concatenate([w[0] for w in windows]), np.concatenate([w[1] for w in windows])
+
+
+def test_mix_shards_1_equals_m003_epoch_order() -> None:
+    sizes = (5, 5, 2, 7)
+    for epoch in range(4):
+        shard, local = epoch_order(3, epoch, sizes)
+        mixed_shard, mixed_local = _window_concat(3, epoch, sizes, 1)
+        assert np.array_equal(shard, mixed_shard) and np.array_equal(local, mixed_local)
+
+
+def test_mix_shards_windows_mix_and_cover_each_sample_once(env: tuple[Path, Path]) -> None:
+    sizes = (5, 5, 2, 7, 4, 6)
+    shard, local = _window_concat(3, 0, sizes, 3)
+    assert sorted(zip(shard.tolist(), local.tolist())) == [(s, i) for s, n in enumerate(sizes) for i in range(n)]
+    windows = list(epoch_windows(3, 0, sizes, 3))
+    assert len(windows) == 2
+    for w_shard, _ in windows:
+        assert len(set(w_shard.tolist())) == 3
+        # Samples of the window's shards are interleaved, not shard by shard.
+        runs = sum(1 for i in range(1, len(w_shard)) if w_shard[i] != w_shard[i - 1]) + 1
+        assert runs > 3
+    again = _window_concat(3, 0, sizes, 3)
+    assert np.array_equal(again[0], shard) and np.array_equal(again[1], local)
+    assert not np.array_equal(_window_concat(3, 1, sizes, 3)[1], local)
+
+    # The loader holds at most mix_shards shards, reads each shard once per epoch, and its first batch
+    # mixes samples of several shards.
+    trainset, config = env
+    cfg = load_train_config(config)
+    trainer = Trainer(cfg, torch.device("cpu"))
+    reads: list[int] = []
+    real = trainer.trainset.read_shard
+
+    def counting(i: int) -> Any:
+        reads.append(i)
+        return real(i)
+
+    trainer.trainset.read_shard = counting  # type: ignore[method-assign]
+    shards = len(trainer.trainset.shard_sizes)
+    items = BatchItems(trainer.trainset, cfg.seed, 4, 0, limit=3, mix_shards=2)  # 12 samples = one epoch
+    batches = list(items)
+    assert items.max_loaded == 2 and sorted(reads) == list(range(shards))
+    seen = [(b.reading, b.left_context) for batch in batches for b in batch]
+    expected = [(s.reading, s.left_context) for s in samples(12)]
+    assert sorted(seen) == sorted(expected)
+    shard_of, _ = next(epoch_windows(cfg.seed, 0, trainer.trainset.shard_sizes, 2))
+    assert len(set(shard_of[:4].tolist())) > 1
+
+
+def test_mix_shards_resume_matches_uninterrupted(env: tuple[Path, Path], tmp_path: Path) -> None:
+    trainset, _ = env
+    config = write_config(tmp_path / "mix.yaml", trainset, train__mix_shards=2)
+    assert load_train_config(config).identity()["train"]["mix_shards"] == 2
+    straight = tmp_path / "straight"
+    assert train(config, straight) == 0
+    resumed = tmp_path / "resumed"
+    assert train(config, resumed, "--stop-after-steps", "3") == 0
+    assert train(write_config(tmp_path / "mix-w.yaml", trainset, train__mix_shards=2, runtime__num_workers=1),
+                 resumed) == 0
+    assert records(resumed)[-1] == {"event": "done", "step": 7}
+    assert max_param_diff(params(straight), params(resumed)) <= 1e-6
+    la = [r["loss"] for r in records(straight) if r["event"] == "step"]
+    lb = [r["loss"] for r in records(resumed) if r["event"] == "step"]
+    assert np.allclose(la, lb, rtol=1e-6, atol=1e-6)
+    # The order differs from mix_shards 1, and mix_shards is part of the resume identity.
+    plain = tmp_path / "plain"
+    assert train(write_config(tmp_path / "plain.yaml", trainset), plain) == 0
+    assert la != [r["loss"] for r in records(plain) if r["event"] == "step"]
+    assert train(write_config(tmp_path / "plain2.yaml", trainset), straight) == 2
+
+
+def test_snapshots_written_atomically_loadable_and_ignored_on_resume(env: tuple[Path, Path], tmp_path: Path) -> None:
+    trainset, _ = env
+    config = write_config(tmp_path / "snap.yaml", trainset, runtime__snapshot_every=3)
+    assert load_train_config(config).runtime.snapshot_every == 3
+    assert "snapshot_every" not in json.dumps(load_train_config(config).identity())
+    out = tmp_path / "run"
+    assert train(config, out, "--stop-after-steps", "4") == 0
+    assert sorted(p.name for p in out.glob("snapshot-*")) == ["snapshot-3.pt"]
+    # A corrupt snapshot does not affect resume: resume reads checkpoint.pt only.
+    (out / "snapshot-3.pt").write_bytes(b"not a checkpoint")
+    assert train(config, out) == 0
+    names = sorted(p.name for p in out.iterdir())
+    assert "snapshot-3.pt" in names and "snapshot-6.pt" in names and not any(n.endswith(".tmp") for n in names)
+    recs = records(out)
+    assert [r for r in recs if r["event"] == "snapshot"] == [
+        {"event": "snapshot", "step": 3, "file": "snapshot-3.pt"},
+        {"event": "snapshot", "step": 6, "file": "snapshot-6.pt"},
+    ]
+    assert recs[-1] == {"event": "done", "step": 7}
+    snap = load_checkpoint_model(out / "snapshot-6.pt", torch.device("cpu"))
+    assert snap.step == 6 and snap.meta["config"] == load_train_config(config).to_dict()
+    payload = torch.load(out / "snapshot-6.pt", weights_only=True)
+    assert "optimizer" not in payload and "rng" not in payload
+    # Same results as a run without snapshots (snapshot_every is runtime-only).
+    plain = tmp_path / "plain"
+    assert train(write_config(tmp_path / "plain.yaml", trainset), plain) == 0
+    assert max_param_diff(params(plain), params(out)) <= 1e-6
+    assert not list(plain.glob("snapshot-*"))
+
+
+def test_m003_config_and_checkpoint_still_load(env: tuple[Path, Path], tmp_path: Path) -> None:
+    trainset, config = env
+    raw = yaml.safe_load(config.read_text(encoding="utf-8"))
+    assert "mix_shards" not in raw["train"] and "snapshot_every" not in raw["runtime"]
+    cfg = load_train_config(config)
+    assert cfg.mix_shards == 1 and cfg.runtime.snapshot_every == 0
+    assert cfg.to_dict()["train"]["mix_shards"] == 1 and cfg.to_dict()["runtime"]["snapshot_every"] == 0
+    for name in ("train-causal", "train-bidirectional", "train-smoke-causal", "train-smoke-bidirectional"):
+        m003 = load_train_config(CONFIG_DIR / f"{name}.yaml")
+        assert m003.mix_shards == 1 and m003.runtime.snapshot_every == 0 and not m003.model.h_last
+    with pytest.raises(TrainConfigError, match="config key train.mix_shards"):
+        load_train_config(write_config(tmp_path / "bad.yaml", trainset, train__mix_shards=0))
+    with pytest.raises(TrainConfigError, match="config key runtime.snapshot_every"):
+        load_train_config(write_config(tmp_path / "bad2.yaml", trainset, runtime__snapshot_every=-1))
+
+    # An M003-era checkpoint (config stored without mix_shards, snapshot_every, or model.h_last) resumes.
+    out = tmp_path / "run"
+    assert train(config, out, "--stop-after-steps", "2") == 0
+    payload = torch.load(out / "checkpoint.pt", weights_only=True)
+    del payload["config"]["train"]["mix_shards"], payload["config"]["runtime"]["snapshot_every"]
+    del payload["config"]["model"]["h_last"]
+    torch.save(payload, out / "checkpoint.pt")
+    assert load_checkpoint_model(out / "checkpoint.pt", torch.device("cpu")).model_config.h_last is False
+    assert train(config, out) == 0
+    assert records(out)[-1] == {"event": "done", "step": 7}
+
+
+def test_m004_configs() -> None:
+    smoke = load_train_config(CONFIG_DIR / "train-smoke-causal-hlast.yaml")
+    m003_smoke = load_train_config(CONFIG_DIR / "train-smoke-causal.yaml")
+    assert smoke.model.h_last and smoke.model.direction == "causal"
+    assert smoke.model.to_dict() == {**m003_smoke.model.to_dict(), "h_last": True}
+    assert smoke.mix_shards == 2 and smoke.runtime.snapshot_every == 4 and smoke.steps == 8
+    assert smoke.runtime.device == "cpu" and smoke.trainset == PROJECT_DIR / "data" / "trainset" / "smoke-parallel"
+    runs = {name: load_train_config(CONFIG_DIR / f"train-m004-{name}.yaml")
+            for name in ("2m-causal", "2m-bidirectional", "400k-causal", "400k-causal-hlast")}
+    for name, cfg in runs.items():
+        assert cfg.mix_shards >= 2 and cfg.runtime.snapshot_every > 0
+        assert cfg.steps // cfg.runtime.snapshot_every >= 2, name
+        assert cfg.trainset == PROJECT_DIR / "data" / "trainset" / ("m004-2m" if name.startswith("2m") else "m004-400k")
+        assert cfg.model.h_last == (name == "400k-causal-hlast")
+
+
+def test_smoke_hlast_model_trains_on_cpu(env: tuple[Path, Path], tmp_path: Path) -> None:
+    trainset, _ = env
+    config = write_config(tmp_path / "hlast.yaml", trainset, model__h_last=True, train__mix_shards=2,
+                          runtime__snapshot_every=4)
+    out = tmp_path / "run"
+    assert train(config, out) == 0
+    recs = records(out)
+    assert recs[0]["config"]["model"]["h_last"] is True and list(recs[0]) == START_KEYS
+    assert recs[-1] == {"event": "done", "step": 7}
+    assert all(np.isfinite(r["loss"]) for r in recs if r["event"] == "step")
+    plain = tmp_path / "plain"
+    assert train(write_config(tmp_path / "p.yaml", trainset, train__mix_shards=2), plain) == 0
+    assert recs[0]["num_parameters"] > records(plain)[0]["num_parameters"]
+    assert load_checkpoint_model(out / "snapshot-4.pt", torch.device("cpu")).model_config.h_last

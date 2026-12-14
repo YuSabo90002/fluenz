@@ -2,15 +2,18 @@
 
 Top-level keys: ``seed`` (int >= 0), ``trainset`` (path; relative paths are
 resolved against ``lattice_scorer/``), ``model`` (a ``ModelConfig`` dict),
-``optim`` (object), ``train`` (``steps``, ``batch_size``), and ``runtime``
-(``device``, ``threads`` default 8, ``num_workers``, ``log_every``,
-``checkpoint_every``). A missing or unknown key, a wrong type, or a bad
+``optim`` (object), ``train`` (``steps``, ``batch_size``, optional
+``mix_shards`` default 1), and ``runtime`` (``device``, ``threads`` default 8,
+``num_workers``, ``log_every``, ``checkpoint_every``, optional
+``snapshot_every`` default 0 = no snapshots). A missing or unknown key, a wrong type, or a bad
 value raises ``TrainConfigError`` (a ``ValueError``) naming the dotted key.
 
 ``TrainConfig.to_dict`` is the normalized config (defaults filled in); the
 checkpoint stores it and the resume check compares every key except those
 under ``runtime`` (device, threads, and workers may change between
-invocations, for example resuming on CPU after a GPU crash).
+invocations, for example resuming on CPU after a GPU crash). ``train.mix_shards``
+changes the data order, so it is part of the identity; ``runtime.snapshot_every``
+is not. Both new keys (M004) have defaults, so M003 configs load unchanged.
 """
 
 from __future__ import annotations
@@ -41,13 +44,16 @@ OPTIM_DEFAULTS: dict[str, Any] = {
     "grad_clip": 1.0,
 }
 OPTIM_KEYS: tuple[str, ...] = ("lr", *OPTIM_DEFAULTS)
-TRAIN_KEYS: tuple[str, ...] = ("steps", "batch_size")
+TRAIN_KEYS: tuple[str, ...] = ("steps", "batch_size", "mix_shards")
+TRAIN_REQUIRED: tuple[str, ...] = ("steps", "batch_size")
+TRAIN_DEFAULTS: dict[str, Any] = {"mix_shards": 1}
 RUNTIME_DEFAULTS: dict[str, Any] = {
     "device": "auto",
     "threads": 8,
     "num_workers": 0,
     "log_every": 10,
     "checkpoint_every": 100,
+    "snapshot_every": 0,
 }
 
 
@@ -86,6 +92,7 @@ class RuntimeConfig:
     num_workers: int
     log_every: int
     checkpoint_every: int
+    snapshot_every: int = 0
 
 
 @dataclass(frozen=True)
@@ -98,6 +105,7 @@ class TrainConfig:
     steps: int
     train_batch_size: int
     runtime: RuntimeConfig
+    mix_shards: int = 1
 
     def to_dict(self) -> dict[str, Any]:
         o = self.optim
@@ -116,13 +124,14 @@ class TrainConfig:
                 "min_lr_ratio": o.min_lr_ratio,
                 "grad_clip": o.grad_clip,
             },
-            "train": {"steps": self.steps, "batch_size": self.train_batch_size},
+            "train": {"steps": self.steps, "batch_size": self.train_batch_size, "mix_shards": self.mix_shards},
             "runtime": {
                 "device": self.runtime.device,
                 "threads": self.runtime.threads,
                 "num_workers": self.runtime.num_workers,
                 "log_every": self.runtime.log_every,
                 "checkpoint_every": self.runtime.checkpoint_every,
+                "snapshot_every": self.runtime.snapshot_every,
             },
         }
 
@@ -210,6 +219,7 @@ def _runtime(raw: Any) -> RuntimeConfig:
         num_workers=_int(v["num_workers"], "runtime.num_workers", 0),
         log_every=_int(v["log_every"], "runtime.log_every", 1),
         checkpoint_every=_int(v["checkpoint_every"], "runtime.checkpoint_every", 1),
+        snapshot_every=_int(v["snapshot_every"], "runtime.snapshot_every", 0),
     )
 
 
@@ -225,7 +235,8 @@ def parse_train_config(raw: Any) -> TrainConfig:
     except ModelConfigError as exc:
         raise TrainConfigError(f"config key model: {exc}") from exc
     train = _mapping(d["train"], "train")
-    _check_keys(train, TRAIN_KEYS, TRAIN_KEYS, "train")
+    _check_keys(train, TRAIN_KEYS, TRAIN_REQUIRED, "train")
+    train = {**TRAIN_DEFAULTS, **train}
     return TrainConfig(
         seed=_int(d["seed"], "seed", 0),
         trainset_value=trainset_value,
@@ -235,6 +246,7 @@ def parse_train_config(raw: Any) -> TrainConfig:
         steps=_int(train["steps"], "train.steps", 1),
         train_batch_size=_int(train["batch_size"], "train.batch_size", 1),
         runtime=_runtime(d.get("runtime")),
+        mix_shards=_int(train["mix_shards"], "train.mix_shards", 1),
     )
 
 

@@ -1,8 +1,12 @@
 """Training loop and CLI (spec §8, §13; INTENT SC1, SC3; SYNTHESIS "Training numerics", "Checkpoint and resume").
 
-Data order is a pure function of ``(seed, epoch)``: a seeded permutation of
-the shard order and, inside each shard, of its samples, so each shard is
-read once per epoch. The samples of all epochs form one stream and batch
+Data order is a pure function of ``(seed, epoch, shard_sizes, mix_shards)``:
+a seeded permutation of the shard order, cut into consecutive windows of
+``train.mix_shards`` shards, and inside each window a seeded permutation of
+all its samples, so each shard is read once per epoch and at most
+``mix_shards`` shards are held in memory. Window orders are drawn lazily, one
+window at a time. With ``mix_shards = 1`` (the default) the draws and the
+order are exactly M003's ``epoch_order``. The samples of all epochs form one stream and batch
 ``k`` is samples ``[k * batch_size, (k + 1) * batch_size)`` of that stream,
 so the resume position follows from the step alone. The main process reads
 shards and cuts batches; DataLoader workers (``runtime.num_workers``, spawn
@@ -48,6 +52,8 @@ from lattice_scorer.training.checkpoint import (
     mismatch,
     restore_rng,
     save_checkpoint,
+    snapshot_name,
+    snapshot_payload,
 )
 from lattice_scorer.training.config import TrainConfig, TrainConfigError, load_train_config
 
@@ -77,36 +83,80 @@ def epoch_order(seed: int, epoch: int, shard_sizes: Sequence[int]) -> tuple[np.n
     return np.concatenate(shards), np.concatenate(locals_)
 
 
-class BatchItems:
-    """Re-iterable stream of ``list[ModelItem]`` batches starting at ``start_step``; endless unless ``limit``."""
+def epoch_windows(
+    seed: int, epoch: int, shard_sizes: Sequence[int], mix_shards: int = 1
+) -> Iterator[tuple[np.ndarray, np.ndarray]]:
+    """``(shard index, index within shard)`` arrays of each window of ``epoch``, in training order, drawn lazily.
 
-    def __init__(self, trainset: Trainset, seed: int, batch_size: int, start_step: int, limit: int | None = None) -> None:
+    One seeded generator per epoch draws the shard permutation, then, window by
+    window (``mix_shards`` consecutive shards of it), a permutation over all
+    samples of the window. With ``mix_shards = 1`` the draws equal
+    ``epoch_order``'s, so the concatenated windows equal its arrays.
+    """
+    if mix_shards < 1:
+        raise ValueError(f"mix_shards must be >= 1, got {mix_shards}")
+    rng = np.random.default_rng([seed, epoch])
+    order = rng.permutation(len(shard_sizes))
+    for start in range(0, len(order), mix_shards):
+        window = [int(s) for s in order[start:start + mix_shards]]
+        sizes = np.array([shard_sizes[s] for s in window], dtype=np.int64)
+        perm = rng.permutation(int(sizes.sum())).astype(np.int64)
+        bounds = np.cumsum(sizes)
+        position = np.searchsorted(bounds, perm, side="right")
+        starts = bounds - sizes
+        yield np.asarray(window, dtype=np.int64)[position], perm - starts[position]
+
+
+class BatchItems:
+    """Re-iterable stream of ``list[ModelItem]`` batches starting at ``start_step``; endless unless ``limit``.
+
+    Shards are read per window of ``mix_shards`` and released when the window
+    ends; ``max_loaded`` records the most shards held at once.
+    """
+
+    def __init__(
+        self, trainset: Trainset, seed: int, batch_size: int, start_step: int, limit: int | None = None,
+        mix_shards: int = 1,
+    ) -> None:
         self.trainset = trainset
         self.seed = seed
         self.batch_size = batch_size
         self.start_step = start_step
         self.limit = limit
+        self.mix_shards = mix_shards
+        self.max_loaded = 0
+
+    def _samples(self, epoch: int, offset: int) -> Iterator[tuple[int, int, Any]]:
+        """``(shard, local index, sample)`` from position ``offset`` of ``epoch`` onwards, across epochs."""
+        sizes = self.trainset.shard_sizes
+        while True:
+            for shard_of, local_of in epoch_windows(self.seed, epoch, sizes, self.mix_shards):
+                n = len(shard_of)
+                if offset >= n:
+                    offset -= n
+                    continue
+                loaded: dict[int, Any] = {}
+                for i in range(offset, n):
+                    shard, local = int(shard_of[i]), int(local_of[i])
+                    if shard not in loaded:
+                        loaded[shard] = self.trainset.read_shard(shard)
+                        self.max_loaded = max(self.max_loaded, len(loaded))
+                    yield shard, local, loaded[shard][local]
+                offset = 0
+                loaded.clear()
+            epoch += 1
 
     def __iter__(self) -> Iterator[list[ModelItem]]:
         total = len(self.trainset)
-        sizes = self.trainset.shard_sizes
         epoch, offset = divmod(self.start_step * self.batch_size, total)
-        shard_of, local_of = epoch_order(self.seed, epoch, sizes)
-        cached_index, cached = -1, None
+        stream = self._samples(epoch, offset)
         batch: list[ModelItem] = []
         produced = 0
         while self.limit is None or produced < self.limit:
-            if offset == total:
-                epoch, offset = epoch + 1, 0
-                shard_of, local_of = epoch_order(self.seed, epoch, sizes)
-            shard = int(shard_of[offset])
-            if shard != cached_index:
-                cached_index, cached = shard, self.trainset.read_shard(shard)
-            sample = cached[int(local_of[offset])]
+            shard, local, sample = next(stream)
             if not sample.packed.has_gold:
-                raise ValueError(f"trainset sample without gold graph: shard {shard}, index {int(local_of[offset])}")
+                raise ValueError(f"trainset sample without gold graph: shard {shard}, index {local}")
             batch.append(ModelItem(left_context=sample.left_context, reading=sample.reading, packed=sample.packed))
-            offset += 1
             if len(batch) == self.batch_size:
                 yield batch
                 produced += 1
@@ -248,7 +298,8 @@ class Trainer:
         loader = DataLoader(
             _BatchBuilder(self.vocab, self.cost_stats, self.cfg.model.ctx_max_len),
             batch_size=None,
-            sampler=BatchItems(self.trainset, self.cfg.seed, self.cfg.train_batch_size, self.step, limit),
+            sampler=BatchItems(self.trainset, self.cfg.seed, self.cfg.train_batch_size, self.step, limit,
+                               mix_shards=self.cfg.mix_shards),
             num_workers=workers,
             collate_fn=_identity,
             generator=torch.Generator().manual_seed(self.cfg.seed),
@@ -276,6 +327,10 @@ class Trainer:
         self.optimizer.step()
         self.step = step_number
         return value
+
+    @property
+    def num_parameters(self) -> int:
+        return sum(p.numel() for p in self.model.parameters())
 
     def checkpoint_payload(self) -> dict[str, Any]:
         return {
@@ -349,6 +404,7 @@ def run(
         "resumed_from_step": None if resume is None else int(resume["step"]),
     }
     if resume is not None and int(resume["step"]) >= cfg.steps:
+        start["num_parameters"] = sum(p.numel() for p in build_model(resume)[0].parameters())
         log.write(start)
         log.write({"event": "already_complete", "step": int(resume["step"])})
         progress(f"already complete at step {int(resume['step'])} (train.steps {cfg.steps})")
@@ -357,6 +413,7 @@ def run(
         trainer = Trainer(cfg, device, resume=resume)
     except TrainConfigError as exc:
         return _error(f"{config_path}: {exc}")
+    start["num_parameters"] = trainer.num_parameters
     log.write(start)
     target = cfg.steps if stop_after is None else min(cfg.steps, stop_after)
     progress(
@@ -367,6 +424,11 @@ def run(
     def checkpoint() -> None:
         save_checkpoint(ckpt_path, trainer.checkpoint_payload())
         log.write({"event": "checkpoint", "step": trainer.step})
+
+    def snapshot() -> None:
+        name = snapshot_name(trainer.step)
+        save_checkpoint(out_dir / name, snapshot_payload(trainer.checkpoint_payload()))
+        log.write({"event": "snapshot", "step": trainer.step, "file": name})
 
     t0 = time.perf_counter()
     last_saved = trainer.step if resume is not None else -1
@@ -386,6 +448,8 @@ def run(
                 if step % cfg.runtime.checkpoint_every == 0 or step == target:
                     checkpoint()
                     last_saved = step
+                if cfg.runtime.snapshot_every and step % cfg.runtime.snapshot_every == 0:
+                    snapshot()
             for _ in batches:  # exhaust the finite stream so the workers exit cleanly
                 pass
         finally:

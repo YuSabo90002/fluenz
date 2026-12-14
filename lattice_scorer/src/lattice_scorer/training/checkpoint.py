@@ -10,6 +10,11 @@ renamed over ``checkpoint.pt`` with ``os.replace`` (atomic on one
 filesystem), so an interrupted write leaves the previous checkpoint intact.
 Every stored value is a tensor or a plain Python container, so the file
 loads with ``torch.load(weights_only=True)``.
+
+``snapshot-<step>.pt`` (M004, ``runtime.snapshot_every``) is an evaluation
+snapshot kept beside the overwritten ``checkpoint.pt``: the same payload
+without the optimizer and RNG states, written the same atomic way, loadable by
+``load_checkpoint_model``. Resume never reads snapshots.
 """
 
 from __future__ import annotations
@@ -25,9 +30,12 @@ import numpy as np
 import torch
 
 from lattice_scorer.model import CostStats, LatticeScorer, ModelConfig, Vocab
-from lattice_scorer.training.config import first_difference
+from lattice_scorer.model.config import DEFAULT_MODEL_CONFIG, DEFAULTED_MODEL_CONFIG_KEYS
+from lattice_scorer.training.config import TRAIN_DEFAULTS, first_difference
 
 CHECKPOINT_FILE = "checkpoint.pt"
+SNAPSHOT_PREFIX = "snapshot-"
+SNAPSHOT_RESUME_EXCLUDED: tuple[str, ...] = ("optimizer", "rng")
 CHECKPOINT_FORMAT = 1
 META_IDENTITY_KEYS: tuple[str, ...] = ("mozc_commit", "dataset_revision", "subsets")
 
@@ -81,6 +89,15 @@ def load_checkpoint(path: Path) -> dict[str, Any]:
     return payload
 
 
+def snapshot_name(step: int) -> str:
+    return f"{SNAPSHOT_PREFIX}{step}.pt"
+
+
+def snapshot_payload(payload: Mapping[str, Any]) -> dict[str, Any]:
+    """A checkpoint payload without the optimizer and RNG states (evaluation only)."""
+    return {k: v for k, v in payload.items() if k not in SNAPSHOT_RESUME_EXCLUDED}
+
+
 # --------------------------------------------------------------------------- RNG
 
 
@@ -116,6 +133,12 @@ def mismatch(payload: Mapping[str, Any], identity: Mapping[str, Any], meta: Mapp
     """
     stored = dict(payload.get("config", {}))
     stored.pop("runtime", None)
+    # Keys added in M004 with defaults: an M003 checkpoint stored without them.
+    if isinstance(stored.get("train"), Mapping):
+        stored["train"] = {**stored["train"], **{k: v for k, v in TRAIN_DEFAULTS.items() if k not in stored["train"]}}
+    if isinstance(stored.get("model"), Mapping):
+        missing = {k: DEFAULT_MODEL_CONFIG[k] for k in DEFAULTED_MODEL_CONFIG_KEYS if k not in stored["model"]}
+        stored["model"] = {**stored["model"], **missing}
     key = first_difference(stored, identity)
     if key is not None:
         return f"config.{key}"

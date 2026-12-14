@@ -44,16 +44,23 @@ optim:
   min_lr_ratio: 0.1
   grad_clip: 1.0
 
+# mix_shards: each epoch permutes the shards, then shuffles the samples of
+# every window of this many consecutive shards together, so batches mix both
+# subsets and distant rows (part of the resume identity; at most this many
+# shards are held in memory).
 # Provisional: train.steps is a placeholder until T008 sets it from the
 # measured step time and the trainset size.
 train:
   steps: 10000
   batch_size: 32
+  mix_shards: 16
 
 # Not part of the resume identity: may change between invocations.
+# snapshot_every: keep snapshot-<step>.pt (evaluation snapshots) beside checkpoint.pt.
 runtime:
   device: auto
   threads: 8
   num_workers: 4
   log_every: 50
   checkpoint_every: 500
+  snapshot_every: 2000
