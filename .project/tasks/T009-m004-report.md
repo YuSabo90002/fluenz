@@ -3,9 +3,9 @@ id: T009
 title: Write the M004 report with the full-metric comparison, scaling curve, h_last result, breakdowns, step-time split, full-scale estimate, and decision points
 wave: 3
 deps: [T001, T002, T003, T005, T008]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T009
+base: d02e235a85e936dd445782cf2dc5ae23ef77383f
 worktree: null
 task_branch: null
 files:
@@ -114,3 +114,51 @@ Heavy: yes
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T009: wrote `lattice_scorer/reports/M004-full-training.md` (11 sections in the Approach order; main/θ/latency/left-context/boundary tables and all metadata lines copied verbatim from `reports/m004/full.md`, calibration `all` cells for every mode; scaling table M003 100k vs M004 400k/2M; h_last table; GPU/CPU step-time split with full-scale estimate ≈121.9M covered samples, ≈60 h build, ≈1.4 TB, ≈121 h/epoch causal on RX 9070; 8 numbered decision points incl. θ candidates and `latin_read_as_kana`). States plainly that 400k→2M did not raise top-1 (69.18%→69.14%) and h_last did not help (69.18%→69.12%, +17% latency). Boundary-drop split explained: code fact — `gold_path_count` counts node paths and nodes carry lid/rid, so same-span same-surface POS variants count as separate gold paths; one-off uncommitted check over the 5,000 eval rows: 144 single, 764 multi only through POS-variant nodes, 4,092 with ≥2 distinct span segmentations (inference: Mozc has compound and component entries). Disk figure uses local `du -sb data/trainset/m004-2m` (23,038,154,470 B, not a committed artifact; stated in the report). Added `lattice_scorer/tests/test_m004_report.py` (12 tests, offline, committed files only).
+- 2026-12-14 — build_T009: Verify (`dispatch_driver.py verify --task-id T009`): pass, exit 0 — full suite 443 passed / 10 skipped; CPU smoke chain completed; env-gated run 79 passed / 1 skipped incl. test_m004_report.py.
+- 2026-12-14 — orchestrator Verify (sidecar gsd-path-verify/task-t009-verify): fail, exit 1; output tail:
+  ```
+  W1214 20:12:37.423000 539885 .venv/lib/python3.12/site-packages/torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::roi_pool
+  W1214 20:12:37.423000 539885 .venv/lib/python3.12/site-packages/torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::deform_conv2d
+  /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t009-verify/lattice_scorer/.venv/lib/python3.12/site-packages/torch/onnx/_internal/exporter/_onnx_program.py:486: UserWarning: # The axis name: T will not be used, since it shares the same shape constraints with another axis: T.
+    rename_mapping = _dynamic_shapes.create_rename_mapping(
+  /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t009-verify/lattice_scorer/.venv/lib/python3.12/site-packages/torch/onnx/_internal/exporter/_onnx_program.py:486: UserWarning: # The axis name: N will not be used, since it shares the same shape constraints with another axis: N.
+    rename_mapping = _dynamic_shapes.create_rename_mapping(
+  scoring 5000 records x 4 modes with 16 worker(s) ...
+  scored: 500/5000 records
+  scored: 1000/5000 records
+  scored: 1500/5000 records
+  scored: 2000/5000 records
+  scored: 2500/5000 records
+  scored: 3000/5000 records
+  scored: 3500/5000 records
+  scored: 4000/5000 records
+  scored: 4500/5000 records
+  scored: 5000/5000 records
+  wrote full.json and full.md to data/eval-full-smoke in 1150.54 s
+  read 5000 eval-set rows matching evalsets/m002/manifest.tsv
+  wrote 5000 rows to data/sweetime/m002-eval.jsonl and data/sweetime/m002-eval.meta.json
+  ```
+- 2026-12-14 — orchestrator Verify (sidecar gsd-path-verify/task-t009-verify): pass, exit 0; output tail:
+  ```
+  W1214 20:47:51.554000 558375 .venv/lib/python3.12/site-packages/torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::roi_pool
+  W1214 20:47:51.554000 558375 .venv/lib/python3.12/site-packages/torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::deform_conv2d
+  /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t009-verify/lattice_scorer/.venv/lib/python3.12/site-packages/torch/onnx/_internal/exporter/_onnx_program.py:486: UserWarning: # The axis name: T will not be used, since it shares the same shape constraints with another axis: T.
+    rename_mapping = _dynamic_shapes.create_rename_mapping(
+  /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t009-verify/lattice_scorer/.venv/lib/python3.12/site-packages/torch/onnx/_internal/exporter/_onnx_program.py:486: UserWarning: # The axis name: N will not be used, since it shares the same shape constraints with another axis: N.
+    rename_mapping = _dynamic_shapes.create_rename_mapping(
+  scoring 5000 records x 4 modes with 16 worker(s) ...
+  scored: 500/5000 records
+  scored: 1000/5000 records
+  scored: 1500/5000 records
+  scored: 2000/5000 records
+  scored: 2500/5000 records
+  scored: 3000/5000 records
+  scored: 3500/5000 records
+  scored: 4000/5000 records
+  scored: 4500/5000 records
+  scored: 5000/5000 records
+  wrote full.json and full.md to data/eval-full-smoke in 1264.78 s
+  read 5000 eval-set rows matching evalsets/m002/manifest.tsv
+  wrote 5000 rows to data/sweetime/m002-eval.jsonl and data/sweetime/m002-eval.meta.json
+  ```
