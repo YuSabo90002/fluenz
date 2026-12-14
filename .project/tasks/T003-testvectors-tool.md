@@ -3,9 +3,9 @@ id: T003
 title: Build the testvectors tool that turns ~20 hand-written sentences into deterministic JSON vectors with lattice, ONNX inputs, node and edge scores, Viterbi, path N-best, and embedded-boundary marginals, and re-checks them offline
 wave: 2
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T003
+base: 8f6ab814d4358edf9e342d2790fbf6d8faf5fdb6
 worktree: null
 task_branch: null
 files:
@@ -142,3 +142,27 @@ Heavy: no
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T003: implemented `lattice_scorer/src/lattice_scorer/testvectors.py` (generate/check CLI; `TESTVECTOR_FORMAT`, `TESTVECTOR_KEYS`, `NBEST_K`, `DP_TOLERANCE`, `dump_vector`, `check_vector`, `evalset_collisions`, `check_dir`, per-sentence builders `build_vector`/`sentence_vector`; checkpoint via `export.load_model` (h_last → exit 2); Mozc/segmenter/torch imported only in the generate path; check rebuilds Lattice/LatticeScores/is_boundary lookup from JSON and flags missing or inconsistent embedded decisions), `lattice_scorer/configs/testvectors.yaml` (20 sentences written by hand for this task, readings 2-23 chars, 10 empty / 10 non-empty contexts, id 12 context > 32 chars, id 13 digit, id 14 Latin "PC", ids 1-4 one-word), `lattice_scorer/tests/test_testvectors.py` (11 tests, offline: tiny random checkpoint, tiny Mozc-format dir, hand-built tie lattice). Smoke (not evidence): random tiny checkpoint + primary's real `data/mozc` read-only → 20 files in ~14 s, regeneration `diff -r` empty, `check` exit 0, no evalset collisions. Observation for T004: with the contract's `indent=2` format and full edge lists, the 20 real-Mozc vectors total ~41 MB (largest ~5 MB, up to ~43k edges). Verify (`dispatch_driver.py verify --task-id T003`): pass, exit 0 (33 passed, 1 pre-existing Mozc-absent skip in test_segmenter.py).
+- 2026-12-14 — orchestrator Verify (sidecar gsd-path-verify/task-t003-verify): pass, exit 0; output tail:
+  ```
+   + onnx-ir==1.2.0
+   + onnxruntime==1.32.0
+   + onnxscript==0.7.2
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  ```
