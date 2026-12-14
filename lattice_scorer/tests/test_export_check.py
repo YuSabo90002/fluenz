@@ -11,6 +11,7 @@ only when ``LATTICE_EXPORT_CHECK_JSON`` names it (set by the project Verify).
 
 from __future__ import annotations
 
+import gzip
 import json
 import os
 from dataclasses import dataclass
@@ -86,7 +87,7 @@ class Tiny:
 
 
 def write_testvector(path: Path, tiny_checkpoint: Path, sha: str | None = None) -> None:
-    """A minimal testvector JSON (only the fields the check reads) from the checkpoint's PyTorch output."""
+    """A minimal ``.json.gz`` testvector (only the fields the check reads) from the checkpoint's PyTorch output."""
     loaded = load_checkpoint_model(tiny_checkpoint, torch.device("cpu"))
     reading = "あめがふる"
     nodes = [Node(0, 0, "", 0, 0, 0, 0)]
@@ -116,7 +117,8 @@ def write_testvector(path: Path, tiny_checkpoint: Path, sha: str | None = None) 
         "node_scores": [float(x) for x in scores],
     }
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    payload = (json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+    path.write_bytes(gzip.compress(payload, mtime=0))
 
 
 @pytest.fixture(scope="module")
@@ -135,7 +137,7 @@ def tiny(tmp_path_factory: pytest.TempPathFactory) -> Tiny:
     data_dir = root / "data"
     data_dir.mkdir()
     testvectors = root / "testvectors"
-    write_testvector(testvectors / "01.json", checkpoint)
+    write_testvector(testvectors / "01.json.gz", checkpoint)
     return Tiny(root, checkpoint, onnx_dir, data_dir, testvectors)
 
 
@@ -313,6 +315,10 @@ def test_check_md_is_rendered_from_check_json(tiny: Tiny, report: dict[str, Any]
     assert md == render_markdown(report)
     assert PARITY_TABLE_HEADER in md.splitlines()
     assert "Result: pass" in md
+    # Each parity row's reference is named, and the legend explains every reference (graph-eager for N = 1).
+    for name in check.REFERENCES:
+        assert f"- `{name}`: " in md
+    assert "N = 1" in check.REFERENCE_NOTES["graph-eager"]
     with_latency = {**report, "latency": [dict.fromkeys(CHECK_LATENCY_KEYS, 1)]}
     assert LATENCY_TABLE_HEADER in render_markdown(with_latency).splitlines()
 
@@ -322,10 +328,27 @@ def _snapshot(root: Path) -> list[str]:
 
 
 def test_testvector_sha_mismatch_exit_2(tiny: Tiny, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    write_testvector(tmp_path / "tv" / "01.json", tiny.checkpoint, sha="f" * 64)
+    write_testvector(tmp_path / "tv" / "01.json.gz", tiny.checkpoint, sha="f" * 64)
     before = _snapshot(tiny.data_dir)
     assert cli(tiny, tiny.data_dir / "tv-mismatch", "--testvectors", str(tmp_path / "tv")) == 2
     assert "checkpoint_sha256" in capsys.readouterr().err
+    assert _snapshot(tiny.data_dir) == before
+
+
+def test_testvectors_read_only_json_gz(tiny: Tiny, report: dict[str, Any], tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # The committed .json.gz row is named by its id; a directory of plain *.json or a file that does not gunzip is exit 2.
+    assert [r["case"] for r in report["parity"] if r["graph"] == "testvector"] == ["01"]
+    plain = tmp_path / "plain"
+    plain.mkdir()
+    (plain / "01.json").write_bytes(gzip.decompress((tiny.testvectors / "01.json.gz").read_bytes()))
+    before = _snapshot(tiny.data_dir)
+    assert cli(tiny, tiny.data_dir / "tv-plain", "--testvectors", str(plain)) == 2
+    assert "no *.json.gz testvectors" in capsys.readouterr().err
+    broken = tmp_path / "broken"
+    broken.mkdir()
+    (broken / "01.json.gz").write_bytes(b"{}")
+    assert cli(tiny, tiny.data_dir / "tv-broken", "--testvectors", str(broken)) == 2
+    assert "cannot read testvector 01.json.gz" in capsys.readouterr().err
     assert _snapshot(tiny.data_dir) == before
 
 

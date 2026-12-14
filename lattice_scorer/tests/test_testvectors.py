@@ -10,6 +10,7 @@ Mozc data or trained checkpoint is needed, and nothing is skipped.
 from __future__ import annotations
 
 import copy
+import gzip
 import json
 from pathlib import Path
 
@@ -165,7 +166,14 @@ def generated(env: Env) -> Path:
 
 
 def load(path: Path) -> dict:
-    return json.loads(path.read_bytes().decode("utf-8"))
+    return json.loads(gzip.decompress(path.read_bytes()).decode("utf-8"))
+
+
+def payload(path: Path) -> bytes:
+    return gzip.decompress(path.read_bytes())
+
+
+NAMES = ["01.json.gz", "02.json.gz", "03.json.gz", "04.json.gz"]
 
 
 # --------------------------------------------------------------------------- E6
@@ -174,18 +182,28 @@ def load(path: Path) -> dict:
 def test_e6_regeneration_is_byte_identical(env: Env, generated: Path, tmp_path: Path) -> None:
     again = tmp_path / "again"
     assert tv.main(env.argv(again)) == 0
-    names = sorted(p.name for p in generated.glob("*.json"))
-    assert names == ["01.json", "02.json", "03.json", "04.json"]
-    assert sorted(p.name for p in again.glob("*.json")) == names
+    names = sorted(p.name for p in generated.iterdir())
+    assert names == NAMES
+    assert sorted(p.name for p in again.iterdir()) == names
     for name in names:
-        raw = (generated / name).read_bytes()
-        assert raw == (again / name).read_bytes(), name
+        compressed = (generated / name).read_bytes()
+        assert compressed == (again / name).read_bytes(), name  # byte-identical .json.gz on regeneration
+        # Fixed gzip header: magic, mtime 0, no file name (FNAME flag clear).
+        assert compressed[:2] == b"\x1f\x8b"
+        assert int.from_bytes(compressed[4:8], "little") == 0
+        assert not compressed[3] & 0x08
+        raw = gzip.decompress(compressed)
+        assert tv.compress_vector(raw) == compressed
         text = raw.decode("utf-8")
         assert "\\u" not in text  # characters as UTF-8, not escapes
         data = json.loads(text)
         assert tuple(data) == tv.TESTVECTOR_KEYS
         assert tv.dump_vector(data) == raw
+        assert tv.read_vector(generated / name) == data
         assert raw.endswith(b"}\n")
+        # No indentation (INTENT C1): one line, compact separators.
+        assert b"\n" not in raw[:-1]
+        assert '": ' not in text and '", ' not in text
         # Characters with their ids alongside.
         spec = data["onnx_inputs"]
         assert len(spec["tokens"]) == spec["read_offset"] + len(data["reading"])
@@ -199,10 +217,10 @@ def test_e6_regeneration_is_byte_identical(env: Env, generated: Path, tmp_path: 
         assert all(type(s) is float for s in data["node_scores"])
         assert all(type(c) is float for c in spec["node_cost"]) and type(spec["read_offset"]) is int
         assert type(data["model"]["step"]) is int and type(data["model"]["alpha"]) is float
-        assert '"cost": 32767,' in text or all(n["cost"] != 32767 for n in data["nodes"])
-    v1 = load(generated / "01.json")
+        assert '"cost":32767,' in text or all(n["cost"] != 32767 for n in data["nodes"])
+    v1 = load(generated / "01.json.gz")
     assert v1["reading"] == "あめ" and v1["output"] == "雨" and "雨" in [n["surface"] for n in v1["nodes"]]
-    assert '"surface": "雨"' in (generated / "01.json").read_text(encoding="utf-8")
+    assert '"surface":"雨"' in payload(generated / "01.json.gz").decode("utf-8")
 
 
 def test_generated_vector_contents(env: Env, generated: Path) -> None:
@@ -210,7 +228,7 @@ def test_generated_vector_contents(env: Env, generated: Path) -> None:
 
     sha = hashlib.sha256(env.checkpoint.read_bytes()).hexdigest()
     loaded, info = tv.load_model(env.checkpoint)
-    v2 = load(generated / "02.json")
+    v2 = load(generated / "02.json.gz")
     assert v2["model"] == {"checkpoint_sha256": sha, "step": 321, "alpha": info["alpha"]}
     # Context longer than 32 characters: only its last 32 reach the tokens.
     ctx = SENTENCES[1]["left_context"]
@@ -233,10 +251,10 @@ def test_generated_vector_contents(env: Env, generated: Path) -> None:
         assert e["is_boundary"] == seg.is_boundary(nodes[e["from"]].rid, nodes[e["to"]].lid)
     assert any(not e["is_boundary"] for e in v2["edges"])  # 雨 -> が is no boundary
     # Identity node for the digit.
-    v3 = load(generated / "03.json")
+    v3 = load(generated / "03.json.gz")
     assert any(n["surface"] == "3" and n["is_unk"] == 1 and n["lid"] == UNK_POS for n in v3["nodes"])
     # Marginals: probabilities, first segment sorted by (end, surface).
-    for name in ("01.json", "02.json", "03.json", "04.json"):
+    for name in NAMES:
         data = load(generated / name)
         m = data["marginals"]
         assert len(m["node"]) == len(data["nodes"]) and len(m["boundary"]) == max(len(data["reading"]) - 1, 0)
@@ -310,7 +328,7 @@ def _interior_edge(data: dict) -> int:
 
 
 def test_check_vector_detects_tampering(generated: Path) -> None:
-    base = load(generated / "02.json")
+    base = load(generated / "02.json.gz")
     assert tv.check_vector(base) == []
 
     def problems(mutate) -> list[str]:
@@ -391,22 +409,34 @@ def test_check_dir_names_files_and_canonical_bytes(env: Env, generated: Path, tm
 
     d = tmp_path / "vectors"
     shutil.copytree(generated, d)
-    assert tv.check_dir(d, env.manifest) == {n: [] for n in ("01.json", "02.json", "03.json", "04.json")}
-    # Non-canonical bytes (compact JSON) and a tampered value.
-    data = load(d / "01.json")
-    (d / "01.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    data = load(d / "03.json")
+    assert tv.check_dir(d, env.manifest) == {n: [] for n in NAMES}
+    # Non-canonical payload (indented JSON), a tampered value, a non-zero gzip mtime,
+    # a named gzip header, and a file that does not gunzip.
+    data = load(d / "01.json.gz")
+    indented = (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    (d / "01.json.gz").write_bytes(tv.compress_vector(indented))
+    data = load(d / "03.json.gz")
     data["marginals"]["node"][1] += 0.01
-    (d / "03.json").write_bytes(tv.dump_vector(data))
+    (d / "03.json.gz").write_bytes(tv.compress_vector(tv.dump_vector(data)))
+    canonical4 = payload(d / "04.json.gz")
+    (d / "04.json.gz").write_bytes(gzip.compress(canonical4, compresslevel=tv.GZIP_LEVEL, mtime=1234567890))
+    named = d / "05.json.gz"
+    with named.open("wb") as raw_fh, gzip.GzipFile(filename="05.json", mode="wb", fileobj=raw_fh, mtime=0) as fh:
+        fh.write(payload(d / "02.json.gz"))
+    (d / "06.json.gz").write_bytes(b"not gzip at all")
     result = tv.check_dir(d, env.manifest)
-    assert result["01.json"] == ["file: bytes are not the canonical dump_vector form"]
-    assert result["03.json"] and result["03.json"][0].startswith("marginals.node[1]")
-    assert result["02.json"] == [] and result["04.json"] == []
+    assert result["01.json.gz"] == ["file: payload bytes are not the canonical dump_vector form"]
+    assert result["03.json.gz"] and result["03.json.gz"][0].startswith("marginals.node[1]")
+    assert result["04.json.gz"] == ["file: gzip header mtime is 1234567890, not 0"]
+    assert "file: gzip header carries a file name" in result["05.json.gz"]
+    assert result["06.json.gz"] and result["06.json.gz"][0].startswith("file: does not gunzip")
+    assert result["02.json.gz"] == []
     capsys.readouterr()
     assert tv.main(["check", "--dir", str(d), "--manifest", str(env.manifest)]) == 1
     out = capsys.readouterr().out
-    assert "01.json: file: bytes are not the canonical" in out and "03.json: marginals.node[1]" in out
-    assert "02.json" not in out
+    assert "01.json.gz: file: payload bytes are not the canonical" in out and "03.json.gz: marginals.node[1]" in out
+    assert "04.json.gz: file: gzip header mtime" in out and "05.json.gz: file: gzip header carries a file name" in out
+    assert "02.json.gz" not in out
 
 
 def test_e8_check_needs_no_mozc_or_checkpoint(env: Env, generated: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -419,7 +449,7 @@ def test_e8_check_needs_no_mozc_or_checkpoint(env: Env, generated: Path, monkeyp
     monkeypatch.setattr(loader_mod, "load_id_def", boom)
     monkeypatch.setattr(torch, "load", boom)
     assert tv.main(["check", "--dir", str(generated), "--manifest", str(env.manifest)]) == 0
-    for path in sorted(generated.glob("*.json")):
+    for path in sorted(generated.glob("*.json.gz")):
         data = load(path)
         assert all(isinstance(e["is_boundary"], bool) for e in data["edges"])
         assert tv.check_vector(data) == []
@@ -437,7 +467,7 @@ def test_check_cli_exit_2(env: Env, tmp_path: Path, generated: Path) -> None:
 
 
 def test_n1_evalset_collisions(env: Env, generated: Path, tmp_path: Path) -> None:
-    data = load(generated / "02.json")
+    data = load(generated / "02.json.gz")
     assert tv.evalset_collisions(data, env.manifest) == []
     planted = tmp_path / "manifest.tsv"
     h_out = content_hash(data["reading"], data["output"])
@@ -452,7 +482,7 @@ def test_n1_evalset_collisions(env: Env, generated: Path, tmp_path: Path) -> Non
     assert any("(reading, output)" in p and h_out in p for p in found)
     assert any("nbest[1].surface" in p and h_nb in p for p in found)
     result = tv.check_dir(generated, planted)
-    assert any("evalset collision" in p for p in result["02.json"])
+    assert any("evalset collision" in p for p in result["02.json.gz"])
 
 
 def test_n1_committed_sentences_do_not_hit_the_evalset() -> None:

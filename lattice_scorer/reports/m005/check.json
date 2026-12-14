@@ -1,0 +1,556 @@
+{
+  "metadata": {
+    "checkpoint": "data/runs/m004-2m-causal/checkpoint.pt",
+    "checkpoint_sha256": "f40b558610998b2e0d2bc8af9efb117bbbc638a91d81a528d3d5028e74d37aa3",
+    "step": 62500,
+    "direction": "causal",
+    "alpha": 0.0012388319009914994,
+    "vocab_size": 8516,
+    "cand_hidden": 384,
+    "cost_mean": 7526.238698985087,
+    "cost_std": 7628.673827492459,
+    "onnx_dir": "data/export/m004-2m-causal",
+    "cand_encoder_sha256": "a96b4420ef0c9a5da453b256ccb84b5dc60b00b23fffb47c6c0cc939bdb95e46",
+    "scorer_sha256": "94067f3ee32b7aa61ece771dd4550df450aadb47b327e7176df9e273d866a374",
+    "attachment_sha256": "50ecd49e6ee90f0a350e93fe255861f223bb262fbd736ade13d1163dab3ce8ac",
+    "dim_params": {
+      "cand_encoder": {
+        "surface_ids": [
+          "N",
+          "S"
+        ],
+        "surface_len": [
+          "N"
+        ],
+        "cand_vec": [
+          "N",
+          384
+        ]
+      },
+      "scorer": {
+        "tokens": [
+          "L"
+        ],
+        "read_offset": [],
+        "node_start": [
+          "N"
+        ],
+        "node_end": [
+          "N"
+        ],
+        "cand_vec": [
+          "N",
+          384
+        ],
+        "node_lid": [
+          "N"
+        ],
+        "node_rid": [
+          "N"
+        ],
+        "node_cost": [
+          "N"
+        ],
+        "node_unk": [
+          "N"
+        ],
+        "node_score": [
+          "N"
+        ]
+      }
+    },
+    "export_example": {
+      "cand_encoder": {
+        "N": 40,
+        "S": 4
+      },
+      "scorer": {
+        "L": 24,
+        "N": 40
+      }
+    },
+    "config": "configs/export-check.yaml",
+    "config_sha256": "18e45d0663d27d84110b4bc9d09c493ec36e939cfc129352ac04f854edc04df2",
+    "seed": 20261214,
+    "testvectors": "testvectors",
+    "latency_skipped": false,
+    "tolerance": 0.0001,
+    "reference": "pytorch-cpu-fp32",
+    "torch_version": "2.15.0+cpu",
+    "onnxruntime_version": "1.32.0",
+    "intra_op_num_threads": 1
+  },
+  "parity": [
+    {
+      "graph": "cand_encoder",
+      "case": "n1-s1",
+      "L": null,
+      "N": 1,
+      "S": 1,
+      "raw_cost": null,
+      "reference": "graph-eager",
+      "max_abs_diff": 3.5762786865234375e-07,
+      "pass": true
+    },
+    {
+      "graph": "cand_encoder",
+      "case": "n7-s3",
+      "L": null,
+      "N": 7,
+      "S": 3,
+      "raw_cost": null,
+      "reference": "build_batch",
+      "max_abs_diff": 9.5367431640625e-07,
+      "pass": true
+    },
+    {
+      "graph": "cand_encoder",
+      "case": "n32-s16",
+      "L": null,
+      "N": 32,
+      "S": 16,
+      "raw_cost": null,
+      "reference": "build_batch",
+      "max_abs_diff": 5.960464477539062e-07,
+      "pass": true
+    },
+    {
+      "graph": "cand_encoder",
+      "case": "n1002-s8",
+      "L": null,
+      "N": 1002,
+      "S": 8,
+      "raw_cost": null,
+      "reference": "build_batch",
+      "max_abs_diff": 1.9073486328125e-06,
+      "pass": true
+    },
+    {
+      "graph": "scorer",
+      "case": "n1-one-node",
+      "L": 6,
+      "N": 1,
+      "S": 8,
+      "raw_cost": true,
+      "reference": "graph-eager",
+      "max_abs_diff": 2.86102294921875e-06,
+      "pass": true
+    },
+    {
+      "graph": "scorer",
+      "case": "n2-bos-eos",
+      "L": 6,
+      "N": 2,
+      "S": 1,
+      "raw_cost": true,
+      "reference": "build_batch",
+      "max_abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "graph": "scorer",
+      "case": "l97-max-tokens",
+      "L": 97,
+      "N": 302,
+      "S": 16,
+      "raw_cost": true,
+      "reference": "build_batch",
+      "max_abs_diff": 1.1444091796875e-05,
+      "pass": true
+    },
+    {
+      "graph": "scorer",
+      "case": "n1200-dense",
+      "L": 85,
+      "N": 1202,
+      "S": 16,
+      "raw_cost": true,
+      "reference": "build_batch",
+      "max_abs_diff": 1.71661376953125e-05,
+      "pass": true
+    },
+    {
+      "graph": "scorer",
+      "case": "no-context",
+      "L": 13,
+      "N": 32,
+      "S": 16,
+      "raw_cost": true,
+      "reference": "build_batch",
+      "max_abs_diff": 1.1444091796875e-05,
+      "pass": true
+    },
+    {
+      "graph": "scorer",
+      "case": "small",
+      "L": 8,
+      "N": 7,
+      "S": 15,
+      "raw_cost": true,
+      "reference": "build_batch",
+      "max_abs_diff": 3.814697265625e-06,
+      "pass": true
+    },
+    {
+      "graph": "chain",
+      "case": "n1-one-node",
+      "L": 6,
+      "N": 1,
+      "S": 8,
+      "raw_cost": true,
+      "reference": "graph-eager",
+      "max_abs_diff": 2.86102294921875e-06,
+      "pass": true
+    },
+    {
+      "graph": "chain",
+      "case": "n2-bos-eos",
+      "L": 6,
+      "N": 2,
+      "S": 1,
+      "raw_cost": true,
+      "reference": "build_batch",
+      "max_abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "graph": "chain",
+      "case": "l97-max-tokens",
+      "L": 97,
+      "N": 302,
+      "S": 16,
+      "raw_cost": true,
+      "reference": "build_batch",
+      "max_abs_diff": 1.1444091796875e-05,
+      "pass": true
+    },
+    {
+      "graph": "chain",
+      "case": "n1200-dense",
+      "L": 85,
+      "N": 1202,
+      "S": 16,
+      "raw_cost": true,
+      "reference": "build_batch",
+      "max_abs_diff": 1.71661376953125e-05,
+      "pass": true
+    },
+    {
+      "graph": "chain",
+      "case": "no-context",
+      "L": 13,
+      "N": 32,
+      "S": 16,
+      "raw_cost": true,
+      "reference": "build_batch",
+      "max_abs_diff": 7.62939453125e-06,
+      "pass": true
+    },
+    {
+      "graph": "chain",
+      "case": "small",
+      "L": 8,
+      "N": 7,
+      "S": 15,
+      "raw_cost": true,
+      "reference": "build_batch",
+      "max_abs_diff": 3.814697265625e-06,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "01",
+      "L": 4,
+      "N": 101,
+      "S": 3,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 7.62939453125e-06,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "02",
+      "L": 5,
+      "N": 110,
+      "S": 4,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 8.58306884765625e-06,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "03",
+      "L": 6,
+      "N": 221,
+      "S": 5,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 5.7220458984375e-06,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "04",
+      "L": 3,
+      "N": 36,
+      "S": 2,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 3.814697265625e-06,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "05",
+      "L": 10,
+      "N": 399,
+      "S": 8,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 9.5367431640625e-06,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "06",
+      "L": 11,
+      "N": 332,
+      "S": 8,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 9.5367431640625e-06,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "07",
+      "L": 16,
+      "N": 419,
+      "S": 8,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 9.5367431640625e-06,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "08",
+      "L": 17,
+      "N": 342,
+      "S": 8,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 1.1444091796875e-05,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "09",
+      "L": 21,
+      "N": 346,
+      "S": 8,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 1.1444091796875e-05,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "10",
+      "L": 21,
+      "N": 614,
+      "S": 8,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 1.1444091796875e-05,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "11",
+      "L": 24,
+      "N": 469,
+      "S": 8,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 9.5367431640625e-06,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "12",
+      "L": 45,
+      "N": 409,
+      "S": 8,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 1.33514404296875e-05,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "13",
+      "L": 12,
+      "N": 394,
+      "S": 8,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 1.1444091796875e-05,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "14",
+      "L": 16,
+      "N": 287,
+      "S": 6,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 1.33514404296875e-05,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "15",
+      "L": 21,
+      "N": 455,
+      "S": 8,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 1.33514404296875e-05,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "16",
+      "L": 22,
+      "N": 658,
+      "S": 8,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 1.1444091796875e-05,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "17",
+      "L": 23,
+      "N": 445,
+      "S": 8,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 1.33514404296875e-05,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "18",
+      "L": 19,
+      "N": 879,
+      "S": 8,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 1.1444091796875e-05,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "19",
+      "L": 22,
+      "N": 610,
+      "S": 8,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 1.33514404296875e-05,
+      "pass": true
+    },
+    {
+      "graph": "testvector",
+      "case": "20",
+      "L": 24,
+      "N": 953,
+      "S": 8,
+      "raw_cost": true,
+      "reference": "testvector",
+      "max_abs_diff": 1.52587890625e-05,
+      "pass": true
+    }
+  ],
+  "latency": [
+    {
+      "graph": "cand_encoder",
+      "target_length": 10,
+      "reading_length": 10,
+      "num_nodes": 444,
+      "L": 11,
+      "p50_ms": 1.136884995503351,
+      "p95_ms": 1.1581139988265932,
+      "warmup": 20,
+      "repeats": 200,
+      "intra_op_num_threads": 1
+    },
+    {
+      "graph": "cand_encoder",
+      "target_length": 20,
+      "reading_length": 20,
+      "num_nodes": 736,
+      "L": 21,
+      "p50_ms": 1.8895749963121489,
+      "p95_ms": 1.921174000017345,
+      "warmup": 20,
+      "repeats": 200,
+      "intra_op_num_threads": 1
+    },
+    {
+      "graph": "cand_encoder",
+      "target_length": 40,
+      "reading_length": 40,
+      "num_nodes": 1655,
+      "L": 41,
+      "p50_ms": 4.328522001742385,
+      "p95_ms": 4.400431003887206,
+      "warmup": 20,
+      "repeats": 200,
+      "intra_op_num_threads": 1
+    },
+    {
+      "graph": "scorer",
+      "target_length": 10,
+      "reading_length": 10,
+      "num_nodes": 444,
+      "L": 11,
+      "p50_ms": 3.029900006367825,
+      "p95_ms": 3.2874659955268726,
+      "warmup": 20,
+      "repeats": 200,
+      "intra_op_num_threads": 1
+    },
+    {
+      "graph": "scorer",
+      "target_length": 20,
+      "reading_length": 20,
+      "num_nodes": 736,
+      "L": 21,
+      "p50_ms": 5.142601003171876,
+      "p95_ms": 5.418597997049801,
+      "warmup": 20,
+      "repeats": 200,
+      "intra_op_num_threads": 1
+    },
+    {
+      "graph": "scorer",
+      "target_length": 40,
+      "reading_length": 40,
+      "num_nodes": 1655,
+      "L": 41,
+      "p50_ms": 10.882015005336143,
+      "p95_ms": 11.114362001535483,
+      "warmup": 20,
+      "repeats": 200,
+      "intra_op_num_threads": 1
+    }
+  ],
+  "pass": true
+}

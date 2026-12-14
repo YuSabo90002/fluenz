@@ -18,11 +18,14 @@ its nodes with ``LatticeScorer.forward(build_batch(...))`` on CPU fp32 under
 distinct-surface N-best, E7), and the marginals. The segmenter decision of
 every lattice edge is embedded as ``is_boundary`` (E8), and the §10.2 ONNX
 inputs come from ``lattice_scorer.export.inputs.spec_inputs``. One file per
-sentence, ``NN.json``, written atomically by ``dump_vector`` (E6: UTF-8,
-fixed key order, ints as ints, floats by ``repr``, no timestamps or paths),
-so regeneration is byte-identical.
+sentence, ``NN.json.gz``, written atomically as
+``compress_vector(dump_vector(data))`` (E6, INTENT C1: compact unindented
+UTF-8 JSON, fixed key order, ints as ints, floats by ``repr``, no timestamps
+or paths, gzip with header mtime 0 and no file name), so regeneration in the
+same environment is byte-identical.
 
-``check`` needs neither Mozc data nor a checkpoint: ``check_vector`` rebuilds
+``check`` needs neither Mozc data nor a checkpoint: it reads every
+``*.json.gz`` (gunzip, then UTF-8 JSON); ``check_vector`` rebuilds
 the ``Lattice``, the ``LatticeScores`` and an ``is_boundary(rid, lid)``
 lookup from the JSON alone and recomputes every DP result within
 ``DP_TOLERANCE`` (E9); ``evalset_collisions`` compares the content hashes of
@@ -34,12 +37,14 @@ lookup from the JSON alone and recomputes every DP result within
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import math
 import os
 import sys
 import tempfile
+import zlib
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -69,6 +74,9 @@ TESTVECTOR_KEYS: tuple[str, ...] = (
 )
 NBEST_K = 5
 DP_TOLERANCE = 1e-9
+TESTVECTOR_SUFFIX = ".json.gz"
+GZIP_LEVEL = 9  # fixed so the same payload always compresses to the same bytes (E6)
+GZIP_FLAG_FNAME = 0x08
 
 MODEL_KEYS: tuple[str, ...] = ("checkpoint_sha256", "step", "alpha")
 ONNX_INPUT_KEYS: tuple[str, ...] = (
@@ -116,20 +124,48 @@ class Sentence:
 
 
 def file_name(vector_id: int) -> str:
-    return f"{vector_id:02d}.json"
+    return f"{vector_id:02d}{TESTVECTOR_SUFFIX}"
 
 
 # --------------------------------------------------------------------------- serialization
 
 
 def dump_vector(data: Mapping[str, Any]) -> bytes:
-    """Canonical bytes: top-level keys in ``TESTVECTOR_KEYS`` order, UTF-8, 2-space indent, trailing newline."""
+    """Canonical uncompressed payload: keys in ``TESTVECTOR_KEYS`` order, UTF-8, no indentation, trailing newline."""
     missing = [k for k in TESTVECTOR_KEYS if k not in data]
     extra = [k for k in data if k not in TESTVECTOR_KEYS]
     if missing or extra:
         raise ValueError(f"testvector keys differ from TESTVECTOR_KEYS: missing {missing}, extra {extra}")
     ordered = {k: data[k] for k in TESTVECTOR_KEYS}
-    return (json.dumps(ordered, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    return (json.dumps(ordered, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
+
+
+def compress_vector(payload: bytes) -> bytes:
+    """Deterministic gzip of ``payload``: header mtime 0, no file name, level ``GZIP_LEVEL`` (E6)."""
+    return gzip.compress(bytes(payload), compresslevel=GZIP_LEVEL, mtime=0)
+
+
+def gzip_header_problems(raw: bytes) -> list[str]:
+    """Problems with the gzip header of ``raw``: a non-zero mtime or a stored file name (E6)."""
+    if len(raw) < 10 or raw[:2] != b"\x1f\x8b":
+        return ["file: not a gzip file"]
+    problems = []
+    mtime = int.from_bytes(raw[4:8], "little")
+    if mtime != 0:
+        problems.append(f"file: gzip header mtime is {mtime}, not 0")
+    if raw[3] & GZIP_FLAG_FNAME:
+        problems.append("file: gzip header carries a file name")
+    return problems
+
+
+def read_payload(path: Path) -> bytes:
+    """The decompressed payload of one ``.json.gz`` testvector (``OSError``/``EOFError`` if it does not gunzip)."""
+    return gzip.decompress(Path(path).read_bytes())
+
+
+def read_vector(path: Path) -> dict[str, Any]:
+    """One testvector: gunzip, then UTF-8 JSON."""
+    return json.loads(read_payload(path).decode("utf-8"))
 
 
 def write_atomic(path: Path, content: bytes) -> None:
@@ -541,16 +577,23 @@ def evalset_collisions(data: Mapping[str, Any], manifest: Path) -> list[str]:
 
 
 def check_dir(path: Path, manifest: Path) -> dict[str, list[str]]:
-    """File name -> problems for every ``*.json`` in ``path`` (sorted): ``check_vector``, canonical bytes, N1."""
+    """File name -> problems for every ``*.json.gz`` in ``path`` (sorted): gzip header, ``check_vector``,
+    canonical payload, N1."""
     results: dict[str, list[str]] = {}
-    for file in sorted(Path(path).glob("*.json")):
-        raw = file.read_bytes()
+    for file in sorted(Path(path).glob(f"*{TESTVECTOR_SUFFIX}")):
+        compressed = file.read_bytes()
+        try:
+            raw = gzip.decompress(compressed)
+        except (OSError, EOFError, zlib.error) as exc:
+            results[file.name] = [f"file: does not gunzip: {exc}"]
+            continue
         try:
             data = json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, ValueError) as exc:
             results[file.name] = [f"file: not UTF-8 JSON: {exc}"]
             continue
-        problems = check_vector(data)
+        problems = gzip_header_problems(compressed)
+        problems.extend(check_vector(data))
         if isinstance(data, Mapping):
             if not problems:
                 if file.name != file_name(data["id"]):
@@ -561,7 +604,7 @@ def check_dir(path: Path, manifest: Path) -> dict[str, list[str]]:
                     canonical = None
                     problems.append(f"file: {exc}")
                 if canonical is not None and canonical != raw:
-                    problems.append("file: bytes are not the canonical dump_vector form")
+                    problems.append("file: payload bytes are not the canonical dump_vector form")
             problems.extend(evalset_collisions(data, manifest))
         results[file.name] = problems
     return results
@@ -669,7 +712,7 @@ def generate(
     evalset_config: Path = DEFAULT_EVALSET_CONFIG,
     log: Callable[[str], None] = lambda msg: print(msg, file=sys.stderr, flush=True),
 ) -> list[Path]:
-    """Write one ``NN.json`` per sentence into ``out_dir``; ``TestvectorError`` for a bad input."""
+    """Write one ``NN.json.gz`` per sentence into ``out_dir``; ``TestvectorError`` for a bad input."""
     import torch
 
     from lattice_scorer import segmenter as segmenter_mod
@@ -714,7 +757,7 @@ def generate(
             )
         except InputError as exc:
             raise TestvectorError(f"sentence {sentence.id}: {exc}") from exc
-        vectors.append((file_name(sentence.id), dump_vector(data)))
+        vectors.append((file_name(sentence.id), compress_vector(dump_vector(data))))
         log(f"sentence {sentence.id}: {len(data['nodes'])} nodes, {len(data['edges'])} edges")
 
     out_dir = Path(out_dir)
@@ -738,7 +781,7 @@ def _error(msg: str) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m lattice_scorer.testvectors", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    gen = sub.add_parser("generate", help="write NN.json testvectors from the hand-written sentences")
+    gen = sub.add_parser("generate", help="write NN.json.gz testvectors from the hand-written sentences")
     gen.add_argument("--checkpoint", type=Path, required=True)
     gen.add_argument("--out-dir", type=Path, required=True)
     gen.add_argument("--sentences", type=Path, default=DEFAULT_SENTENCES, help="default: configs/testvectors.yaml")
@@ -758,8 +801,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.dir.is_dir():
         return _error(f"testvector directory not found: {args.dir}")
-    if not any(args.dir.glob("*.json")):
-        return _error(f"no *.json testvectors in {args.dir}")
+    if not any(args.dir.glob(f"*{TESTVECTOR_SUFFIX}")):
+        return _error(f"no *{TESTVECTOR_SUFFIX} testvectors in {args.dir}")
     if not args.manifest.is_file():
         return _error(f"manifest not found: {args.manifest}")
     try:

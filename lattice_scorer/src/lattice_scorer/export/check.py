@@ -15,8 +15,8 @@ written by ``export.py`` from ``CK``. Parity rows (``PARITY_KEYS``):
   included), which standardizes the costs in featurization;
 - ``chain``: ``cand_encoder.onnx`` output into ``scorer.onnx`` vs the same
   reference;
-- ``testvector`` (with ``--testvectors``): the chain on each JSON file's
-  ``onnx_inputs`` vs its ``node_scores``.
+- ``testvector`` (with ``--testvectors``): the chain on each ``*.json.gz``
+  file's ``onnx_inputs`` (gunzip, then UTF-8 JSON) vs its ``node_scores``.
 
 Cases are the seeded synthetic lattices of ``configs/export-check.yaml``
 (``N = 1``, ``N = 2``, ``L = 97``, ``N >= 1000`` and more, none equal to the
@@ -41,6 +41,7 @@ an attachment or testvector whose checkpoint sha256 differs from ``CK``, or
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import math
@@ -135,6 +136,18 @@ LATENCY_TABLE_HEADER = (
 )
 GRAPHS: tuple[str, ...] = ("cand_encoder", "scorer")
 REFERENCES: tuple[str, ...] = ("build_batch", "graph-eager", "testvector")
+REFERENCE_NOTES: dict[str, str] = {
+    "build_batch": (
+        "the model's own path, `LatticeScorer.forward(build_batch(...))` / `candidate_vectors` on CPU fp32, which"
+        " standardizes the raw Mozc costs that the ONNX side receives"
+    ),
+    "graph-eager": (
+        "the PyTorch graph modules that were exported, run eagerly on CPU fp32; used for the N = 1 case, which has"
+        " no BOS/EOS and so no `Lattice` for `build_batch`"
+    ),
+    "testvector": "the testvector's committed `node_scores` (PyTorch CPU fp32 output of the generating checkpoint)",
+}
+TESTVECTOR_SUFFIX = ".json.gz"
 
 __all__ = [
     "CHECK_JSON",
@@ -522,24 +535,27 @@ _TV_FLOAT = ("node_cost", "node_unk")
 
 
 def load_testvectors(tv_dir: Path, checkpoint_sha256: str) -> list[tuple[str, SpecInputs, np.ndarray]]:
-    """``(file stem, inputs, node_scores)`` per ``*.json`` in sorted order; ``CheckInputError`` on a bad or foreign file."""
+    """``(file id, inputs, node_scores)`` per ``*.json.gz`` in sorted order; ``CheckInputError`` on a bad or foreign file.
+
+    Each file is gunzipped, then read as UTF-8 JSON; the id is the file name without ``.json.gz``.
+    """
     tv_dir = Path(tv_dir)
     if not tv_dir.is_dir():
         raise CheckInputError(f"testvectors directory not found: {tv_dir}")
-    files = sorted(tv_dir.glob("*.json"))
+    files = sorted(tv_dir.glob(f"*{TESTVECTOR_SUFFIX}"))
     if not files:
-        raise CheckInputError(f"no *.json testvectors in {tv_dir}")
+        raise CheckInputError(f"no *{TESTVECTOR_SUFFIX} testvectors in {tv_dir}")
     out = []
     for path in files:
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
+            data = json.loads(gzip.decompress(path.read_bytes()).decode("utf-8"))
             sha = data["model"]["checkpoint_sha256"]
             oi = data["onnx_inputs"]
             fields: dict[str, np.ndarray] = {k: np.asarray(oi[k], dtype=np.int64) for k in _TV_INT}
             fields.update({k: np.asarray(oi[k], dtype=np.float32) for k in _TV_FLOAT})
             fields["read_offset"] = np.asarray(int(oi["read_offset"]), dtype=np.int64)
             scores = np.asarray(data["node_scores"], dtype=np.float64)
-        except (OSError, ValueError, KeyError, TypeError) as exc:
+        except (OSError, EOFError, zlib.error, ValueError, KeyError, TypeError) as exc:
             raise CheckInputError(f"cannot read testvector {path.name}: {type(exc).__name__}: {exc}") from exc
         if sha != checkpoint_sha256:
             raise CheckInputError(
@@ -547,7 +563,7 @@ def load_testvectors(tv_dir: Path, checkpoint_sha256: str) -> list[tuple[str, Sp
             )
         if fields["surface_ids"].ndim != 2:
             fields["surface_ids"] = fields["surface_ids"].reshape(len(fields["surface_len"]), -1)
-        out.append((path.stem, SpecInputs(**fields), scores))
+        out.append((path.name[: -len(TESTVECTOR_SUFFIX)], SpecInputs(**fields), scores))
     return out
 
 
@@ -657,6 +673,8 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     lines.append("|" + "---|" * len(PARITY_KEYS))
     for row in report["parity"]:
         lines.append("| " + " | ".join(_cell(row[k], k) for k in PARITY_KEYS) + " |")
+    lines += ["", "References (the `reference` column of each row):", ""]
+    lines += [f"- `{name}`: {REFERENCE_NOTES[name]}" for name in REFERENCES]
     lines += ["", f"## Latency (onnxruntime CPU, {meta['intra_op_num_threads']} thread)", ""]
     if report["latency"]:
         lines.append(LATENCY_TABLE_HEADER)
@@ -822,7 +840,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-dir", type=Path, required=True, help="output directory inside data/ (git-ignored)")
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG, help="case grid and latency readings")
     parser.add_argument("--mozc-dir", type=Path, default=DEFAULT_MOZC_DIR, help="pinned Mozc dictionary (latency lattices)")
-    parser.add_argument("--testvectors", type=Path, default=None, help="directory of testvector JSON files to add as rows")
+    parser.add_argument("--testvectors", type=Path, default=None, help="directory of *.json.gz testvectors to add as rows")
     parser.add_argument("--skip-latency", action="store_true", help="omit the latency rows (and Mozc); offline tests only")
     args = parser.parse_args(argv)
     try:

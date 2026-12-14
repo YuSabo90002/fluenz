@@ -3,9 +3,9 @@ id: T004
 title: Switch testvectors to gzip-compressed compact JSON (.json.gz), then export m004-2m-causal, generate the 20 testvectors, run the parity and latency check on the real model, and commit the testvectors and check table with an offline artifact test
 wave: 3
 deps: [T001, T002, T003]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T004
+base: 59f52ba35202aba2589158d7bb5b7d6f8b3fa40a
 worktree: null
 task_branch: null
 files:
@@ -201,3 +201,79 @@ Heavy: no
 
 - 2026-12-14 — created by planner
 - 2026-12-14 — build-repair (INTENT C1): gzip serialization of the testvectors added; files now `NN.json.gz` plus the T002/T003 code and tests that write and read them
+- 2026-12-14 — build_T004 (coder, serial round on gsd-path/M005, base 59f52ba): implementation and real-model run.
+  - Serialization (INTENT C1, E6): `testvectors.py` — `dump_vector` now compact (`separators=(",", ":")`, no indent); added `TESTVECTOR_SUFFIX = ".json.gz"`, `GZIP_LEVEL = 9`, `compress_vector` (`gzip.compress(..., compresslevel=9, mtime=0)`, no file name), `read_vector`, `read_payload`, `gzip_header_problems`; `file_name` → `NN.json.gz`; `generate` writes `compress_vector(dump_vector(data))` atomically; `check_dir` and the CLI empty-dir check glob `*.json.gz`; `check_dir` flags a file that does not gunzip, a non-canonical payload, a non-zero gzip mtime, or a stored file name. Docstring and `configs/testvectors.yaml` comment updated. `export/check.py` `load_testvectors` gunzips then reads UTF-8 JSON from `*.json.gz` (row case = file name without `.json.gz`, e.g. `01`), help/messages say `*.json.gz`.
+  - Wave-2 reviewer note: `render_markdown` now adds a "References" legend under the parity table (`REFERENCE_NOTES` for `build_batch`, `graph-eager` (N = 1, no BOS/EOS so no Lattice), `testvector`); each row already names its reference; `test_m005_artifacts.py` asserts N = 1 rows use `graph-eager` and other synthetic rows `build_batch`.
+  - Tests: `test_testvectors.py` (E6 asserts byte-identical `.json.gz` regeneration, gzip mtime 0 / no FNAME, `compress_vector(payload) == file`, no newline before the trailing one, no `": "`, `read_vector`; `check_dir` test keeps the non-canonical-payload case (indented JSON) and adds non-zero mtime, named header, and non-gzip cases); `test_export_check.py` (fixture writes gzip `01.json.gz`; new test: plain `*.json` dir and non-gzip file exit 2; legend asserted in check.md). New `tests/test_m005_artifacts.py` (13 tests, offline, no skips).
+  - Step 1 23:54:59–23:55:03: `uv run python export.py --checkpoint $CK --trainset-meta reports/m004/trainset-2m-meta.json --out-dir data/export/m004-2m-causal` → exit 0 ("checkpoint …: step 62500, causal"; wrote cand_encoder.onnx 14,279,826 B sha256 a96b4420…5e46, scorer.onnx 60,251,831 B sha256 94067f3e…a374, attachment.json 116,131 B sha256 50ecd49e…ce8ac). dim_params: cand_encoder surface_ids [N,S], surface_len [N], cand_vec [N,384]; scorer tokens [L], read_offset [], node_start/node_end/node_lid/node_rid/node_cost/node_unk [N], cand_vec [N,384], node_score [N].
+  - Step 2 23:55:11–23:55:40: `testvectors generate --checkpoint $CK --mozc-dir $MOZC --out-dir testvectors` exit 0 (14.4 s, max RSS 917 MiB; 20 sentences, 36–953 nodes, 139–42,593 edges), again with `--out-dir data/testvectors-regen` exit 0; `diff -r testvectors data/testvectors-regen` → empty, exit 0 (byte-identical). `du -cb testvectors/*.json.gz` total 2,052,181 B. `testvectors check --dir testvectors` → "20/20 testvectors pass", exit 0.
+  - Step 3 23:55:47–23:56:06: `uv run python -m lattice_scorer.export.check --checkpoint $CK --onnx-dir data/export/m004-2m-causal --mozc-dir $MOZC --testvectors testvectors --out-dir data/export-check/m004-2m-causal` (with latency) → exit 0, max RSS 911 MiB; 36 parity rows all pass, max abs diff 1.717e-05 (scorer/chain n1200-dense); testvector rows max 1.526e-05. Latency p50/p95 ms (1 thread): cand_encoder 10: 1.137/1.158, 20: 1.890/1.921, 40: 4.329/4.400; scorer 10: 3.030/3.287, 20: 5.143/5.419, 40: 10.882/11.114. checkpoint_sha256 f40b5586…7aa3, alpha 0.0012388319, vocab 8516, cost mean 7526.2387 / std 7628.6738, torch 2.15.0+cpu, onnxruntime 1.32.0. `check.json`/`check.md` copied byte for byte (`cmp` equal) to `reports/m005/`.
+  - Extra: env-gated real-output tests with `LATTICE_EXPORT_CHECK_JSON=reports/m005/check.json LATTICE_EXPORT_DIR=data/export/m004-2m-causal` → 12 passed.
+  - Verify: `python3 -B ~/.claude/skills/path/scripts/dispatch_driver.py verify --repo /home/yuta/Documents/fluenz --task-id T004` → status pass, exit 0 (85 passed, 3 skipped — the pre-existing env-gated tests in test_export_check/test_export/test_segmenter; 20/20 testvectors pass). Not evidence; landing reruns.
+  - Uncommitted, git-ignored outputs only under `lattice_scorer/data/` (export, export-check, testvectors-regen); no ONNX/checkpoint/Mozc/dataset file among changed paths.
+- 2026-12-14 — orchestrator Verify (sidecar gsd-path-verify/task-t004-verify): pass, exit 0; output tail:
+  ```
+   + onnxruntime==1.32.0
+   + onnxscript==0.7.2
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  20/20 testvectors pass
+  ```
+- 2026-12-14 — orchestrator regression Verify of T002 (sidecar gsd-path-verify/task-t004-verify): pass, exit 0; output tail:
+  ```
+  tests/test_export.py: 6 warnings
+  tests/test_latency.py: 4 warnings
+    /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t004-verify/lattice_scorer/.venv/lib/python3.12/site-packages/torch/onnx/_internal/exporter/_onnx_program.py:486: UserWarning: # The axis name: N will not be used, since it shares the same shape constraints with another axis: N.
+      rename_mapping = _dynamic_shapes.create_rename_mapping(
+  
+  tests/test_latency.py::test_e8_timing_onnx_parity_and_cases[causal]
+  tests/test_latency.py::test_e8_timing_onnx_parity_and_cases[bidirectional]
+  tests/test_latency.py::test_e8_timing_onnx_parity_and_cases[causal+h_last]
+  tests/test_latency.py::test_injected_parity_failure_raises
+    /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t004-verify/lattice_scorer/.venv/lib/python3.12/site-packages/torch/onnx/_internal/exporter/_onnx_program.py:486: UserWarning: # The axis name: T will not be used, since it shares the same shape constraints with another axis: T.
+      rename_mapping = _dynamic_shapes.create_rename_mapping(
+  
+  -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+  =========================== short test summary info ============================
+  SKIPPED [1] lattice_scorer/tests/test_export_check.py:471: LATTICE_EXPORT_CHECK_JSON is not set (set by the project Verify to a CLI-produced check.json)
+  SKIPPED [1] lattice_scorer/tests/test_export.py:538: set LATTICE_EXPORT_DIR to a CLI-produced export directory
+  ================== 39 passed, 2 skipped, 16 warnings in 9.99s ==================
+  warning: Git tree '/home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t004-verify' is dirty
+  Resolved 54 packages in 1ms
+  Checked 43 packages in 0.26ms
+  ```
+- 2026-12-14 — orchestrator regression Verify of T003 (sidecar gsd-path-verify/task-t004-verify): pass, exit 0; output tail:
+  ```
+  ============================= test session starts ==============================
+  platform linux -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+  rootdir: /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t004-verify/lattice_scorer
+  configfile: pyproject.toml
+  plugins: anyio-4.16.0
+  collected 34 items
+  
+  lattice_scorer/tests/test_testvectors.py ...........                     [ 32%]
+  lattice_scorer/tests/test_crf_reference.py .........                     [ 58%]
+  lattice_scorer/tests/test_segmenter.py .............s                    [100%]
+  
+  =========================== short test summary info ============================
+  SKIPPED [1] lattice_scorer/tests/test_segmenter.py:124: Mozc dictionary not downloaded: /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t004-verify/lattice_scorer/data/mozc/id.def is absent
+  ======================== 33 passed, 1 skipped in 0.97s =========================
+  warning: Git tree '/home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t004-verify' is dirty
+  Resolved 54 packages in 1ms
+  Checked 43 packages in 0.24ms
+  ```

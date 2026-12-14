@@ -1,7 +1,8 @@
 # Hand-written testvector sentences (spec §10.3, INTENT SC4, N1).
 #
 # `uv run python -m lattice_scorer.testvectors generate` turns each entry into
-# testvectors/NN.json (NN = the two-digit id). Every left context, input, and
+# testvectors/NN.json.gz (NN = the two-digit id; compact JSON, gzip-compressed,
+# INTENT C1). Every left context, input, and
 # output below was written by hand for this file; none is taken from
 # zenz-v2.5-dataset or the fixed eval set (INTENT N1; `testvectors check`
 # compares every (reading, output) content hash with evalsets/m002/manifest.tsv).
