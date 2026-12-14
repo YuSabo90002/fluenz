@@ -152,8 +152,8 @@ Open questions
 Goal: 学習データを全体規模へ増やして本学習を行い、eval.py で仕様書 §9 の全指標をニューラルなし・causal・bidirectional についてサブセット別・途中／完全入力別に出し、評価セットを sweet-ime 用 JSONL で書き出す（仕様書 §12 M4）。
 Depends on: [M003]
 Surfaces: train.py 本学習, eval.py 全指標レポート, sweet-ime 用評価セット JSONL
-Status: active
-Archive: null
+Status: shipped
+Archive: .project/archive/004-full-training-eval
 Integrated: null
 
 Scope: in
