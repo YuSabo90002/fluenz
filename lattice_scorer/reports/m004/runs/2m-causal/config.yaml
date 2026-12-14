@@ -1,0 +1,69 @@
+# M004 causal model, 2M-sample training set (INTENT Scope: in; spec §7.1 model size, §8). Run from lattice_scorer/:
+#   uv run python train.py --config configs/train-m004-2m-causal.yaml --out-dir data/runs/m004-2m-causal
+# Rerunning the same command resumes from data/runs/m004-2m-causal/checkpoint.pt. Relative
+# paths are resolved against lattice_scorer/. Outputs stay under the
+# git-ignored data/ tree; never commit shards, runs, or checkpoints.
+#
+# The four configs/train-m004-*.yaml differ only in model.direction, trainset,
+# and (400k-causal-hlast only) model.h_last.
+
+seed: 20261214
+
+# Shards from the M004 trainset build (uv run python -m lattice_scorer.trainset build).
+trainset: data/trainset/m004-2m
+
+# Spec §7.1 targets 10-20M parameters overall (DOCS-AUDIT #14, fix-code in M004).
+# d_model 384 / 6 layers / 6 heads / FFN 1536 / cand_hidden 384 gives about
+# 14.3M parameters at a 6,000-character vocabulary and 16.6M at 12,000
+# (num_pos_ids 2,700); M003's 256-wide configs gave 7.07M.
+# ctx_max_len must equal the trainset's ctx_max_len (32).
+model:
+  direction: causal
+  d_model: 384
+  layers: 6
+  heads: 6
+  ffn: 1536
+  dropout: 0.1
+  ctx_max_len: 32
+  max_reading_len: 64
+  cand_hidden: 384
+  pos_dim: 64
+  attention_backend: auto
+  alpha_init: 0.0009
+
+# AdamW; lr follows linear warmup then cosine decay to lr * min_lr_ratio.
+# alpha (the learnable edge-cost scale) gets its own, smaller learning rate.
+optim:
+  lr: 3.0e-4
+  alpha_lr: 1.0e-5
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  warmup_steps: 1000
+  schedule: cosine
+  min_lr_ratio: 0.1
+  grad_clip: 1.0
+
+# mix_shards: each epoch permutes the shards, then shuffles the samples of
+# every window of this many consecutive shards together, so batches mix both
+# subsets and distant rows (part of the resume identity; at most this many
+# shards are held in memory).
+# train.steps (T008): one epoch of the 2M set at batch 32 (2,000,000 / 32 =
+# 62,500), shared by all four runs. RX 9070 step time (reports/m004/
+# steptime-gpu-*.json, total_ms_median causal 114.489 / bidirectional 103.063)
+# projects 3 x 114.489 + 103.063 = 451.53 ms x 62,500 x 1.1 = 8.62 h for the
+# four runs, within the 16 h budget, so no reduction.
+train:
+  steps: 62500
+  batch_size: 32
+  mix_shards: 16
+
+# Not part of the resume identity: may change between invocations.
+# snapshot_every: keep snapshot-<step>.pt (evaluation snapshots) beside checkpoint.pt.
+runtime:
+  device: auto
+  threads: 8
+  num_workers: 4
+  log_every: 50
+  checkpoint_every: 500
+  snapshot_every: 12500

@@ -3,9 +3,9 @@ id: T008
 title: On the RX 9070, measure step time, count subsets, build the 2M and 400k training sets, train the four main runs, run the full-metrics evaluation, and commit the aggregates
 wave: 3
 deps: [T002, T003, T004, T005]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T008
+base: 6e2b2b7c988de43a66837de33af3749f6624d9d7
 worktree: null
 task_branch: null
 files:
@@ -168,3 +168,87 @@ Heavy: no
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T008: env `nix develop -c sh -c 'cd lattice_scorer && uv sync --extra rocm'` (torch 2.15.0+rocm7.14, AMD Radeon RX 9070, `ROCR_VISIBLE_DEVICES=0`); all commands below via `uv run --extra rocm` from lattice_scorer/ (so `uv run` keeps the rocm torch). `dict.fetch` (all verified) and `evalset regenerate --config configs/evalset.yaml` (5000 rows) at 11:03 JST.
+- 2026-12-14 — count: `trainset count --config configs/trainset-m004-2m.yaml --out data/subset-counts.json` started 11:03:44 JST (background, streams both subsets to the end).
+- 2026-12-14 — build 400k: `trainset build --config configs/trainset-m004-400k.yaml` 11:03:45–11:15:30 JST, exit 0, no interruption/resume; build-log done: workers 12, 400000 samples, 704.4 s (567.8 samples/s). `check` → `overlap: 0`.
+- 2026-12-14 — GPU step time 11:15:40–11:17:29 JST: `training.steptime --config configs/train-m004-2m-{causal,bidirectional}.yaml --device cuda --steps 200 --warmup 20 --trainset data/trainset/m004-400k --out-dir data/steptime-gpu-{causal,bidirectional}`. Deviation: `--trainset data/trainset/m004-400k` (same rules, seed, and subsets as m004-2m; the 2M build was not yet done) so the measurement ran on an idle CPU before the 2M build; recorded in the JSON `trainset` field. Results (median ms): causal total 114.489 (load 24.144, step 91.05; breakdown read 0.033, featurize 6.115, to_device 10.624, device 52.792); bidirectional total 103.063 (load 5.386, step 90.292; read 0.034, featurize 6.288, to_device 10.708, device 53.174); num_parameters 14,639,106.
+- 2026-12-14 — step budget: one epoch of 2M at batch 32 = 62,500 steps. Projection (h_last run ≈ causal): (3 × 114.489 + 103.063) ms × 62,500 × 1.1 = 31.04e6 ms = 8.62 h ≤ 16 h, so no reduction; 30,000-step floor not triggered (16 h fits ≈ 115,970 steps). Set `train.steps: 62500`, `optim.warmup_steps: 1000` (was 500 placeholder), `runtime.snapshot_every: 12500` (5 snapshots) identically in all four configs.
+- 2026-12-14 — build 2M: `trainset build --config configs/trainset-m004-2m.yaml` 11:17:51–12:17:10 JST (concurrent with 400k-causal training), exit 0, no interruption/resume; build-log done: workers 12, 2000000 samples, 3558.9 s (562.0 samples/s); streamed wikipedia 1,858,786 / llm-jp 1,534,877. `check` → `overlap: 0`.
+- 2026-12-14 — training driver (`data/t008-train-all.sh`, sequential): `uv run --extra rocm python train.py --config configs/train-m004-<run>.yaml --out-dir data/runs/m004-<run>` for 400k-causal (start 11:17:50 JST), 400k-causal-hlast, 2m-causal, 2m-bidirectional.
+- 2026-12-14 — count done 13:34:46 JST, exit 0, 9060.4 s: train_wikipedia.jsonl 17,493,369 rows (16,946,336 train-partition); train_llm-jp-corpus-v3.jsonl 171,487,973 rows (166,272,412 train-partition).
+- 2026-12-14 — 400k-causal: 11:17:50–13:14:17 JST (1 h 56 m 27 s, overlapping the 2M build until 12:17), exit 0, no resume; `done` at step 62500, 5 snapshots.
+- 2026-12-14 — 400k-causal-hlast: started 13:14:17 JST; crashed 15:04:19 JST (exit 134) at about step 61,350 with a ROCm GPU memory access fault ("Memory access fault by GPU node-1 ... Page not present", hipBLASLt GEMM kernel). Checkpoint kept; to be resumed by rerunning the same command after the driver's remaining runs (GPU busy with 2m-causal, started 15:04:19 JST).
+- 2026-12-14 — 2m-causal: 15:04:19–16:54:55 JST (1 h 50 m 36 s), exit 0, no resume; `done` at step 62500. 2m-bidirectional started 16:54:55 JST.
+- 2026-12-14 — 2m-bidirectional: 16:54:55–18:46:20 JST (1 h 51 m 25 s), exit 0, no resume. 400k-causal-hlast resumed with the same command 18:47:5x–18:50:26 JST from checkpoint step 61000 (second `start` record `resumed_from_step: 61000`, device cuda:0), exit 0, `done` at step 62500; total wall clock 1 h 50 m 02 s + ~3 m resume.
+- 2026-12-14 — full eval: `uv run --extra rocm python eval.py --mode full --config configs/eval-full.yaml --out-dir data/eval-full` 18:5x–19:02:06 JST, exit 0, runtime_seconds 693.03, device cuda:0 (timing ONNX export worked under the rocm build; onnxruntime 1.32.0, 1 thread). Overall top-1: neural-free 64.16%, causal (2M) 69.14%, bidirectional (2M) 69.46%, causal-400k 69.18%, causal-hlast-400k 69.12%. Latency p50 at length 40: causal 9.438 ms, bidirectional 9.469 ms, hlast 11.051 ms; parity ≤ 1.526e-05.
+- 2026-12-14 — committed copies (byte for byte; meta minus `charset`): reports/m004/{subset-counts.json, steptime-gpu-causal.json, steptime-gpu-bidirectional.json, trainset-{2m,400k}-meta.json, trainset-{2m,400k}-check.txt, trainset-{2m,400k}-build-log.jsonl, full.json, full.md, runs/<run>/{log.jsonl,config.yaml}}; test lattice_scorer/tests/test_m004_artifacts.py. Run num_parameters: 2M runs 15,233,154; 400k-causal 14,639,106; 400k-causal-hlast 14,786,562. Env restored with `uv sync --extra cpu` for Verify.
+- 2026-12-14 — build_T008: Verify (dispatch_driver verify) pass: 73 passed, 2 skipped (GPU-only and LATTICE_TRAIN_LOG cases), absence checks clean. Ready.
+- 2026-12-14 — orchestrator Verify (sidecar gsd-path-verify/task-t008-verify): pass, exit 0; output tail:
+  ```
+   + onnx-ir==1.2.0
+   + onnxruntime==1.32.0
+   + onnxscript==0.7.2
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  ```
+- 2026-12-14 — orchestrator regression Verify of T003 (sidecar gsd-path-verify/task-t008-verify): pass, exit 0; output tail:
+  ```
+  ============================= test session starts ==============================
+  platform linux -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+  rootdir: /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t008-verify/lattice_scorer
+  configfile: pyproject.toml
+  plugins: anyio-4.16.0
+  collected 70 items
+  
+  test_model.py ................................                           [ 45%]
+  test_steptime.py .....                                                   [ 52%]
+  test_train.py ..........s...s.......                                     [ 84%]
+  test_eval_compare.py ..........s                                         [100%]
+  
+  =========================== short test summary info ============================
+  SKIPPED [1] test_train.py:404: GPU not available (torch.cuda.is_available() is False)
+  SKIPPED [1] test_train.py:534: LATTICE_TRAIN_LOG not set (names the log.jsonl of the stop-then-resume smoke run)
+  SKIPPED [1] test_eval_compare.py:414: set LATTICE_COMPARE_JSON to a CLI-produced compare.json
+  ======================== 67 passed, 3 skipped in 5.89s =========================
+  warning: Git tree '/home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t008-verify' is dirty
+  Resolved 54 packages in 1ms
+  Checked 43 packages in 0.26ms
+  ```
+- 2026-12-14 — orchestrator regression Verify of T004 (sidecar gsd-path-verify/task-t008-verify): pass, exit 0; output tail:
+  ```
+  =========================== short test summary info ============================
+  SKIPPED [1] test_train.py:404: GPU not available (torch.cuda.is_available() is False)
+  ======================== 21 passed, 1 skipped in 4.35s =========================
+  warning: Git tree '/home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t008-verify' is dirty
+  Resolved 54 packages in 1ms
+  Checked 43 packages in 0.23ms
+  loading Mozc id.def from mozc/ (each of 2 workers loads the dictionary) ...
+  train_wikipedia.jsonl: streaming and selecting up to 100 covered training rows ...
+  train_wikipedia.jsonl: selected 100 of 193 prepared (1230 streamed, 1193 train-partition); partial 25, head_to_context 12, empty_context 10, no_inner_boundary 2, cut_rejected 0
+  train_llm-jp-corpus-v3.jsonl: streaming and selecting up to 100 covered training rows ...
+  train_llm-jp-corpus-v3.jsonl: selected 100 of 150 prepared (1189 streamed, 1150 train-partition); partial 23, head_to_context 22, empty_context 5, no_inner_boundary 0, cut_rejected 0
+  wrote 200 samples in 7 shards to /home/yuta/.gsd-path/projects/47e860fc685033c44c29b177593efed94875ffd9995f5c9a2e484a526f310bc1/c395d299345ab059d72bf80415261124e6f4fb6b5be16d2c35e82d427e207e10/verify/task-t008-verify/lattice_scorer/data/trainset/smoke-parallel in 22.2 s (9.0 samples/s)
+  starting step 0 of 8 on cpu (200 samples, batch 8, threads 8)
+  step 2/8 loss 15.6129 alpha 0.000915 (0.7 s)
+  stopped at step 2; rerun the same command to resume
+  resuming at step 2 of 8 on cpu (200 samples, batch 8, threads 8)
+  step 4/8 loss 8.8139 alpha 0.000934 (0.7 s)
+  step 6/8 loss 13.9865 alpha 0.000948 (0.8 s)
+  step 8/8 loss 17.9046 alpha 0.000952 (0.9 s)
+  done at step 8
+  ```
