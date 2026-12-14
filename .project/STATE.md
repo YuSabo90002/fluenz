@@ -2,7 +2,7 @@
 pipeline: gsd-path/v2
 project: fluenz
 milestone: onnx-export
-phase: build
+phase: ship
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: active
@@ -107,3 +107,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-14 — build — wave 1/3 done, 1 review cycle(s): pass
 - 2026-12-14 — build — wave 2/3 done, 1 review cycle(s): pass
 - 2026-12-15 — build — wave 3/3 done, 1 review cycle(s): pass
+- 2026-12-15 — ship — build done; final review pending

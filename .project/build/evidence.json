@@ -1,0 +1,128 @@
+{
+  "canonical_project_dir": ".project",
+  "command": "verify-landed",
+  "head": "a92dff92dba9c59e3ef1f261a4337a372a746490",
+  "project_dir": ".project",
+  "tasks": [
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M005",
+        "candidates": [
+          {
+            "base": "293a390f91107c90f160bef88dbbc71045fb0efa",
+            "commit": "0fb5e98566dcfb39b7c8d3c443cf7a3678deba1f",
+            "valid": true
+          }
+        ],
+        "head": "a92dff92dba9c59e3ef1f261a4337a372a746490",
+        "subject": "T001: Export the trained causal model as spec \u00a710.2 cand_encoder.onnx and scorer.onnx with named dynamic axes, in-graph raw-cost standardization, and a cross-checked attachment JSON through export.py"
+      },
+      "landed_commit": "0fb5e98566dcfb39b7c8d3c443cf7a3678deba1f",
+      "reasons": [],
+      "task": {
+        "base": "293a390f91107c90f160bef88dbbc71045fb0efa",
+        "id": "T001",
+        "status": "done",
+        "task_file": ".project/tasks/T001-export-graphs-cli.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M005",
+        "candidates": [
+          {
+            "base": "8f6ab814d4358edf9e342d2790fbf6d8faf5fdb6",
+            "commit": "f4e9fb7b2b59bb5e24d2cfbe90bc123debc3ed98",
+            "valid": true
+          }
+        ],
+        "head": "a92dff92dba9c59e3ef1f261a4337a372a746490",
+        "subject": "T002: Add the export check command that tabulates onnxruntime vs PyTorch CPU fp32 parity of both graphs over boundary (L, N) cases with raw costs and measures single-thread latency"
+      },
+      "landed_commit": "f4e9fb7b2b59bb5e24d2cfbe90bc123debc3ed98",
+      "reasons": [],
+      "task": {
+        "base": "8f6ab814d4358edf9e342d2790fbf6d8faf5fdb6",
+        "id": "T002",
+        "status": "done",
+        "task_file": ".project/tasks/T002-parity-latency-check.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M005",
+        "candidates": [
+          {
+            "base": "8f6ab814d4358edf9e342d2790fbf6d8faf5fdb6",
+            "commit": "e39df18978c18e4a61e1ab7d7bae8d6928ca7358",
+            "valid": true
+          }
+        ],
+        "head": "a92dff92dba9c59e3ef1f261a4337a372a746490",
+        "subject": "T003: Build the testvectors tool that turns ~20 hand-written sentences into deterministic JSON vectors with lattice, ONNX inputs, node and edge scores, Viterbi, path N-best, and embedded-boundary marginals, and re-checks them offline"
+      },
+      "landed_commit": "e39df18978c18e4a61e1ab7d7bae8d6928ca7358",
+      "reasons": [],
+      "task": {
+        "base": "8f6ab814d4358edf9e342d2790fbf6d8faf5fdb6",
+        "id": "T003",
+        "status": "done",
+        "task_file": ".project/tasks/T003-testvectors-tool.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M005",
+        "candidates": [
+          {
+            "base": "59f52ba35202aba2589158d7bb5b7d6f8b3fa40a",
+            "commit": "2f9231f001fcfeed203608c8ea11c3039d360d67",
+            "valid": true
+          }
+        ],
+        "head": "a92dff92dba9c59e3ef1f261a4337a372a746490",
+        "subject": "T004: Switch testvectors to gzip-compressed compact JSON (.json.gz), then export m004-2m-causal, generate the 20 testvectors, run the parity and latency check on the real model, and commit the testvectors and check table with an offline artifact test"
+      },
+      "landed_commit": "2f9231f001fcfeed203608c8ea11c3039d360d67",
+      "reasons": [],
+      "task": {
+        "base": "59f52ba35202aba2589158d7bb5b7d6f8b3fa40a",
+        "id": "T004",
+        "status": "done",
+        "task_file": ".project/tasks/T004-real-model-artifacts.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M005",
+        "candidates": [
+          {
+            "base": "0c2942bfac4d11d711dda0fc5b0988a0b04e8675",
+            "commit": "4d61073285efd02a821702631ed1c28a90af678c",
+            "valid": true
+          }
+        ],
+        "head": "a92dff92dba9c59e3ef1f261a4337a372a746490",
+        "subject": "T005: Write the M005 report as the program final report with summary, parity table, attachment description, sweet-ime integration steps, latency, and next decision points, checked by a report test"
+      },
+      "landed_commit": "4d61073285efd02a821702631ed1c28a90af678c",
+      "reasons": [],
+      "task": {
+        "base": "0c2942bfac4d11d711dda0fc5b0988a0b04e8675",
+        "id": "T005",
+        "status": "done",
+        "task_file": ".project/tasks/T005-m005-report.md"
+      }
+    }
+  ]
+}
