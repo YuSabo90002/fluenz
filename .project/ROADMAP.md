@@ -154,7 +154,7 @@ Depends on: [M003]
 Surfaces: train.py 本学習, eval.py 全指標レポート, sweet-ime 用評価セット JSONL
 Status: shipped
 Archive: .project/archive/004-full-training-eval
-Integrated: null
+Integrated: 3297a02102bb267f099be0d53cf4fa846b169c48
 
 Scope: in
 - データパイプラインの全体規模化（両サブセットのストリーミング、シャード、捨てた理由の記録を維持。件数はストリームで数えた値）。
@@ -189,7 +189,7 @@ Open questions
 Goal: cand_encoder.onnx と scorer.onnx を仕様書 §10.2 の入出力・動的軸 L, N でエクスポートし、付属ファイルと testvectors を揃え、onnxruntime の出力が PyTorch と許容誤差 1e-4 で一致することを示す（仕様書 §12 M5）。
 Depends on: [M004]
 Surfaces: export.py CLI, 出力される ONNX と付属ファイル, testvectors JSON
-Status: pending
+Status: active
 Archive: null
 Integrated: null
 
