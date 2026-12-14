@@ -3,9 +3,9 @@ id: T001
 title: Export the trained causal model as spec §10.2 cand_encoder.onnx and scorer.onnx with named dynamic axes, in-graph raw-cost standardization, and a cross-checked attachment JSON through export.py
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T001
+base: 293a390f91107c90f160bef88dbbc71045fb0efa
 worktree: null
 task_branch: null
 files:
@@ -174,3 +174,27 @@ Heavy: no
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T001 (coder): implemented `lattice_scorer/export.py` wrapper and package `lattice_scorer/src/lattice_scorer/export/` (`__init__.py` CLI/`export_graphs`/`dim_params`/`DATA_DIR`, `__main__.py`, `graphs.py` `CandEncoderGraph`/`ScorerGraph`/`build_graphs`/`ExportError`, `inputs.py` `spec_inputs`/`SpecInputs`/`InputError`, `attachment.py` `ATTACHMENT_KEYS`/meta check/N5 `cross_check`) and `lattice_scorer/tests/test_export.py` (E1, E3, E4, E5, E11, meta mismatch exit 2, attachment keys/values, N5 tamper exit 1, CLI `--help`, env-gated `LATTICE_EXPORT_DIR`). Axis path: plain `torch.export.Dim` names were kept by the exporter (warning "axis name: N will not be used" printed but saved `dim_param`s are `L`/`N`/`S`); no post-save rename needed. Real export (`uv run python export.py --checkpoint /home/yuta/Documents/fluenz/lattice_scorer/data/runs/m004-2m-causal/checkpoint.pt --trainset-meta reports/m004/trainset-2m-meta.json --out-dir data/export/m004-2m-causal`): exit 0, 3.4 s, peak RSS 0.9 GB; files cand_encoder.onnx 14.3 MB, scorer.onnx 60.3 MB, attachment.json 116 KB (git-ignored, not added). dim_params: cand_encoder.onnx `surface_ids (N, S)`, `surface_len (N,)`, `cand_vec (N, 384)`; scorer.onnx `tokens (L,)`, `read_offset ()`, `node_start/node_end/node_lid/node_rid/node_cost/node_unk (N,)`, `cand_vec (N, 384)`, `node_score (N,)`. Attachment: step 62500, checkpoint sha256 f40b558610998b2e0d2bc8af9efb117bbbc638a91d81a528d3d5028e74d37aa3, alpha 0.0012388319009914994, cost mean 7526.238698985087 / std 7628.673827492459, 15,233,154 params, 8,513 vocab chars. Spot parity (synthetic lattice, raw costs incl. 32767 unk, 14-char context, L = 27, N = 37): onnxruntime cand_encoder→scorer vs `LatticeScorer.forward(build_batch(...))` max |diff| 7.63e-6; BOS/EOS 0.0. `LATTICE_EXPORT_DIR=<that dir>` env-gated test passes. Verify (`dispatch_driver.py verify --task-id T001`): status pass, exit 0 — 72 passed, 2 skipped (LATTICE_EXPORT_DIR, LATTICE_FULL_JSON unset); `git ls-files` shows no data/.onnx/.pt.
+- 2026-12-14 — orchestrator Verify (sidecar gsd-path-verify/task-t001-verify): pass, exit 0; output tail:
+  ```
+   + onnx-ir==1.2.0
+   + onnxruntime==1.32.0
+   + onnxscript==0.7.2
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  ```
