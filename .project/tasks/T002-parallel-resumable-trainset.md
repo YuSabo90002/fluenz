@@ -3,9 +3,9 @@ id: T002
 title: Make the training-set build parallel, resumable, worker-count independent, and able to stream subsets to the end and count their rows
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T002
+base: bd7f629083174f66f186ea0ab77920c9443557b6
 worktree: null
 task_branch: null
 files:
@@ -140,3 +140,30 @@ Heavy: yes
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T002 (coder): implemented. `trainset/parallel.py` adds `OrderedPool` (spawn ProcessPoolExecutor, in-order results, at most 4×workers chunks in flight; in-process for 1 worker). `trainset/build.py`: per-row work moved to `process_candidate` (workers load normalizer+Mozc once via `MozcResources`; tests pass fixtures by value via `InlineResources`); parent draws candidates in M003 selection order and records the stream counters at each draw, so `streamed`/`train_partition` equal the serial values even though workers run ahead. Resume: `.build-progress.json` (static meta, shard sizes, subset index, candidates consumed, counters, aggregates) replaced atomically (fsync+rename) after each shard; rerun replays the selection to that point, removes `.tmp`/unrecorded shard files, and continues; meta.json is written last and the progress file then removed. Complete same-config dir → no-op (`already complete`); other config / unknown files / shards without progress → `TrainsetDirError` (CLI exit 2, nested key named, nothing deleted). `rows_per_subset: all` (config `None`, meta `"all"`); `workers` config key (default 1, not in meta) and `--workers`/`--stop-after-shards`; `count` subcommand (`count_subsets`). `build-log.jsonl` (CLI only) gets start/resume/progress/stopped/done with workers and timings. `shards.py`: shard and meta writes fsync before rename; `ShardWriter(resume_sizes=, on_shard=)`, default behaviour (used by `write_trainset`) unchanged. With workers>1 the CLI parent loads only id.def. Serial output checked byte-identical (meta + 109 shards) to the base bd7f629 builder on the test fixture.
+- 2026-12-14 — build_T002: adjusted one existing test in `tests/test_trainset.py` (`test_e1_rebuild_is_byte_identical`), whose premise was "a rebuild with another config overwrites the directory": it now asserts the rebuild is refused (`TrainsetDirError`), the same-config rerun is a no-op, and the 10-row build goes to a fresh directory with only its own two shards. No other existing test changed.
+- 2026-12-14 — build_T002: throughput (`configs/trainset-throughput.yaml`, 2000/subset, shard_size 250, 16 CPUs): 1 worker 161 samples/s end-to-end (183 steady), 12 workers 131 end-to-end (387 steady; ~17 s worker start-up dominates this small run); outputs identical (diff -r -x build-log.jsonl). Projection at the 12-worker steady rate: 2M ≈ 1.44 h (single process 3.04 h), 400k ≈ 0.29 h. Each worker holds ~1 GB (Mozc); m004 configs use workers 12. Recorded in `lattice_scorer/reports/m004/trainset-throughput.json`.
+- 2026-12-14 — build_T002: Verify (dispatch_driver verify --task-id T002): pass — 38 passed (test_trainset_parallel 11, test_trainset 10, test_evalset 17), sp-serial vs stopped+resumed 3-worker sp-par identical, check `overlap: 0`.
+- 2026-12-14 — orchestrator Verify (sidecar gsd-path-verify/task-t002-verify): pass, exit 0; output tail:
+  ```
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  loading Mozc dictionary from mozc/ ...
+  train_wikipedia.jsonl: streaming and selecting up to 100 covered training rows ...
+  train_wikipedia.jsonl: selected 100 of 193 prepared (1230 streamed, 1193 train-partition); partial 25, head_to_context 12, empty_context 10, no_inner_boundary 2, cut_rejected 0
+  train_llm-jp-corpus-v3.jsonl: streaming and selecting up to 100 covered training rows ...
+  train_llm-jp-corpus-v3.jsonl: selected 100 of 150 prepared (1189 streamed, 1150 train-partition); partial 23, head_to_context 22, empty_context 5, no_inner_boundary 0, cut_rejected 0
+  wrote 200 samples in 7 shards to data/trainset/sp-serial in 5.5 s (36.2 samples/s)
+  loading Mozc id.def from mozc/ (each of 3 workers loads the dictionary) ...
+  train_wikipedia.jsonl: streaming and selecting up to 100 covered training rows ...
+  stopped after 1 shards written by this run; rerun the same command to resume
+  loading Mozc id.def from mozc/ (each of 3 workers loads the dictionary) ...
+  resuming after 1 complete shards (32 samples)
+  train_wikipedia.jsonl: streaming and selecting up to 100 covered training rows ...
+  train_wikipedia.jsonl: replaying the selection over 67 recorded candidates ...
+  train_wikipedia.jsonl: selected 100 of 193 prepared (1230 streamed, 1193 train-partition); partial 25, head_to_context 12, empty_context 10, no_inner_boundary 2, cut_rejected 0
+  train_llm-jp-corpus-v3.jsonl: streaming and selecting up to 100 covered training rows ...
+  train_llm-jp-corpus-v3.jsonl: selected 100 of 150 prepared (1189 streamed, 1150 train-partition); partial 23, head_to_context 22, empty_context 5, no_inner_boundary 0, cut_rejected 0
+  wrote 200 samples in 7 shards to data/trainset/sp-par in 21.0 s (9.5 samples/s)
+  checked 200 rows against 4829 eval-set hashes
+  ```

@@ -32,7 +32,7 @@ import io
 import json
 import os
 import zipfile
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -92,16 +92,47 @@ def _npy_bytes(array: np.ndarray) -> bytes:
     return buf.getvalue()
 
 
-def _write_zip(path: Path, members: Mapping[str, np.ndarray]) -> None:
+def _fsync_dir(path: Path) -> None:
+    try:
+        fd = os.open(path, os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        os.fsync(fd)
+    except OSError:
+        pass
+    finally:
+        os.close(fd)
+
+
+def write_atomic(path: Path, data: bytes) -> None:
+    """Write ``data`` to ``path`` via a fsynced ``.tmp`` file renamed into place."""
+    path = Path(path)
     tmp = path.with_name(path.name + ".tmp")
-    with zipfile.ZipFile(tmp, "w") as zf:
-        for name in sorted(members):
-            info = zipfile.ZipInfo(name + ".npy", date_time=_ZIP_DATE)
-            info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = 0o644 << 16
-            info.create_system = 3
-            zf.writestr(info, _npy_bytes(members[name]), compresslevel=6)
+    with tmp.open("wb") as fh:
+        fh.write(data)
+        fh.flush()
+        os.fsync(fh.fileno())
     os.replace(tmp, path)
+    _fsync_dir(path.parent)
+
+
+def _write_zip(path: Path, members: Mapping[str, np.ndarray]) -> None:
+    # Written under a temporary name, fsynced, then renamed: a shard file with
+    # its final name is always complete (INTENT M004 E2).
+    tmp = path.with_name(path.name + ".tmp")
+    with tmp.open("wb") as fh:
+        with zipfile.ZipFile(fh, "w") as zf:
+            for name in sorted(members):
+                info = zipfile.ZipInfo(name + ".npy", date_time=_ZIP_DATE)
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = 0o644 << 16
+                info.create_system = 3
+                zf.writestr(info, _npy_bytes(members[name]), compresslevel=6)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+    _fsync_dir(path.parent)
 
 
 def _shard_members(samples: list[TrainSample]) -> dict[str, np.ndarray]:
@@ -135,21 +166,34 @@ def _shard_members(samples: list[TrainSample]) -> dict[str, np.ndarray]:
 class ShardWriter:
     """Streams samples into ``shard-NNNNN.npz`` files; ``close(meta)`` writes ``meta.json`` last.
 
-    Existing ``shard-*.npz`` and ``meta.json`` in ``out_dir`` are removed
-    first, so a rebuild never leaves stale shards behind.
+    By default (``resume_sizes`` is ``None``) existing ``shard-*.npz`` and
+    ``meta.json`` in ``out_dir`` are removed first, so a rebuild never leaves
+    stale shards behind. With ``resume_sizes`` the writer continues after
+    those complete shards and removes nothing (the resumable build checks the
+    directory itself). ``on_shard(shard_sizes)`` runs after each shard is
+    renamed into place.
     """
 
-    def __init__(self, out_dir: Path, shard_size: int) -> None:
+    def __init__(
+        self,
+        out_dir: Path,
+        shard_size: int,
+        *,
+        resume_sizes: Iterable[int] | None = None,
+        on_shard: Callable[[list[int]], None] | None = None,
+    ) -> None:
         if shard_size < 1:
             raise ValueError("shard_size must be positive")
         self.out_dir = Path(out_dir)
         self.shard_size = shard_size
-        self.shard_sizes: list[int] = []
+        self.shard_sizes: list[int] = [] if resume_sizes is None else list(resume_sizes)
         self._pending: list[TrainSample] = []
+        self._on_shard = on_shard
         self.out_dir.mkdir(parents=True, exist_ok=True)
-        for stale in [*self.out_dir.glob("shard-*.npz"), *self.out_dir.glob("shard-*.npz.tmp"), self.out_dir / META_FILE]:
-            if stale.is_file():
-                stale.unlink()
+        if resume_sizes is None:
+            for stale in [*self.out_dir.glob("shard-*.npz"), *self.out_dir.glob("shard-*.npz.tmp"), self.out_dir / META_FILE]:
+                if stale.is_file():
+                    stale.unlink()
 
     def add(self, sample: TrainSample) -> None:
         self._pending.append(sample)
@@ -162,14 +206,16 @@ class ShardWriter:
         _write_zip(self.out_dir / shard_name(len(self.shard_sizes)), _shard_members(self._pending))
         self.shard_sizes.append(len(self._pending))
         self._pending = []
+        if self._on_shard is not None:
+            self._on_shard(list(self.shard_sizes))
 
     def close(self, meta: Mapping[str, Any]) -> dict[str, Any]:
+        on_shard, self._on_shard = self._on_shard, None  # the last (short) shard is followed by meta.json
         self._flush()
+        self._on_shard = on_shard
         full = dict(meta)
         full["shard_sizes"] = list(self.shard_sizes)
-        tmp = self.out_dir / (META_FILE + ".tmp")
-        tmp.write_bytes(render_json(full))
-        os.replace(tmp, self.out_dir / META_FILE)
+        write_atomic(self.out_dir / META_FILE, render_json(full))
         return full
 
 
