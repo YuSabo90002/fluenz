@@ -3,9 +3,9 @@ id: T002
 title: Add the export check command that tabulates onnxruntime vs PyTorch CPU fp32 parity of both graphs over boundary (L, N) cases with raw costs and measures single-thread latency
 wave: 2
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T002
+base: 8f6ab814d4358edf9e342d2790fbf6d8faf5fdb6
 worktree: null
 task_branch: null
 files:
@@ -145,3 +145,27 @@ Heavy: no
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T002: added `lattice_scorer.export.check` (CLI `python -m lattice_scorer.export.check`; cand_encoder/scorer/chain/testvector parity rows vs `LatticeScorer.forward(build_batch(...))` or graph-eager for N = 1, raw costs, CPU fp32 under no_grad with autocast disabled; single-thread latency of both graphs on Mozc lattices of hand-written 10/20/40-character readings; atomic `check.json`/`check.md`; exit 0/1/2 per contract), `configs/export-check.yaml` (seeded case grid with N = 1, N = 2, L = 97, N = 1202, no-context, small; cand_encoder (N, S) = (1,1), (7,3), (32,16), (1002,8); none equal to EXPORT_EXAMPLE; missing required case → exit 2) and `tests/test_export_check.py` (19 offline tests + env-gated real-run check). `evaluation/latency.py` untouched. Manual run on `m004-2m-causal` (primary data, read-only; output removed): exit 0, all 16 parity rows ≤ 1.717e-05; scorer p50 2.99/5.07/10.67 ms at 10/20/40. Coder Verify (dispatch_driver verify): pass, exit 0 (38 passed, 2 env-gated skips).
+- 2026-12-14 — orchestrator Verify (sidecar gsd-path-verify/task-t002-verify): pass, exit 0; output tail:
+  ```
+   + onnx-ir==1.2.0
+   + onnxruntime==1.32.0
+   + onnxscript==0.7.2
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  ```
