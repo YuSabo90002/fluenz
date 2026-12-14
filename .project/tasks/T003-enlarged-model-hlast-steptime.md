@@ -3,9 +3,9 @@ id: T003
 title: Enlarge the model into 10-20M parameters, add the default-off h_last feature with M003 checkpoint compatibility, and split step time into CPU and device parts
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T003
+base: bd7f629083174f66f186ea0ab77920c9443557b6
 worktree: null
 task_branch: null
 files:
@@ -130,3 +130,28 @@ Heavy: no
 ## Log
 
 - 2026-12-14 — created by planner
+- 2026-12-14 — build_T003: `ModelConfig.h_last` (default False; the only key `from_dict` fills when absent; validated as bool), `ModelBatch.reading_last` (SEP index for an empty reading), `LatticeScorer.score_nodes` (M003 layout without h_last; `4d + cand` input with it), four `configs/train-m004-*.yaml` (d_model 384, 6 layers, 6 heads, FFN 1536, cand_hidden 384: 14,270,594 params at vocab 6,000 and 16,574,594 at 12,000; h_last adds 147,456; `train.steps: 10000` provisional), `STEPTIME_BREAKDOWN_KEYS` split in steptime.py (main process, no workers), tests in test_model.py / test_steptime.py.
+- 2026-12-14 — build_T003: `reports/m004/steptime-cpu.json` from the Approach command (smoke trainset read from the primary checkout via a temporary git-ignored symlink, since removed): total median 576.846 ms/step (load 10.536, step 546.353); split read 0.13, featurize 7.549, to_device 0.156, device 536.774 ms; num_parameters 13,182,594 (smoke vocab). Projected CPU-only time per 1,000 steps ≈ 577 s (≈ 9.6 min) at batch 32, 8 threads; host load average 4.61 before / 10.35 after (sibling tasks running), so this is an upper-side figure.
+- 2026-12-14 — orchestrator Verify (sidecar gsd-path-verify/task-t003-verify): pass, exit 0; output tail:
+  ```
+   + networkx==3.7
+   + numpy==2.5.5
+   + onnxruntime==1.32.0
+   + packaging==26.4
+   + pandas==3.1.2
+   + pluggy==1.7.0
+   + protobuf==7.37.0
+   + pyarrow==26.0.1
+   + pygments==2.21.0
+   + pytest==9.2.0
+   + python-dateutil==4.0.0
+   + pyyaml==6.0.4
+   + setuptools==84.2.1
+   + sympy==1.14.0
+   + torch==2.15.0+cpu
+   + tqdm==4.70.1
+   + truststore==0.10.5
+   + typing-extensions==4.16.0
+   + tzdata==2026.6
+   + xxhash==4.1.0
+  ```

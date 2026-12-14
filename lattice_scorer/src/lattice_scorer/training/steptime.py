@@ -14,6 +14,18 @@ config's trainset path), runs W warm-up steps, then times N steps:
   CRF, backward, optimizer); the GPU is synchronized before the clock is read;
 - ``total_ms``: ``load_ms + step_ms``.
 
+Then a CPU/device breakdown (``STEPTIME_BREAKDOWN_KEYS``, M004 INTENT SC4),
+measured in the main process with no DataLoader workers, W warm-up and N
+timed steps continuing from the same trainer:
+
+- ``read_ms``: shard read and sample fetch (the next item list from
+  ``BatchItems``);
+- ``featurize_ms``: ``build_batch`` (feature building);
+- ``to_device_ms``: ``ModelBatch.to(device)`` (synchronized on GPU);
+- ``device_ms``: ``Trainer.train_step`` on the moved batch (forward, fp32
+  CRF, backward, optimizer; synchronized on GPU);
+- ``num_parameters``: the model's parameter count.
+
 Writes ``steptime.json`` and ``steptime.md`` (medians, samples per second,
 device, versions, threads, workers, batch size, direction, config and
 trainset paths) into DIR. No checkpoints, no logs, no dataset text.
@@ -35,8 +47,9 @@ from typing import Any
 import torch
 
 from lattice_scorer.device import configure_rocm_env, resolve_device
+from lattice_scorer.model import build_batch
 from lattice_scorer.training.config import TrainConfig, TrainConfigError, load_train_config
-from lattice_scorer.training.loop import Trainer
+from lattice_scorer.training.loop import BatchItems, Trainer
 
 STEPTIME_KEYS: tuple[str, ...] = (
     "device",
@@ -55,6 +68,15 @@ STEPTIME_KEYS: tuple[str, ...] = (
     "samples_per_second",
     "config",
     "trainset",
+)
+
+# CPU/device split of one training step (M004); medians in ms plus the parameter count.
+STEPTIME_BREAKDOWN_KEYS: tuple[str, ...] = (
+    "read_ms_median",
+    "featurize_ms_median",
+    "to_device_ms_median",
+    "device_ms_median",
+    "num_parameters",
 )
 
 
@@ -86,8 +108,34 @@ def _loadavg() -> list[float] | None:
         return None
 
 
+def measure_breakdown(trainer: Trainer, device: torch.device, steps: int, warmup: int) -> dict[str, list[float]]:
+    """Per-step ``read_ms`` / ``featurize_ms`` / ``to_device_ms`` / ``device_ms`` in the main process (no workers)."""
+    cfg = trainer.cfg
+    items_iter = iter(BatchItems(trainer.trainset, cfg.seed, cfg.train_batch_size, trainer.step, warmup + steps))
+    out: dict[str, list[float]] = {"read_ms": [], "featurize_ms": [], "to_device_ms": [], "device_ms": []}
+    for index in range(warmup + steps):
+        t0 = time.perf_counter()
+        items = next(items_iter)
+        t1 = time.perf_counter()
+        batch = build_batch(items, trainer.vocab, trainer.cost_stats, cfg.model.ctx_max_len)
+        t2 = time.perf_counter()
+        batch = batch.to(device)
+        _sync(device)
+        t3 = time.perf_counter()
+        trainer.train_step(batch)
+        _sync(device)
+        t4 = time.perf_counter()
+        if index >= warmup:
+            out["read_ms"].append((t1 - t0) * 1000.0)
+            out["featurize_ms"].append((t2 - t1) * 1000.0)
+            out["to_device_ms"].append((t3 - t2) * 1000.0)
+            out["device_ms"].append((t4 - t3) * 1000.0)
+    return out
+
+
 def measure(cfg: TrainConfig, device: torch.device, steps: int, warmup: int) -> dict[str, Any]:
-    """Per-step ``load_ms`` / ``step_ms`` / ``total_ms`` lists for ``steps`` timed steps after ``warmup``."""
+    """Per-step ``load_ms`` / ``step_ms`` / ``total_ms`` lists for ``steps`` timed steps after ``warmup``,
+    then the main-process breakdown lists (``measure_breakdown``) and ``num_parameters``."""
     trainer = Trainer(cfg, device)
     batches = trainer.batches(limit=warmup + steps)
     load_ms: list[float] = []
@@ -111,11 +159,14 @@ def measure(cfg: TrainConfig, device: torch.device, steps: int, warmup: int) -> 
         shutdown = getattr(batches, "_shutdown_workers", None)
         if shutdown is not None:
             shutdown()
+    breakdown = measure_breakdown(trainer, device, steps, warmup)
     return {
         "load_ms": load_ms,
         "step_ms": step_ms,
         "total_ms": [a + b for a, b in zip(load_ms, step_ms)],
         "losses": losses,
+        **breakdown,
+        "num_parameters": sum(p.numel() for p in trainer.model.parameters()),
     }
 
 
@@ -149,6 +200,12 @@ def build_record(
         "samples_per_second": round(cfg.train_batch_size / (total_med / 1000.0), 3) if total_med > 0 else None,
         "config": config_arg,
         "trainset": trainset_arg,
+        # CPU/device breakdown (main process, no DataLoader workers).
+        "read_ms_median": round(statistics.median(samples["read_ms"]), 3),
+        "featurize_ms_median": round(statistics.median(samples["featurize_ms"]), 3),
+        "to_device_ms_median": round(statistics.median(samples["to_device_ms"]), 3),
+        "device_ms_median": round(statistics.median(samples["device_ms"]), 3),
+        "num_parameters": samples["num_parameters"],
         # Supporting settings and timings (no dataset text).
         "load_ms_mean": round(statistics.fmean(samples["load_ms"]), 3),
         "step_ms_mean": round(statistics.fmean(samples["step_ms"]), 3),
@@ -180,6 +237,17 @@ def render_md(record: dict[str, Any]) -> str:
         f"| total | {record['total_ms_median']} | {record['total_ms_mean']} |",
         "",
         f"Samples per second (batch / median total): {record['samples_per_second']}",
+        "",
+        "CPU/device split (main process, no DataLoader workers, same step counts):",
+        "",
+        "| Part | Side | Median ms |",
+        "|------|------|-----------|",
+        f"| shard read and sample fetch | CPU | {record['read_ms_median']} |",
+        f"| feature building (build_batch) | CPU | {record['featurize_ms_median']} |",
+        f"| host-to-device copy | copy | {record['to_device_ms_median']} |",
+        f"| device step (forward, CRF, backward, optimizer) | {record['device']} | {record['device_ms_median']} |",
+        "",
+        f"Model parameters: {record['num_parameters']:,}",
         "",
         f"Config `{record['config']}`, trainset `{record['trainset']}`; "
         f"host load average before {record['host_loadavg_before']}, after {record['host_loadavg_after']}.",

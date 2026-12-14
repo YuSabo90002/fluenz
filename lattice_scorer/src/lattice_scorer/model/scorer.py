@@ -2,7 +2,10 @@
 
 Node ``[s, e)``: ``MLP(concat(h_s, h_e, h_e - h_s, cand_vec))`` with ``h_s``
 the reading encoder's hidden state at reading position ``s`` and ``h_e`` at
-``e - 1``; BOS/EOS score exactly 0. Edge: ``-α * conn_cost[prev.rid][next.lid]``
+``e - 1``; BOS/EOS score exactly 0. With ``config.h_last`` (M004, default
+off) the MLP input is ``concat(h_s, h_e, h_e - h_s, h_last, cand_vec)`` with
+``h_last`` the hidden state at the reading's last token; without it the
+layout and parameter shapes are exactly M003's, so M003 weights load. Edge: ``-α * conn_cost[prev.rid][next.lid]``
 with α a learnable scalar initialised to ``alpha_init`` (0.0009, M002
 decision point 4). The Mozc cost enters only through the candidate encoder.
 
@@ -35,7 +38,7 @@ class LatticeScorer(nn.Module):
         self.candidate_encoder = CandidateEncoder(config, char_embedding, num_pos_ids)
         d = config.d_model
         self.node_mlp = nn.Sequential(
-            nn.Linear(3 * d + self.candidate_encoder.output_dim, d),
+            nn.Linear((4 if config.h_last else 3) * d + self.candidate_encoder.output_dim, d),
             nn.GELU(),
             nn.Dropout(config.dropout),
             nn.Linear(d, 1),
@@ -51,13 +54,38 @@ class LatticeScorer(nn.Module):
             batch.surface_ids, batch.surface_mask, batch.node_lid, batch.node_rid, batch.node_cost, batch.node_is_unk
         )
 
+    def score_nodes(
+        self,
+        hidden: torch.Tensor,
+        node_sample: torch.Tensor,
+        span_start: torch.Tensor,
+        span_end: torch.Tensor,
+        reading_last: torch.Tensor,
+        cand: torch.Tensor,
+    ) -> torch.Tensor:
+        """Raw fp32 node scores ``[N]`` before BOS/EOS zeroing.
+
+        ``hidden`` ``[B, T, d]``; ``node_sample``/``span_start``/``span_end``
+        ``[N]`` int64; ``reading_last`` ``[B]`` int64; ``cand`` ``[N, C]``.
+        """
+        h_s = hidden[node_sample, span_start]
+        h_e = hidden[node_sample, span_end]
+        parts = [h_s, h_e, h_e - h_s]
+        if self.config.h_last:
+            parts.append(hidden[node_sample, reading_last[node_sample]])
+        parts.append(cand.to(h_s.dtype))
+        return self.node_mlp(torch.cat(parts, dim=-1)).squeeze(-1).float()
+
     def forward(self, batch: ModelBatch) -> tuple[torch.Tensor, torch.Tensor]:
         hidden = self.encoder(batch.tokens, batch.token_mask)
-        sample = batch.packed.node_sample
-        h_s = hidden[sample, batch.span_start]
-        h_e = hidden[sample, batch.span_end]
-        cand = self.candidate_vectors(batch).to(h_s.dtype)
-        raw = self.node_mlp(torch.cat([h_s, h_e, h_e - h_s, cand], dim=-1)).squeeze(-1).float()
+        raw = self.score_nodes(
+            hidden,
+            batch.packed.node_sample,
+            batch.span_start,
+            batch.span_end,
+            batch.reading_last,
+            self.candidate_vectors(batch),
+        )
         node_scores = torch.where(batch.is_span, raw, torch.zeros_like(raw))
         with torch.autocast(device_type=batch.packed.edge_conn_cost.device.type, enabled=False):
             edge_scores = -self.alpha.float() * batch.packed.edge_conn_cost.float()

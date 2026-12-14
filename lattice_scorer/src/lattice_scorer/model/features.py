@@ -3,7 +3,8 @@
 Tokens per item are ``vocab.encode(left_context[-ctx_max_len:]) + [SEP] +
 vocab.encode(reading)`` (``[SEP] + reading`` for an empty context, INTENT
 E3), right-padded with ``Vocab.PAD``; ``reading_start[b]`` is the token index
-of reading position 0. Node ``[s, e)`` of sample ``b`` gathers the hidden
+of reading position 0 and ``reading_last[b]`` that of the reading's last
+character (``reading_start - 1``, the SEP token, for an empty reading). Node ``[s, e)`` of sample ``b`` gathers the hidden
 states at ``reading_start[b] + s`` and ``reading_start[b] + e - 1``; BOS/EOS
 (``start == end``) have ``is_span`` False and score exactly 0. Node costs
 are standardized with ``CostStats``; surfaces become vocabulary ids from
@@ -52,6 +53,7 @@ class ModelBatch:
     tokens: torch.Tensor  # int64 [B, T]
     token_mask: torch.Tensor  # bool [B, T], True = real token
     reading_start: torch.Tensor  # int64 [B]
+    reading_last: torch.Tensor  # int64 [B], reading_start + reading_length - 1 (SEP for an empty reading)
     span_start: torch.Tensor  # int64 [N], token index of h_s (0 for BOS/EOS)
     span_end: torch.Tensor  # int64 [N], token index of h_{e-1} (0 for BOS/EOS)
     is_span: torch.Tensor  # bool [N], False for BOS/EOS
@@ -89,6 +91,7 @@ def build_batch(items: Sequence[ModelItem], vocab: Vocab, cost_stats: CostStats,
 
     token_lists = []
     reading_start = np.empty(batch_size, dtype=np.int64)
+    reading_last = np.empty(batch_size, dtype=np.int64)
     for b, item in enumerate(items):
         if len(item.reading) != item.packed.reading_length:
             raise ValueError(
@@ -96,6 +99,7 @@ def build_batch(items: Sequence[ModelItem], vocab: Vocab, cost_stats: CostStats,
             )
         toks = context_tokens(item.left_context, item.reading, vocab, ctx_max_len)
         reading_start[b] = len(toks) - len(item.reading)
+        reading_last[b] = len(toks) - 1
         token_lists.append(toks)
     width = max(len(t) for t in token_lists)
     tokens = np.full((batch_size, width), Vocab.PAD, dtype=np.int64)
@@ -135,6 +139,7 @@ def build_batch(items: Sequence[ModelItem], vocab: Vocab, cost_stats: CostStats,
         tokens=torch.from_numpy(tokens),
         token_mask=torch.from_numpy(token_mask),
         reading_start=torch.from_numpy(reading_start),
+        reading_last=torch.from_numpy(reading_last),
         span_start=torch.from_numpy(span_start),
         span_end=torch.from_numpy(span_end),
         is_span=torch.from_numpy(is_span),
